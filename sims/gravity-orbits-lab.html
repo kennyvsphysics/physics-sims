@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravity &amp; Orbits Lab</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#1b2439; --line:#26324d;
+    --text:#e6ebf5; --muted:#93a0b8; --accent:#5aa9ff; --accent-ink:#04101f;
+    --force:#ff8a5c; --vel:#5fe3a1; --tape:#ffd84d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #app{display:grid;grid-template-columns:1fr 290px;height:100vh;min-height:540px}
+  #stage{position:relative;overflow:hidden;background:#04060d;touch-action:none;user-select:none}
+  canvas{display:block}
+  #panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:4px 16px 16px}
+  .sec{border-bottom:1px solid var(--line);padding:12px 0}
+  .sec:last-child{border-bottom:0}
+  h1{font-size:16px;margin:10px 0 2px}
+  .sub{color:var(--muted);font-size:12px;margin:0}
+  h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+  label.row{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+  input[type=radio],input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
+  .sw{display:inline-block;width:18px;height:4px;border-radius:2px;margin-left:auto}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--text);padding:6px 8px;border-radius:6px;cursor:pointer;font:inherit;font-size:13px}
+  .seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+  .mass{margin:6px 0 10px}
+  .mass .top{display:flex;align-items:center;gap:8px;font-size:13px}
+  .mass .val{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .note{color:var(--muted);font-size:12px;margin:6px 0 0}
+  #readout dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:8px 0 0;font-size:13px}
+  #readout dt{color:var(--muted)}
+  #readout dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+  #readout small{color:var(--muted)}
+  .ro-name{display:flex;align-items:center;gap:8px;font-weight:600}
+  .hud{position:absolute;background:rgba(19,26,43,.9);border:1px solid var(--line);border-radius:10px}
+  #timer{top:10px;left:10px;padding:6px 8px 6px 12px;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+  #timer b{font-weight:600}
+  #zoom{top:10px;right:10px;display:flex;flex-direction:column;padding:3px;gap:3px}
+  #transport{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;
+    padding:6px 8px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}
+  .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;
+    height:36px;min-width:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    cursor:pointer;font:inherit;font-size:13px}
+  .btn:hover{border-color:#3a4a6e}
+  .btn svg{width:16px;height:16px;fill:currentColor}
+  .btn.sm{height:28px;min-width:28px;padding:0 8px;font-size:12px}
+  #play{width:52px;height:42px;border-radius:999px;background:var(--accent);color:var(--accent-ink);border:0}
+  #play svg{width:20px;height:20px}
+  #gravOff{top:12px;left:50%;transform:translateX(-50%);padding:5px 12px;color:var(--force);font-weight:600;display:none}
+  @media (max-width:780px){
+    html,body{height:auto}
+    #app{grid-template-columns:1fr;grid-template-rows:64vh auto;height:auto;min-height:0}
+    #panel{border-left:0;border-top:1px solid var(--line)}
+    #transport .lbl{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c" aria-label="Orbit simulation"></canvas>
+    <div id="timer" class="hud"><span>Elapsed: <b id="tval">0.0</b> <span id="tunit">days</span></span>
+      <button class="btn sm" id="clearT" title="Reset timer">Clear</button></div>
+    <div id="gravOff" class="hud">Gravity is OFF</div>
+    <div id="zoom" class="hud">
+      <button class="btn sm" id="zin" title="Zoom in" aria-label="Zoom in">+</button>
+      <button class="btn sm" id="zout" title="Zoom out" aria-label="Zoom out">&minus;</button>
+    </div>
+    <div id="transport" class="hud">
+      <button class="btn" id="reset" title="Reset scenario"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><span class="lbl">Reset</span></button>
+      <button class="btn" id="ret" title="Return objects to where they were when you pressed play"><svg viewBox="0 0 24 24"><path d="M10 6 4 12l6 6v-4h6a4 4 0 0 0 0-8h-2v2h2a2 2 0 0 1 0 4h-6V6z"/></svg><span class="lbl">Return</span></button>
+      <button class="btn" id="play" title="Play / pause (space)"></button>
+      <button class="btn" id="step" title="Step forward"><svg viewBox="0 0 24 24"><path d="M6 5v14l9-7zM16 5h2v14h-2z"/></svg></button>
+      <div class="seg" id="speed">
+        <button data-s="0.25">Slow</button><button data-s="1" class="on">Normal</button><button data-s="3">Fast</button>
+      </div>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <div class="sec">
+      <h1>Gravity &amp; Orbits Lab</h1>
+      <p class="sub">Drag bodies to move them. Drag the tip of a green velocity arrow to change speed and direction.</p>
+    </div>
+    <div class="sec">
+      <h2>Scenario</h2>
+      <div id="presets"></div>
+    </div>
+    <div class="sec">
+      <h2>Gravity</h2>
+      <div class="seg" id="grav"><button data-g="1" class="on">On</button><button data-g="0">Off</button></div>
+    </div>
+    <div class="sec">
+      <h2>Show</h2>
+      <label class="row"><input type="checkbox" data-opt="force"> Gravity force <span class="sw" style="background:var(--force)"></span></label>
+      <label class="row"><input type="checkbox" data-opt="vel" checked> Velocity <span class="sw" style="background:var(--vel)"></span></label>
+      <label class="row"><input type="checkbox" data-opt="path" checked> Path</label>
+      <label class="row"><input type="checkbox" data-opt="grid"> Grid</label>
+      <label class="row"><input type="checkbox" data-opt="tape"> Measuring tape <span class="sw" style="background:var(--tape)"></span></label>
+      <label class="row"><input type="checkbox" data-opt="toScale"> Sizes &amp; distances to scale</label>
+      <p class="note" id="scaleNote"></p>
+    </div>
+    <div class="sec">
+      <h2>Mass</h2>
+      <div id="masses"></div>
+    </div>
+    <div class="sec">
+      <h2>Selected body <span style="text-transform:none;letter-spacing:0;font-weight:400">(click one)</span></h2>
+      <div id="readout"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+"use strict";
+// ---------- Physical constants (SI) ----------
+const G = 6.674e-11, DAY = 86400, AU = 1.495978707e11;
+const M_SUN = 1.989e30, R_SUN = 6.957e8;
+const M_EARTH = 5.972e24, R_EARTH = 6.371e6;
+const M_MOON = 7.342e22, R_MOON = 1.737e6, D_MOON = 3.844e8;
+const circ = (M, r) => Math.sqrt(G * M / r);
+const V_EARTH = circ(M_SUN, AU), V_MOON = circ(M_EARTH, D_MOON);
+const R_ISS = R_EARTH + 408e3, V_ISS = circ(M_EARTH, R_ISS);
+
+const T = {
+  sun:   {name:'Sun',   kind:'sun',   color:'#ffc94a', mass:M_SUN,   radius:R_SUN,   drawR:26, unit:'Sun masses'},
+  earth: {name:'Earth', kind:'earth', color:'#4da3ff', mass:M_EARTH, radius:R_EARTH, drawR:10, unit:'Earth masses'},
+  moon:  {name:'Moon',  kind:'moon',  color:'#c9ccd3', mass:M_MOON,  radius:R_MOON,  drawR:5,  unit:'Moon masses'},
+  iss:   {name:'Space Station', kind:'sat', color:'#e8e8e8', mass:4.2e5, radius:55, drawR:6, unit:null}
+};
+function body(id, o = {}) {
+  return Object.assign({id, x:0, y:0, vx:0, vy:0, ax:0, ay:0, alive:true, held:false, trail:[],
+    orbits:null, exag:null, trueSize:false}, T[id], o, {baseMass:T[id].mass});
+}
+
+const PRESETS = {
+  sunEarth: {label:'Sun & Earth', viewWidth:2.7*AU, timeRate:365.25*DAY/20, maxDt:4000,
+    unit:'days', unitDiv:DAY, solar:true, ref:'earth',
+    make:() => [body('sun'), body('earth', {x:AU, vy:V_EARTH, orbits:'sun'})]},
+  sunEarthMoon: {label:'Sun, Earth & Moon', viewWidth:2.7*AU, timeRate:365.25*DAY/20, maxDt:2000,
+    unit:'days', unitDiv:DAY, solar:true, ref:'earth',
+    note:'Model view: the Moon’s distance from Earth is drawn 60× larger so you can see it. Check “to scale” for the true picture.',
+    make:() => [body('sun'), body('earth', {x:AU, vy:V_EARTH, orbits:'sun'}),
+      body('moon', {x:AU + D_MOON, vy:V_EARTH + V_MOON, orbits:'earth', exag:{about:'earth', factor:60}})]},
+  earthMoon: {label:'Earth & Moon', viewWidth:1.15e9, timeRate:27.32*DAY/12, maxDt:2000,
+    unit:'days', unitDiv:DAY, solar:false, ref:'moon',
+    make:() => [body('earth', {drawR:20}), body('moon', {x:D_MOON, vy:V_MOON, orbits:'earth', drawR:7})]},
+  earthSat: {label:'Earth & Space Station', viewWidth:2.3e7, timeRate:92.7*60/8, maxDt:3,
+    unit:'minutes', unitDiv:60, solar:false, ref:'iss',
+    make:() => [body('earth', {trueSize:true}), body('iss', {x:R_ISS, vy:V_ISS, orbits:'earth'})]}
+};
+
+// ---------- State ----------
+const $ = s => document.querySelector(s);
+const canvas = $('#c'), ctx = canvas.getContext('2d');
+let W = 0, H = 0, stars = [];
+const state = {
+  key:'sunEarth', bodies:[], t:0, clock:0, running:false, speed:1, zoom:1,
+  opts:{gravity:true, force:false, vel:true, path:true, grid:false, tape:false, toScale:false},
+  snapshot:null, particles:[], tape:{a:{x:0,y:0}, b:{x:0,y:0}}, selected:null, velScale:1, forceScale:1
+};
+const P = () => PRESETS[state.key];
+const byId = id => state.bodies.find(b => b.id === id);
+const alive = () => state.bodies.filter(b => b.alive);
+
+// ---------- View transforms ----------
+const scale = () => Math.min(W, H) / P().viewWidth * state.zoom;
+function toScreen(x, y) { const s = scale(); return {x: W/2 + x*s, y: H/2 - y*s}; }
+function toWorld(sx, sy) { const s = scale(); return {x: (sx - W/2)/s, y: -(sy - H/2)/s}; }
+function exagActive(b) {
+  if (state.opts.toScale || !b.exag) return false;
+  const a = byId(b.exag.about); return !!(a && a.alive);
+}
+function dispPos(b) {
+  if (exagActive(b)) { const a = byId(b.exag.about), f = b.exag.factor;
+    return {x: a.x + (b.x - a.x)*f, y: a.y + (b.y - a.y)*f}; }
+  return {x: b.x, y: b.y};
+}
+function drawR(b) {
+  if (b.trueSize || state.opts.toScale) return Math.max(b.trueSize ? 2 : 1.5, b.radius * scale());
+  return b.drawR * Math.cbrt(b.mass / b.baseMass);
+}
+
+// ---------- Physics ----------
+function computeAcc(force = false) {
+  const bs = alive();
+  for (const b of bs) { b.ax = 0; b.ay = 0; }
+  if (!state.opts.gravity && !force) return;
+  for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+    const a = bs[i], b = bs[j], dx = b.x - a.x, dy = b.y - a.y;
+    const r2 = dx*dx + dy*dy, r = Math.sqrt(r2), f = G / (r2 * r);
+    a.ax += f*b.mass*dx; a.ay += f*b.mass*dy;
+    b.ax -= f*a.mass*dx; b.ay -= f*a.mass*dy;
+  }
+}
+// Velocity-Verlet (kick-drift-kick) — symplectic, keeps orbits closed
+function step(dt) {
+  const bs = alive().filter(b => !b.held);
+  for (const b of bs) { b.vx += b.ax*dt/2; b.vy += b.ay*dt/2; b.x += b.vx*dt; b.y += b.vy*dt; }
+  computeAcc();
+  for (const b of bs) { b.vx += b.ax*dt/2; b.vy += b.ay*dt/2; }
+  state.t += dt; state.clock += dt;
+  trackPeriods();
+  physCollide();
+}
+function advance(fdt) {
+  const p = P(), total = p.timeRate * state.speed * fdt;
+  const n = Math.max(1, Math.min(4000, Math.ceil(total / p.maxDt))), dt = total / n;
+  for (let i = 0; i < n; i++) step(dt);
+  displayCollide();
+}
+function resetPeriods() {
+  for (const b of state.bodies) {
+    const c = b.orbits && byId(b.orbits);
+    if (!c) continue;
+    b.lastAng = Math.atan2(b.y - c.y, b.x - c.x); b.swept = 0; b.orbitStart = state.clock; b.period = null;
+  }
+}
+function trackPeriods() {
+  for (const b of state.bodies) {
+    if (!b.alive || !b.orbits) continue;
+    const c = byId(b.orbits); if (!c || !c.alive) continue;
+    const ang = Math.atan2(b.y - c.y, b.x - c.x);
+    let d = ang - b.lastAng;
+    if (d > Math.PI) d -= 2*Math.PI; else if (d < -Math.PI) d += 2*Math.PI;
+    b.swept += d; b.lastAng = ang;
+    if (Math.abs(b.swept) >= 2*Math.PI) {
+      b.period = state.clock - b.orbitStart; b.orbitStart = state.clock;
+      b.swept -= Math.sign(b.swept) * 2*Math.PI;
+    }
+  }
+}
+function physCollide() {
+  const bs = alive();
+  for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+    const a = bs[i], b = bs[j];
+    if (Math.hypot(b.x - a.x, b.y - a.y) < a.radius + b.radius) { collide(a, b); return; }
+  }
+}
+function displayCollide() {
+  const bs = alive();
+  for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+    const a = bs[i], b = bs[j];
+    if ((a.exag && a.exag.about === b.id && exagActive(a)) || (b.exag && b.exag.about === a.id && exagActive(b))) continue;
+    const da = dispPos(a), db = dispPos(b), sa = toScreen(da.x, da.y), sb = toScreen(db.x, db.y);
+    const ra = drawR(a), rb = drawR(b);
+    if (Math.hypot(sa.x - sb.x, sa.y - sb.y) < Math.max(ra, rb) + Math.min(ra, rb)*0.5) { collide(a, b); return; }
+  }
+}
+function collide(a, b) {
+  const [big, small] = a.mass >= b.mass ? [a, b] : [b, a];
+  const m = big.mass + small.mass;
+  big.vx = (big.mass*big.vx + small.mass*small.vx)/m;
+  big.vy = (big.mass*big.vy + small.mass*small.vy)/m;
+  const d = dispPos(small);
+  for (let k = 0; k < 34; k++) state.particles.push({wx:d.x, wy:d.y, ang:Math.random()*2*Math.PI,
+    spd:30 + Math.random()*110, age:0, life:0.8 + Math.random()*0.9, color: k % 3 ? '#ffb347' : small.color});
+  small.alive = false; small.held = false;
+  if (drag && drag.b === small) drag = null;
+  if (state.selected === small.id) state.selected = big.id;
+  computeAcc(); updateReadout();
+}
+
+// ---------- Scenario loading ----------
+function load(key) {
+  state.key = key;
+  const p = P();
+  state.bodies = p.make();
+  let px = 0, py = 0, m = 0;
+  for (const b of state.bodies) { px += b.mass*b.vx; py += b.mass*b.vy; m += b.mass; }
+  for (const b of state.bodies) { b.vx -= px/m; b.vy -= py/m; }   // zero total momentum
+  Object.assign(state, {t:0, clock:0, zoom:1, running:false, snapshot:null, particles:[], selected:p.ref});
+  computeAcc(true);
+  const r = byId(p.ref), c = byId(r.orbits);
+  state.velScale = 70 / Math.hypot(r.vx, r.vy);
+  state.forceScale = 70 / (r.mass * Math.hypot(r.ax, r.ay));
+  computeAcc();
+  state.tape.a = {x:c.x, y:c.y - p.viewWidth*0.12};
+  const rd = dispPos(r); state.tape.b = {x:rd.x, y:rd.y - p.viewWidth*0.12};
+  resetPeriods(); clearTrails(); buildMassSliders(); syncUI(); updateReadout();
+}
+function clearTrails() { for (const b of state.bodies) b.trail = []; }
+function pushTrails() {
+  for (const b of state.bodies) {
+    if (!b.alive) continue;
+    b.trail.push(dispPos(b));
+    if (b.trail.length > 1400) b.trail.shift();
+  }
+}
+function capture() {
+  return {t:state.t, bodies: state.bodies.map(b => ({x:b.x, y:b.y, vx:b.vx, vy:b.vy, mass:b.mass, alive:b.alive}))};
+}
+function restore(s) {
+  state.t = s.t;
+  s.bodies.forEach((o, i) => Object.assign(state.bodies[i], o, {held:false}));
+  state.particles = []; state.running = false;
+  computeAcc(); resetPeriods(); clearTrails(); syncMassSliders(); syncUI(); updateReadout();
+}
+
+// ---------- Formatting ----------
+const fmt = (n, d = 4) => n.toLocaleString(undefined, {maximumSignificantDigits:d});
+function sci(n, unit) {
+  if (!isFinite(n) || n === 0) return '0 ' + unit;
+  const e = Math.floor(Math.log10(Math.abs(n))), mant = n / Math.pow(10, e);
+  if (e >= -2 && e <= 4) return fmt(n, 3) + ' ' + unit;
+  return `${mant.toFixed(2)} &times; 10<sup>${e}</sup> ${unit}`;
+}
+function fmtDist(m, html = true) {
+  if (P().solar && m > 0.005*AU) {
+    const s = `${(m/AU).toFixed(3)} AU`;
+    return html ? `${s}<br><small>${fmt(m/1000)} km</small>` : `${s} (${fmt(m/1000, 3)} km)`;
+  }
+  return `${fmt(m/1000)} km`;
+}
+const fmtTime = s => (s / P().unitDiv).toFixed(1) + ' ' + P().unit;
+
+// ---------- Drawing ----------
+function makeStars() {
+  stars = [];
+  const n = Math.round(W*H/2600);
+  for (let i = 0; i < n; i++) stars.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.1 + 0.2, a:Math.random()*0.6 + 0.2});
+}
+function nice(v) {
+  const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * e;
+}
+function drawGrid() {
+  const s = scale(), solar = P().solar;
+  const stepW = solar ? nice(90/s/AU)*AU : nice(90/s/1000)*1000;
+  const tl = toWorld(0, 0), br = toWorld(W, H);
+  ctx.strokeStyle = 'rgba(120,150,210,.16)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = Math.ceil(tl.x/stepW)*stepW; x <= br.x; x += stepW) { const sx = toScreen(x, 0).x; ctx.moveTo(sx, 0); ctx.lineTo(sx, H); }
+  for (let y = Math.ceil(br.y/stepW)*stepW; y <= tl.y; y += stepW) { const sy = toScreen(0, y).y; ctx.moveTo(0, sy); ctx.lineTo(W, sy); }
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(180,195,225,.8)'; ctx.font = '12px system-ui,sans-serif'; ctx.textAlign = 'left';
+  const lbl = solar ? `${fmt(stepW/AU)} AU` : `${fmt(stepW/1000)} km`;
+  ctx.fillText(`Grid square = ${lbl}`, 12, H - 70);
+}
+function drawTrails() {
+  const CH = 25;
+  for (const b of state.bodies) {
+    const t = b.trail, n = t.length; if (n < 2) continue;
+    ctx.strokeStyle = b.color; ctx.lineWidth = 1.6;
+    for (let i = 0; i < n - 1; i += CH) {
+      ctx.globalAlpha = 0.08 + 0.8*(i/n);
+      ctx.beginPath(); let on = false;
+      for (let k = i; k <= Math.min(i + CH, n - 1); k++) {
+        const q = t[k]; if (!q) { on = false; continue; }
+        const s = toScreen(q.x, q.y);
+        if (!on) { ctx.moveTo(s.x, s.y); on = true; } else ctx.lineTo(s.x, s.y);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawBody(b) {
+  const d = dispPos(b), p = toScreen(d.x, d.y), r = drawR(b);
+  if (b.kind === 'sun') {
+    const g = ctx.createRadialGradient(p.x, p.y, r*0.6, p.x, p.y, r*2.4);
+    g.addColorStop(0, 'rgba(255,190,70,.45)'); g.addColorStop(1, 'rgba(255,190,70,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r*2.4, 0, 7); ctx.fill();
+    const g2 = ctx.createRadialGradient(p.x - r*0.3, p.y - r*0.3, r*0.1, p.x, p.y, r);
+    g2.addColorStop(0, '#fff6c4'); g2.addColorStop(1, '#ffad1f');
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
+  } else if (b.kind === 'sat' && r >= 3) {
+    ctx.fillStyle = '#3b6fd6'; ctx.fillRect(p.x - r*1.9, p.y - r*0.35, r*1.3, r*0.7); ctx.fillRect(p.x + r*0.6, p.y - r*0.35, r*1.3, r*0.7);
+    ctx.fillStyle = '#e8e8e8'; ctx.fillRect(p.x - r*0.6, p.y - r*0.5, r*1.2, r);
+  } else {
+    const [c1, c2] = b.kind === 'earth' ? ['#b8e0ff', '#1d63c8'] : b.kind === 'moon' ? ['#f2f2f2', '#868a94'] : ['#fff', b.color];
+    const g = ctx.createRadialGradient(p.x - r*0.35, p.y - r*0.35, r*0.1, p.x, p.y, r);
+    g.addColorStop(0, c1); g.addColorStop(1, c2);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(r, 1.5), 0, 7); ctx.fill();
+  }
+  if (state.selected === b.id) {
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(r, 5) + 6, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (r < 120) {
+    ctx.fillStyle = 'rgba(220,228,245,.85)'; ctx.font = '12px system-ui,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(b.name, p.x, p.y + Math.max(r, 5) + 16);
+  }
+}
+function arrow(x0, y0, x1, y1, color, w = 3) {
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 2) return;
+  const ux = dx/L, uy = dy/L, h = Math.min(13, L*0.6), hw = h*0.6;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux*h, y1 - uy*h); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux*h - uy*hw, y1 - uy*h + ux*hw);
+  ctx.lineTo(x1 - ux*h + uy*hw, y1 - uy*h - ux*hw); ctx.closePath(); ctx.fill();
+}
+function velTip(b) {
+  const d = dispPos(b), p = toScreen(d.x, d.y);
+  return {p, tip:{x: p.x + b.vx*state.velScale, y: p.y - b.vy*state.velScale}};
+}
+function drawVectors() {
+  for (const b of alive()) {
+    if (state.opts.force && state.opts.gravity) {
+      const d = dispPos(b), p = toScreen(d.x, d.y);
+      let fx = b.mass*b.ax*state.forceScale, fy = -b.mass*b.ay*state.forceScale;
+      const L = Math.hypot(fx, fy); if (L > 260) { fx *= 260/L; fy *= 260/L; }
+      arrow(p.x, p.y, p.x + fx, p.y + fy, getVar('--force'));
+    }
+    if (state.opts.vel) {
+      const {p, tip} = velTip(b);
+      arrow(p.x, p.y, tip.x, tip.y, getVar('--vel'));
+      if (Math.hypot(tip.x - p.x, tip.y - p.y) < drawR(b) + 6) continue;
+      ctx.strokeStyle = getVar('--vel'); ctx.lineWidth = 1.5; ctx.fillStyle = 'rgba(95,227,161,.18)';
+      ctx.beginPath(); ctx.arc(tip.x, tip.y, 8, 0, 7); ctx.fill(); ctx.stroke();
+    }
+  }
+}
+function drawTape() {
+  const a = toScreen(state.tape.a.x, state.tape.a.y), b = toScreen(state.tape.b.x, state.tape.b.y);
+  const c = getVar('--tape');
+  ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash([8, 5]);
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+  for (const q of [a, b]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, 7); ctx.fill(); }
+  const dist = Math.hypot(state.tape.b.x - state.tape.a.x, state.tape.b.y - state.tape.a.y);
+  const txt = fmtDist(dist, false);
+  ctx.font = '12px system-ui,sans-serif'; ctx.textAlign = 'center';
+  const mx = (a.x + b.x)/2, my = (a.y + b.y)/2 - 12, tw = ctx.measureText(txt).width + 12;
+  ctx.fillStyle = 'rgba(10,14,24,.85)'; ctx.fillRect(mx - tw/2, my - 13, tw, 19);
+  ctx.fillStyle = c; ctx.fillText(txt, mx, my);
+}
+function updateParticles(fdt) {
+  for (const q of state.particles) q.age += fdt;
+  state.particles = state.particles.filter(q => q.age < q.life);
+}
+function drawParticles() {
+  for (const q of state.particles) {
+    const s = toScreen(q.wx, q.wy), d = q.spd*q.age;
+    ctx.globalAlpha = 1 - q.age/q.life; ctx.fillStyle = q.color;
+    ctx.beginPath(); ctx.arc(s.x + Math.cos(q.ang)*d, s.y + Math.sin(q.ang)*d, 2.2, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+const varCache = {};
+function getVar(n) { return varCache[n] || (varCache[n] = getComputedStyle(document.documentElement).getPropertyValue(n).trim()); }
+
+function draw() {
+  ctx.fillStyle = '#04060d'; ctx.fillRect(0, 0, W, H);
+  for (const s of stars) { ctx.globalAlpha = s.a; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  if (state.opts.grid) drawGrid();
+  if (state.opts.path) drawTrails();
+  const order = alive().sort((a, b) => drawR(b) - drawR(a));
+  for (const b of order) drawBody(b);
+  drawVectors();
+  if (state.opts.tape) drawTape();
+  drawParticles();
+}
+
+// ---------- Interaction ----------
+let drag = null;
+function ptr(e) { const r = canvas.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
+function hit(p) {
+  if (state.opts.tape) for (const end of ['a', 'b']) {
+    const s = toScreen(state.tape[end].x, state.tape[end].y);
+    if (Math.hypot(s.x - p.x, s.y - p.y) < 12) return {type:'tape', end};
+  }
+  if (state.opts.vel) for (const b of alive()) {
+    const {p: c, tip} = velTip(b);
+    if (Math.hypot(tip.x - c.x, tip.y - c.y) < drawR(b) + 6) continue;  // arrow hidden under body: let the body be grabbed
+    if (Math.hypot(tip.x - p.x, tip.y - p.y) < 12) return {type:'vel', b};
+  }
+  for (const b of alive().sort((a, c) => drawR(a) - drawR(c))) {
+    const d = dispPos(b), s = toScreen(d.x, d.y);
+    if (Math.hypot(s.x - p.x, s.y - p.y) < Math.max(drawR(b), 8) + 4) return {type:'body', b, off:{x:s.x - p.x, y:s.y - p.y}};
+  }
+  return null;
+}
+canvas.addEventListener('pointerdown', e => {
+  const p = ptr(e), h = hit(p); if (!h) return;
+  e.preventDefault(); canvas.setPointerCapture(e.pointerId); drag = h;
+  if (h.type === 'body') {
+    state.selected = h.b.id; h.b.held = true;
+    h.carried = state.bodies.filter(o => o.alive && o.exag && o.exag.about === h.b.id);
+    for (const o of [h.b, ...h.carried]) o.trail.push(null);
+    updateReadout();
+  } else if (h.type === 'vel') { state.selected = h.b.id; updateReadout(); }
+});
+canvas.addEventListener('pointermove', e => {
+  const p = ptr(e);
+  if (!drag) { const h = hit(p); canvas.style.cursor = h ? 'grab' : 'default'; return; }
+  canvas.style.cursor = 'grabbing';
+  if (drag.type === 'body') {
+    const b = drag.b; let w = toWorld(p.x + drag.off.x, p.y + drag.off.y);
+    if (exagActive(b)) { const a = byId(b.exag.about), f = b.exag.factor; w = {x: a.x + (w.x - a.x)/f, y: a.y + (w.y - a.y)/f}; }
+    const dx = w.x - b.x, dy = w.y - b.y;
+    b.x = w.x; b.y = w.y;
+    for (const o of drag.carried) { o.x += dx; o.y += dy; }
+    computeAcc();
+  } else if (drag.type === 'vel') {
+    const b = drag.b, d = dispPos(b), s = toScreen(d.x, d.y);
+    b.vx = (p.x - s.x)/state.velScale; b.vy = -(p.y - s.y)/state.velScale;
+  } else if (drag.type === 'tape') {
+    state.tape[drag.end] = toWorld(p.x, p.y);
+  }
+  if (!state.running) updateReadout();
+});
+function endDrag() {
+  if (!drag) return;
+  if (drag.b) { drag.b.held = false; resetPeriods(); }
+  drag = null; canvas.style.cursor = 'default'; updateReadout();
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('wheel', e => { e.preventDefault(); setZoom(state.zoom * Math.exp(-e.deltaY*0.0015)); }, {passive:false});
+function setZoom(z) { state.zoom = Math.min(25, Math.max(0.08, z)); }
+
+// ---------- UI wiring ----------
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+function syncUI() {
+  $('#play').innerHTML = state.running ? ICON_PAUSE : ICON_PLAY;
+  $('#play').setAttribute('aria-label', state.running ? 'Pause' : 'Play');
+  $('#tunit').textContent = P().unit;
+  $('#gravOff').style.display = state.opts.gravity ? 'none' : 'block';
+  $('#scaleNote').textContent = P().note && !state.opts.toScale ? P().note : '';
+  $('#ret').disabled = !state.snapshot; $('#ret').style.opacity = state.snapshot ? 1 : 0.45;
+}
+function togglePlay() {
+  if (!state.running) state.snapshot = capture();
+  state.running = !state.running; syncUI();
+}
+$('#play').onclick = togglePlay;
+$('#step').onclick = () => { if (state.running) return; advance(1/60); pushTrails(); updateReadout(); };
+$('#reset').onclick = () => load(state.key);
+$('#ret').onclick = () => { if (state.snapshot) restore(state.snapshot); };
+$('#clearT').onclick = () => { state.t = 0; };
+$('#zin').onclick = () => setZoom(state.zoom * 1.3);
+$('#zout').onclick = () => setZoom(state.zoom / 1.3);
+document.querySelectorAll('#speed button').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x === btn));
+  state.speed = +btn.dataset.s;
+});
+document.querySelectorAll('#grav button').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('#grav button').forEach(x => x.classList.toggle('on', x === btn));
+  state.opts.gravity = btn.dataset.g === '1'; computeAcc(); syncUI(); updateReadout();
+});
+document.querySelectorAll('[data-opt]').forEach(cb => cb.onchange = () => {
+  state.opts[cb.dataset.opt] = cb.checked;
+  if (cb.dataset.opt === 'toScale') clearTrails();
+  syncUI();
+});
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !/INPUT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); togglePlay(); }
+});
+$('#presets').innerHTML = Object.entries(PRESETS).map(([k, p]) =>
+  `<label class="row"><input type="radio" name="preset" value="${k}" ${k === state.key ? 'checked' : ''}> ${p.label}</label>`).join('');
+document.querySelectorAll('input[name=preset]').forEach(r => r.onchange = () => load(r.value));
+
+function buildMassSliders() {
+  const box = $('#masses'); box.innerHTML = '';
+  for (const b of state.bodies) {
+    if (!b.unit) continue;
+    const div = document.createElement('div'); div.className = 'mass';
+    div.innerHTML = `<div class="top"><span class="dot" style="background:${b.color}"></span>${b.name}<span class="val"></span></div>
+      <input type="range" min="0.5" max="2" step="0.01" value="1" aria-label="${b.name} mass">`;
+    const inp = div.querySelector('input'), val = div.querySelector('.val');
+    const show = () => { val.textContent = `${(+inp.value).toFixed(2)} ${b.unit}`; };
+    inp.oninput = () => { b.mass = b.baseMass * +inp.value; show(); computeAcc(); updateReadout(); };
+    b._slider = {inp, show}; show();
+    box.appendChild(div);
+  }
+}
+function syncMassSliders() {
+  for (const b of state.bodies) if (b._slider) { b._slider.inp.value = b.mass / b.baseMass; b._slider.show(); }
+}
+function updateReadout() {
+  const b = byId(state.selected), box = $('#readout');
+  if (!b || !b.alive) { box.innerHTML = '<p class="note">Click a body to see its speed, distance and orbit time.</p>'; return; }
+  const c = b.orbits && byId(b.orbits);
+  const ref = c && c.alive ? c : null;
+  const sp = ref ? Math.hypot(b.vx - ref.vx, b.vy - ref.vy) : Math.hypot(b.vx, b.vy);
+  const F = b.mass * Math.hypot(b.ax, b.ay);
+  let rows = `<dt>Speed${ref ? ` (relative to ${ref.name})` : ''}</dt><dd>${fmt(sp/1000)} km/s</dd>`;
+  if (ref) {
+    rows += `<dt>Distance from ${ref.name}</dt><dd>${fmtDist(Math.hypot(b.x - ref.x, b.y - ref.y))}</dd>`;
+    rows += `<dt>Time for last full orbit</dt><dd>${b.period ? fmtTime(b.period) : '<small>waiting…</small>'}</dd>`;
+  }
+  rows += `<dt>Net gravity force</dt><dd>${sci(F, 'N')}</dd><dt>Mass</dt><dd>${sci(b.mass, 'kg')}</dd>`;
+  box.innerHTML = `<div class="ro-name"><span class="dot" style="background:${b.color}"></span>${b.name}</div><dl>${rows}</dl>`;
+}
+
+// ---------- Main loop ----------
+function resize() {
+  const r = $('#stage').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  W = r.width; H = r.height;
+  canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); makeStars();
+}
+window.addEventListener('resize', resize);
+let last = performance.now(), tick = 0;
+function frame(now) {
+  const fdt = Math.min(0.05, (now - last)/1000); last = now;
+  if (state.running) { advance(fdt); pushTrails(); }
+  updateParticles(fdt);
+  draw();
+  $('#tval').textContent = (state.t / P().unitDiv).toFixed(1);
+  if (state.running && ++tick % 8 === 0) updateReadout();
+  requestAnimationFrame(frame);
+}
+resize(); load('sunEarth'); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
