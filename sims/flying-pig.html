@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flying Pig: Conical Pendulum Lab</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#1b2439; --line:#26324d;
+    --text:#e6ebf5; --muted:#93a0b8; --accent:#5aa9ff; --accent-ink:#04101f;
+    --force:#ff8a5c; --vel:#5fe3a1; --tape:#ffd84d; --tens:#c9a2ff; --good:#5fe3a1; --bad:#ff7a7a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #app{display:grid;grid-template-columns:1fr 300px;height:100vh;min-height:560px}
+  #stage{position:relative;overflow:hidden;background:#04060d;touch-action:none;user-select:none}
+  canvas{display:block}
+  #panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:4px 16px 16px}
+  .sec{border-bottom:1px solid var(--line);padding:12px 0}
+  .sec:last-child{border-bottom:0}
+  h1{font-size:16px;margin:10px 0 2px}
+  .sub{color:var(--muted);font-size:12px;margin:0}
+  h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+  label.row{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+  input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
+  .sw{display:inline-block;width:18px;height:4px;border-radius:2px;margin-left:auto}
+  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--text);padding:6px 8px;border-radius:6px;cursor:pointer;font:inherit;font-size:13px}
+  .seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+  .ctl{margin:6px 0 10px}
+  .ctl .top{display:flex;align-items:center;gap:8px;font-size:13px}
+  .ctl .val{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .note{color:var(--muted);font-size:12px;margin:6px 0 0}
+  dl.ro{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0;font-size:13px}
+  dl.ro dt{color:var(--muted)}
+  dl.ro dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+  .field{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+  .field span{flex:1;color:var(--muted)}
+  .field input{width:92px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);
+    padding:6px 8px;font:inherit;font-variant-numeric:tabular-nums;text-align:right}
+  .field input:focus{outline:2px solid var(--accent);outline-offset:0}
+  .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;
+    height:36px;min-width:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    cursor:pointer;font:inherit;font-size:13px}
+  .btn:hover{border-color:#3a4a6e}
+  .btn svg{width:16px;height:16px;fill:currentColor}
+  .btn.sm{height:28px;min-width:28px;padding:0 8px;font-size:12px}
+  .btn.pri{background:var(--accent);color:var(--accent-ink);border:0;font-weight:600}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .msg{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:13px;display:none}
+  .msg.good{border-color:var(--good)} .msg.bad{border-color:var(--bad)}
+  .hud{position:absolute;background:rgba(19,26,43,.9);border:1px solid var(--line);border-radius:10px}
+  #timer{top:10px;left:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums;min-width:190px}
+  #timer .big{font-size:22px;font-weight:600}
+  #timer .rowx{display:flex;gap:6px;align-items:center}
+  #sideWrap{top:10px;right:10px;padding:6px}
+  #sideWrap .cap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;margin:2px 0 4px}
+  #transport{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;
+    padding:6px 8px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}
+  #play{width:52px;height:42px;border-radius:999px;background:var(--accent);color:var(--accent-ink);border:0}
+  #play svg{width:20px;height:20px}
+  .hide{display:none!important}
+  @media (max-width:780px){
+    html,body{height:auto}
+    #app{grid-template-columns:1fr;grid-template-rows:70vh auto;height:auto;min-height:0}
+    #panel{border-left:0;border-top:1px solid var(--line)}
+    #transport .lbl{display:none}
+    #sideWrap{top:auto;bottom:66px;left:10px;right:auto}
+    #sideWrap canvas{width:150px!important;height:150px!important}
+    #timer{min-width:0;padding:6px 8px}
+    #timer .big{font-size:18px}
+    #timer .hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c" aria-label="Flying pig moving in a horizontal circle on a string"></canvas>
+    <div id="timer" class="hud">
+      <div class="big"><span id="tval">0.00</span> s</div>
+      <div>Revolutions: <b id="revs">0</b> <span class="note hint" style="margin:0">(past the start line)</span></div>
+      <div class="rowx">
+        <button class="btn sm" id="sw">Start</button>
+        <button class="btn sm" id="auto" title="Start at the next pass of the start line and stop after 10 revolutions">Time 10 revs</button>
+        <button class="btn sm" id="clr">Clear</button>
+      </div>
+    </div>
+    <div id="sideWrap" class="hud">
+      <div class="cap">Side view</div>
+      <canvas id="side" aria-label="Side view of the string, angle and free-body diagram"></canvas>
+    </div>
+    <div id="transport" class="hud">
+      <button class="btn" id="reset" title="Reset"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg><span class="lbl">Reset</span></button>
+      <button class="btn" id="play" title="Play / pause (space)"></button>
+      <div class="seg" id="speed">
+        <button data-s="0.25">Slow-mo</button><button data-s="1" class="on">Real time</button>
+      </div>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <div class="sec">
+      <h1>Flying Pig: Conical Pendulum</h1>
+      <p class="sub">A pig on a string flies in a horizontal circle. Change the string length and angle, then time it like you did in the lab.</p>
+    </div>
+    <div class="sec">
+      <h2>Mode</h2>
+      <div class="seg" id="mode"><button data-m="explore" class="on">Explore</button><button data-m="lab">Check My Lab</button><button data-m="predict">Predict</button></div>
+    </div>
+
+    <div class="sec" id="exploreSec">
+      <h2>Set up the pig</h2>
+      <div class="ctl"><div class="top">String length, L <span class="val" id="Lv"></span></div>
+        <input type="range" id="L" min="0.20" max="1.00" step="0.01" value="0.50" aria-label="String length"></div>
+      <div class="ctl"><div class="top">Angle from vertical, θ <span class="val" id="thv"></span></div>
+        <input type="range" id="th" min="5" max="75" step="1" value="37" aria-label="Angle from vertical"></div>
+      <div class="ctl"><div class="top">Pig mass, m <span class="val" id="mv"></span></div>
+        <input type="range" id="m" min="0.05" max="0.50" step="0.01" value="0.15" aria-label="Pig mass"></div>
+      <h2 style="margin-top:12px">Gravity</h2>
+      <div class="seg" id="grav"><button data-g="9.8" class="on">Earth</button><button data-g="3.71">Mars</button><button data-g="1.62">Moon</button></div>
+      <p class="note">Try changing the mass. Does the angle or the speed change? Watch the tension.</p>
+    </div>
+
+    <div class="sec hide" id="labSec">
+      <h2>Enter your lab data</h2>
+      <div class="field"><span>String length, L (m)</span><input id="inL" type="number" step="0.01" value="0.50"></div>
+      <div class="field"><span>Radius of path, r (m)</span><input id="inR" type="number" step="0.01" value="0.30"></div>
+      <div class="field"><span>Time for 10 revs (s)</span><input id="inT" type="number" step="0.01" value="12.97"></div>
+      <div class="btns"><button class="btn pri" id="calc">Calculate</button><button class="btn" id="flyIt">Fly my pig</button></div>
+      <div class="msg" id="labOut"></div>
+    </div>
+
+    <div class="sec hide" id="predSec">
+      <h2>Predict the speed</h2>
+      <p class="note" style="margin-top:0">A mystery pig is flying. You know L, θ and r. Use tanθ = v²/(rg) to predict its speed, then check. You can also time it with the stopwatch.</p>
+      <div class="field"><span>Your predicted speed (m/s)</span><input id="pv" type="number" step="0.01"></div>
+      <div class="btns"><button class="btn pri" id="check">Check</button><button class="btn" id="reveal">Reveal</button><button class="btn" id="newPig">New pig</button></div>
+      <div class="msg" id="predOut"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Show</h2>
+      <label class="row"><input type="checkbox" data-opt="vel" checked> Velocity <span class="sw" style="background:var(--vel)"></span></label>
+      <label class="row"><input type="checkbox" data-opt="force" checked> Net force (toward center) <span class="sw" style="background:var(--force)"></span></label>
+      <label class="row"><input type="checkbox" data-opt="fbd" checked> Free-body diagram (side view) <span class="sw" style="background:var(--tens)"></span></label>
+      <label class="row"><input type="checkbox" data-opt="meas" checked> Measurements (L, r) <span class="sw" style="background:var(--tape)"></span></label>
+      <label class="row"><input type="checkbox" data-opt="path" checked> Path and laser dot</label>
+    </div>
+
+    <div class="sec">
+      <h2>Readout</h2>
+      <dl class="ro" id="ro"></dl>
+    </div>
+  </aside>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const S = { L:0.50, th:37, m:0.15, g:9.8, phi:0, playing:true, rate:1, mode:'explore', hidden:false, wing:0,
+  opt:{vel:true, force:true, fbd:true, meas:true, path:true},
+  sw:{running:false, t:0, revs:0, auto:0} }; // auto: 0 off, 1 armed (wait for line), 2 running to 10
+const RAD = Math.PI/180;
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+
+function phys(){
+  const th = S.th*RAD, r = S.L*Math.sin(th), h = S.L*Math.cos(th);
+  const v = Math.sqrt(r*S.g*Math.tan(th));
+  const P = 2*Math.PI*r/v, ac = v*v/r, mg = S.m*S.g, T = mg/Math.cos(th);
+  return {th, r, h, v, P, ac, mg, T, Tx:T*Math.sin(th), Ty:T*Math.cos(th), w:2*Math.PI/P};
+}
+const f = (x,d=2) => Number.isFinite(x) ? x.toFixed(d) : '—';
+
+/* ---------- canvases ---------- */
+const cv = $('#c'), ctx = cv.getContext('2d'), sc = $('#side'), sctx = sc.getContext('2d');
+let W=0, H=0, SW=210;
+function resize(){
+  const r = $('#stage').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  W = r.width; H = r.height;
+  cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W+'px'; cv.style.height = H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  SW = W < 700 ? 150 : 210;
+  sc.width = SW*dpr; sc.height = SW*dpr; sc.style.width = SW+'px'; sc.style.height = SW+'px';
+  sctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize', resize);
+
+function arrow(c, x1,y1,x2,y2, col, w=3, dash=null){
+  const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy); if (len<2) return;
+  const ux=dx/len, uy=dy/len, hl=Math.min(12, len*0.45);
+  c.save(); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.lineCap='round';
+  if (dash) c.setLineDash(dash);
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2-ux*hl*0.8, y2-uy*hl*0.8); c.stroke(); c.setLineDash([]);
+  c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-ux*hl-uy*hl*0.5, y2-uy*hl+ux*hl*0.5);
+  c.lineTo(x2-ux*hl+uy*hl*0.5, y2-uy*hl-ux*hl*0.5); c.closePath(); c.fill(); c.restore();
+}
+function label(c, t, x, y, col, size=13, align='left'){
+  c.save(); c.font = `600 ${size}px system-ui,sans-serif`; c.textAlign=align; c.textBaseline='middle';
+  c.lineWidth=4; c.strokeStyle='rgba(4,6,13,.85)'; c.strokeText(t,x,y); c.fillStyle=col; c.fillText(t,x,y); c.restore();
+}
+
+/* An original cartoon pig with wings, drawn with canvas shapes. */
+function drawPig(c, x, y, s, face, flap){
+  c.save(); c.translate(x,y); c.scale(face*s, s);
+  const pink='#f7a8c4', dark='#d9779c';
+  // far wing
+  c.save(); c.translate(-2,-14); c.rotate(-0.5 - flap*0.6); c.fillStyle='#cfd8ea';
+  c.beginPath(); c.ellipse(0,-12,7,15,0.2,0,Math.PI*2); c.fill(); c.restore();
+  // legs
+  c.fillStyle=dark; [[-11,10],[-4,11],[7,11],[13,10]].forEach(([lx,ly])=>{c.fillRect(lx-2,ly,4,8)});
+  // tail
+  c.strokeStyle=dark; c.lineWidth=2; c.beginPath(); c.moveTo(-19,-2);
+  c.bezierCurveTo(-27,-6,-26,-13,-21,-11); c.bezierCurveTo(-17,-9,-22,-4,-26,-6); c.stroke();
+  // body
+  c.fillStyle=pink; c.beginPath(); c.ellipse(0,0,20,13,0,0,Math.PI*2); c.fill();
+  // head
+  c.beginPath(); c.arc(19,-5,10,0,Math.PI*2); c.fill();
+  // ear
+  c.fillStyle=dark; c.beginPath(); c.moveTo(15,-13); c.lineTo(19,-21); c.lineTo(22,-13); c.closePath(); c.fill();
+  // snout
+  c.fillStyle='#f48fb5'; c.beginPath(); c.ellipse(28,-3,4.5,5.5,0,0,Math.PI*2); c.fill();
+  c.fillStyle='#8a3355'; c.beginPath(); c.arc(28,-5,1,0,7); c.arc(28,-1,1,0,7); c.fill();
+  // eye
+  c.fillStyle='#1b1020'; c.beginPath(); c.arc(21,-8,1.6,0,7); c.fill();
+  // near wing
+  c.save(); c.translate(2,-10); c.rotate(-0.3 - flap*0.8); c.fillStyle='#ffffff';
+  c.beginPath(); c.ellipse(0,-13,8,17,0.25,0,Math.PI*2); c.fill();
+  c.strokeStyle='#cfd8ea'; c.lineWidth=1.2;
+  for (let k=-1;k<=1;k++){ c.beginPath(); c.moveTo(0,-2); c.lineTo(k*4,-24); c.stroke(); }
+  c.restore();
+  c.restore();
+}
+
+/* ---------- main 3D-ish view ---------- */
+let lastFace = 1;
+function drawMain(p){
+  ctx.clearRect(0,0,W,H);
+  const k = 0.33;                                   // tilt: how much depth shows as vertical
+  const narrow = W < 700;
+  const top = narrow ? 150 : Math.max(60, H*0.12);
+  const floorD = p.h + 0.40;                        // floor 40 cm below the pig's path
+  const s = Math.min((W/2 - 30)/Math.max(p.r + 0.08, 0.45), (H - top - (narrow ? 250 : 80))/(floorD + 0.75*k));
+  const cx = W*0.47;
+  const P = (X,Yd,Z) => [cx + X*s, top + Yd*s + Z*s*k];   // Yd = distance below pivot
+
+  // ceiling
+  ctx.fillStyle='#1b2439'; ctx.fillRect(cx-120, top-22, 240, 12);
+  ctx.strokeStyle='#3a4a6e'; ctx.lineWidth=1;
+  for (let i=-110;i<120;i+=14){ ctx.beginPath(); ctx.moveTo(cx+i,top-22); ctx.lineTo(cx+i+8,top-30); ctx.stroke(); }
+  ctx.fillStyle='#93a0b8'; ctx.fillRect(cx-3, top-10, 6, 10);
+
+  // floor
+  const [fx,fy] = P(0,floorD,0);
+  ctx.save(); ctx.fillStyle='rgba(38,50,77,.18)'; ctx.beginPath();
+  const fr = Math.max(p.r + 0.12, 0.4);
+  ctx.ellipse(fx,fy, fr*s, fr*s*k, 0, 0, Math.PI*2); ctx.fill(); ctx.restore();
+  label(ctx,'floor', fx + fr*s - 4, fy, '#3a4a6e', 11, 'right');
+
+  // vertical axis
+  ctx.save(); ctx.setLineDash([5,6]); ctx.strokeStyle='#3a4a6e'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(fx, fy); ctx.stroke(); ctx.restore();
+
+  const X = p.r*Math.cos(S.phi), Z = p.r*Math.sin(S.phi);
+  const [px,py] = P(X,p.h,Z), [ox,oy] = P(0,p.h,0);
+
+  if (S.opt.path){
+    ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(147,160,184,.55)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.ellipse(ox,oy, p.r*s, p.r*s*k, 0, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+    // floor shadow of the path + laser dot under the pig
+    ctx.save(); ctx.strokeStyle='rgba(90,169,255,.25)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.ellipse(fx,fy, p.r*s, p.r*s*k, 0, 0, Math.PI*2); ctx.stroke();
+    const [lx,ly] = P(X,floorD,Z); ctx.fillStyle='#ff5c5c'; ctx.beginPath(); ctx.arc(lx,ly,3.5,0,7); ctx.fill();
+    ctx.fillStyle='#5aa9ff'; ctx.beginPath(); ctx.arc(fx,fy,3,0,7); ctx.fill(); ctx.restore();
+  }
+  // start line (at phi = 90°, the front of the circle)
+  const [sx1,sy1] = P(0, p.h, p.r-0.04), [sx2,sy2] = P(0, p.h, p.r+0.06);
+  ctx.save(); ctx.strokeStyle='var(--tape)'; ctx.strokeStyle='#ffd84d'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(sx1,sy1-6); ctx.lineTo(sx2,sy2+6); ctx.stroke(); ctx.restore();
+  label(ctx,'start line', sx2+6, sy2+12, '#ffd84d', 11);
+
+  // string
+  ctx.strokeStyle='#e6ebf5'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(cx,top); ctx.lineTo(px,py); ctx.stroke();
+
+  if (S.opt.meas){
+    ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle='#ffd84d'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(px,py); ctx.stroke(); ctx.restore();
+    ctx.fillStyle='#ffd84d'; ctx.beginPath(); ctx.arc(ox,oy,3,0,7); ctx.fill();
+    label(ctx, `r = ${f(p.r)} m`, (ox+px)/2, (oy+py)/2 + 14, '#ffd84d', 12, 'center');
+    label(ctx, `L = ${f(S.L)} m`, (cx+px)/2 + 10, (top+py)/2 - 6, '#ffd84d', 12);
+  }
+
+  // pig (facing along screen velocity)
+  const vsx = -Math.sin(S.phi);                       // screen x-direction of the velocity
+  if (Math.abs(vsx) > 0.15) lastFace = vsx > 0 ? 1 : -1;
+  const depth = 1 + 0.12*Math.sin(S.phi);             // slightly bigger in front
+  const ps = Math.max(0.5, Math.min(0.95, s/330)) * depth;
+  drawPig(ctx, px, py, ps, lastFace, Math.sin(S.wing));
+
+  // vectors on the pig
+  const vScale = 38;                                  // px per m/s
+  if (S.opt.vel){
+    const vx = -Math.sin(S.phi)*p.v*vScale, vy = Math.cos(S.phi)*p.v*vScale*k;
+    arrow(ctx, px,py, px+vx, py+vy, '#5fe3a1', 3);
+    label(ctx,'v', px+vx*1.1+(vx<0?-6:6), py+vy*1.1, '#5fe3a1', 13, vx<0?'right':'left');
+  }
+  if (S.opt.force){
+    const len = Math.min(110, 44 + p.ac*4);
+    const fxv = -Math.cos(S.phi)*len, fyv = -Math.sin(S.phi)*len*k;
+    arrow(ctx, px,py, px+fxv, py+fyv, '#ff8a5c', 3);
+    label(ctx,'Fnet', px+fxv*1.12+(fxv<0?-6:6), py+fyv*1.12-8, '#ff8a5c', 12, fxv<0?'right':'left');
+  }
+}
+
+/* ---------- side view with true angle and FBD ---------- */
+function drawSide(p){
+  const c = sctx, w = SW, hgt = SW; c.clearRect(0,0,w,hgt);
+  const top = 16, sc2 = (hgt-40)/1.0, ax = w*0.30;
+  c.fillStyle='#1b2439'; c.fillRect(ax-30, top-8, 60, 6);
+  c.save(); c.setLineDash([4,5]); c.strokeStyle='#3a4a6e'; c.lineWidth=1.2;
+  c.beginPath(); c.moveTo(ax,top); c.lineTo(ax,hgt-6); c.stroke(); c.restore();
+  const bx = ax + p.r*sc2, by = top + p.h*sc2;
+  c.strokeStyle='#e6ebf5'; c.lineWidth=1.6; c.beginPath(); c.moveTo(ax,top); c.lineTo(bx,by); c.stroke();
+  // r and θ
+  c.save(); c.setLineDash([4,4]); c.strokeStyle='#ffd84d'; c.lineWidth=1.5;
+  c.beginPath(); c.moveTo(ax,by); c.lineTo(bx,by); c.stroke(); c.restore();
+  const ar = Math.min(34, p.h*sc2*0.5);
+  c.strokeStyle='#ffd84d'; c.lineWidth=1.5; c.beginPath(); c.arc(ax,top, ar, Math.PI/2 - p.th, Math.PI/2); c.stroke();
+  label(c, `θ = ${S.th}°`, ax - 6, top + ar*0.8, '#ffd84d', 11, 'right');
+  label(c, 'r', (ax+bx)/2, by+12, '#ffd84d', 11, 'center');
+  c.fillStyle='#f7a8c4'; c.beginPath(); c.arc(bx,by,6,0,7); c.fill();
+  if (S.opt.fbd){
+    const u = 46/p.mg;                                // mg drawn 46 px long
+    const Tl = Math.min(p.T*u, 120);
+    const tx = -Math.sin(p.th), ty = -Math.cos(p.th);
+    arrow(c, bx,by, bx+tx*Tl, by+ty*Tl, '#c9a2ff', 2.5);
+    arrow(c, bx,by, bx, by+46, '#ff8a5c', 2.5);
+    arrow(c, bx,by, bx+tx*Tl, by, '#c9a2ff', 1.5, [4,3]);
+    arrow(c, bx,by, bx, by+ty*Tl, '#c9a2ff', 1.5, [4,3]);
+    label(c,'T', bx+tx*Tl-4, by+ty*Tl-8, '#c9a2ff', 12, 'center');
+    label(c,'mg', bx+8, by+46, '#ff8a5c', 11);
+    label(c,'Tₓ', bx+tx*Tl*0.6, by-10, '#c9a2ff', 11, 'center');
+    label(c,'Tᵧ', bx+8, by+ty*Tl/2, '#c9a2ff', 11);
+  }
+}
+
+/* ---------- readout ---------- */
+function readout(p){
+  const hide = S.hidden, q = x => hide ? '?' : x;
+  $('#ro').innerHTML = `
+    <dt>String length, L</dt><dd>${f(S.L)} m</dd>
+    <dt>Angle from vertical, θ</dt><dd>${S.th}°</dd>
+    <dt>Radius, r = L sinθ</dt><dd>${f(p.r)} m</dd>
+    <dt>Height below pivot, L cosθ</dt><dd>${f(p.h)} m</dd>
+    <dt>Speed, v</dt><dd>${q(f(p.v)+' m/s')}</dd>
+    <dt>Period, T = 2πr/v</dt><dd>${q(f(p.P)+' s')}</dd>
+    <dt>Centripetal accel., v²/r</dt><dd>${q(f(p.ac)+' m/s²')}</dd>
+    <dt>Weight, mg</dt><dd>${f(p.mg,3)} N</dd>
+    <dt>Tension, mg/cosθ</dt><dd>${q(f(p.T,3)+' N')}</dd>
+    <dt>Tₓ = T sinθ (toward center)</dt><dd>${q(f(p.Tx,3)+' N')}</dd>
+    <dt>Tᵧ = T cosθ (up)</dt><dd>${q(f(p.Ty,3)+' N')}</dd>
+    <dt>Gravity, g</dt><dd>${S.g} m/s²</dd>`;
+}
+
+/* ---------- animation + stopwatch ---------- */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000)*S.rate; last = now;
+  const p = phys();
+  if (S.playing){
+    const before = S.phi;
+    S.phi += p.w*dt; S.wing += dt*14;
+    // start line is at phi = π/2 (mod 2π): count crossings
+    const crossed = Math.floor((S.phi - Math.PI/2)/(2*Math.PI)) > Math.floor((before - Math.PI/2)/(2*Math.PI));
+    if (S.sw.auto === 1 && crossed){ S.sw.auto = 2; S.sw.running = true; S.sw.t = 0; S.sw.revs = 0; }
+    else if (S.sw.running){
+      S.sw.t += dt;
+      if (crossed){ S.sw.revs++; if (S.sw.auto === 2 && S.sw.revs >= 10){
+        // stop exactly at the crossing
+        const frac = ((S.phi - Math.PI/2) % (2*Math.PI)) / p.w;
+        S.sw.t -= frac; S.sw.running = false; S.sw.auto = 0; swUI(); } }
+    }
+    if (S.phi > 1e6) S.phi %= 2*Math.PI;
+  }
+  $('#tval').textContent = S.sw.t.toFixed(2);
+  $('#revs').textContent = S.sw.revs;
+  drawMain(p); drawSide(p); readout(p);
+  requestAnimationFrame(frame);
+}
+function swUI(){
+  $('#sw').textContent = S.sw.running ? 'Stop' : 'Start';
+  $('#auto').textContent = S.sw.auto === 1 ? 'Waiting…' : 'Time 10 revs';
+}
+$('#sw').onclick = () => { S.sw.auto = 0; S.sw.running = !S.sw.running; swUI(); };
+$('#auto').onclick = () => { S.sw.t = 0; S.sw.revs = 0; S.sw.running = false; S.sw.auto = 1; if (!S.playing) togglePlay(); swUI(); };
+$('#clr').onclick = () => { S.sw = {running:false,t:0,revs:0,auto:0}; swUI(); };
+
+/* ---------- controls ---------- */
+function syncSliders(){
+  $('#L').value = S.L; $('#th').value = S.th; $('#m').value = S.m;
+  $('#Lv').textContent = f(S.L)+' m'; $('#thv').textContent = S.th+'°'; $('#mv').textContent = f(S.m)+' kg';
+}
+$('#L').oninput = e => { S.L = +e.target.value; syncSliders(); };
+$('#th').oninput = e => { S.th = +e.target.value; syncSliders(); };
+$('#m').oninput = e => { S.m = +e.target.value; syncSliders(); };
+$$('#grav button').forEach(b => b.onclick = () => {
+  $$('#grav button').forEach(x => x.classList.remove('on')); b.classList.add('on'); S.g = +b.dataset.g; });
+$$('#speed button').forEach(b => b.onclick = () => {
+  $$('#speed button').forEach(x => x.classList.remove('on')); b.classList.add('on'); S.rate = +b.dataset.s; });
+$$('[data-opt]').forEach(cb => cb.onchange = () => { S.opt[cb.dataset.opt] = cb.checked; });
+function togglePlay(){ S.playing = !S.playing; $('#play').innerHTML = S.playing ? ICON_PAUSE : ICON_PLAY; }
+$('#play').onclick = togglePlay;
+window.addEventListener('keydown', e => { if (e.code==='Space' && !/INPUT|BUTTON/.test(document.activeElement.tagName)){ e.preventDefault(); togglePlay(); }});
+$('#reset').onclick = () => { S.L=0.50; S.th=37; S.m=0.15; S.phi=0; S.sw={running:false,t:0,revs:0,auto:0}; swUI(); syncSliders(); };
+
+$$('#mode button').forEach(b => b.onclick = () => {
+  $$('#mode button').forEach(x => x.classList.remove('on')); b.classList.add('on'); S.mode = b.dataset.m;
+  $('#exploreSec').classList.toggle('hide', S.mode !== 'explore');
+  $('#labSec').classList.toggle('hide', S.mode !== 'lab');
+  $('#predSec').classList.toggle('hide', S.mode !== 'predict');
+  S.hidden = S.mode === 'predict';
+  if (S.mode === 'predict') newPig();
+});
+
+/* Check My Lab */
+function labCalc(){
+  const L = +$('#inL').value, r = +$('#inR').value, t10 = +$('#inT').value, out = $('#labOut');
+  out.style.display = 'block';
+  if (!(L>0 && r>0 && t10>0)){ out.className='msg bad'; out.innerHTML='Enter positive values for L, r and the time.'; return null; }
+  if (r >= L){ out.className='msg bad'; out.innerHTML='The radius must be smaller than the string length (sinθ = r/L must be less than 1). Check where you measured r and L.'; return null; }
+  const th = Math.asin(r/L), P = t10/10, vexp = 2*Math.PI*r/P, vth = Math.sqrt(r*S.g*Math.tan(th));
+  const err = Math.abs(vexp-vth)/vth*100;
+  out.className = 'msg ' + (err <= 10 ? 'good' : 'bad');
+  out.innerHTML = `θ = sin⁻¹(r/L) = <b>${(th/RAD).toFixed(1)}°</b><br>
+    Period = ${f(t10)} s ÷ 10 = <b>${f(P,3)} s</b><br>
+    v<sub>exp</sub> = 2πr / T = <b>${f(vexp)} m/s</b><br>
+    v<sub>theory</sub> = √(rg tanθ) = <b>${f(vth)} m/s</b><br>
+    Percent error = <b>${err.toFixed(1)}%</b> ${err<=10 ? '· nice agreement!' : '· more than 10%: recheck r, L and your timing'}`;
+  return {L, th:th/RAD};
+}
+$('#calc').onclick = labCalc;
+$('#flyIt').onclick = () => { const r = labCalc(); if (!r) return;
+  S.L = Math.min(1, Math.max(0.2, Math.round(r.L*100)/100)); S.th = Math.min(75, Math.max(5, Math.round(r.th)));
+  syncSliders(); if (!S.playing) togglePlay(); };
+
+/* Predict */
+let mystery = null;
+function newPig(){
+  S.L = Math.round((0.30 + Math.random()*0.60)*20)/20;
+  S.th = Math.round(15 + Math.random()*45);
+  S.phi = 0; S.hidden = true; mystery = phys().v; syncSliders();
+  $('#pv').value = ''; $('#predOut').style.display = 'none';
+}
+$('#newPig').onclick = newPig;
+$('#check').onclick = () => {
+  const guess = +$('#pv').value, out = $('#predOut'), v = phys().v; out.style.display = 'block';
+  if (!(guess > 0)){ out.className='msg bad'; out.textContent='Enter your predicted speed in m/s.'; return; }
+  const err = Math.abs(guess - v)/v*100;
+  if (err <= 3){ out.className='msg good'; out.innerHTML = `Yes! The pig flies at <b>${f(v)} m/s</b> (you were within ${err.toFixed(1)}%).`; S.hidden = false; }
+  else { out.className='msg bad'; out.innerHTML = `Not quite (${err.toFixed(0)}% off). Find r = L sinθ first, then use v = √(rg tanθ). Or time 10 revolutions and use v = 2πr/T.`; }
+};
+$('#reveal').onclick = () => { S.hidden = false; const p = phys(), out = $('#predOut'); out.style.display='block'; out.className='msg';
+  out.innerHTML = `r = L sinθ = ${f(p.r)} m<br>v = √(rg tanθ) = √((${f(p.r)})(${S.g})(${f(Math.tan(p.th),3)})) = <b>${f(p.v)} m/s</b>`; };
+
+$('#play').innerHTML = ICON_PAUSE;
+resize(); syncSliders(); swUI(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
