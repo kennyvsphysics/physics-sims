@@ -81,7 +81,13 @@ p{margin:0 0 10px}
 
 .custom{margin-top:12px}
 .custom label{display:block;font-size:.88rem;color:var(--muted);margin-top:8px}
-.custom input[type=range]{width:100%;accent-color:var(--sodium)}
+.custom .crow{display:flex;align-items:center;gap:10px;margin-top:4px}
+.custom input[type=range]{flex:1;min-width:0;width:auto;accent-color:var(--sodium);height:36px}
+.custom .typed{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.custom .typed input{width:6.2em;min-height:36px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--night);text-align:right;font-variant-numeric:tabular-nums}
+.custom .typed input.oor{border-color:var(--sodium)}
+.custom .typed input.bad{border-color:var(--bad);background:rgba(255,115,131,.1)}
+.custom .typed .unit{color:var(--muted);font-size:.88rem;white-space:nowrap}
 
 /* table */
 .tablewrap{overflow-x:auto}
@@ -395,13 +401,105 @@ $('#mute').onclick = () => { muted = !muted; store.set('muted', muted); setMute(
 setMute();
 
 /* ---------- state ---------- */
+/* Build-a-world sliders are log10 of Earth multiples; typed boxes keep the exact linear values. */
+const CM_LOG = {min:-3, max:3.5}, CR_LOG = {min:-1.5, max:1.5};
+const MX_LIM = {min:1e-4, max:1e6}, RX_LIM = {min:1e-3, max:100}; // typed range, a little wider than the sliders
+const clamp = (x,a,b) => Math.min(b, Math.max(a, x));
+function customMults(){
+  const c = state.custom || {};
+  const mx = (c.mx != null && isFinite(c.mx) && c.mx > 0) ? c.mx : Math.pow(10, +c.m || 0);
+  const rx = (c.rx != null && isFinite(c.rx) && c.rx > 0) ? c.rx : Math.pow(10, +c.r || 0);
+  return {mx, rx};
+}
+function normalizeCustom(c){
+  c = c || {m:0, r:0};
+  let mx = (c.mx != null && isFinite(c.mx) && c.mx > 0) ? c.mx : Math.pow(10, +c.m || 0);
+  let rx = (c.rx != null && isFinite(c.rx) && c.rx > 0) ? c.rx : Math.pow(10, +c.r || 0);
+  mx = clamp(mx, MX_LIM.min, MX_LIM.max);
+  rx = clamp(rx, RX_LIM.min, RX_LIM.max);
+  return {m: clamp(Math.log10(mx), CM_LOG.min, CM_LOG.max), r: clamp(Math.log10(rx), CR_LOG.min, CR_LOG.max), mx, rx};
+}
+function fmtMult(x){
+  if (!isFinite(x) || x <= 0) return '';
+  const a = Math.abs(x);
+  if (a >= 1e6 || a < 1e-4){
+    const e = Math.floor(Math.log10(a));
+    return Number((x/Math.pow(10,e)).toPrecision(4)) + 'e' + e;
+  }
+  let s = Number(x.toPrecision(6)).toString();
+  if (/e/i.test(s)){
+    const dec = Math.max(0, 5 - Math.floor(Math.log10(a)));
+    s = x.toFixed(dec).replace(/\.?0+$/,'');
+  }
+  return s;
+}
+function sliderOfMult(x, log){ return clamp(Math.log10(x), log.min, log.max); }
+function setCustom(mx, rx){
+  state.custom = normalizeCustom({mx, rx});
+  store.set('custom', state.custom);
+}
+function pastSlider(x, log){
+  const lo = Math.pow(10, log.min), hi = Math.pow(10, log.max);
+  return x < lo*0.999999 || x > hi*1.000001;
+}
+function syncCustomInputs(){
+  const {mx, rx} = customMults();
+  const cm = $('#cm'), cr = $('#cr'), cmVal = $('#cmVal'), crVal = $('#crVal');
+  if (!cm || !cmVal) return;
+  cm.value = sliderOfMult(mx, CM_LOG);
+  cr.value = sliderOfMult(rx, CR_LOG);
+  const ae = document.activeElement;
+  if (ae !== cmVal){ cmVal.value = fmtMult(mx); cmVal.classList.remove('bad'); }
+  if (ae !== crVal){ crVal.value = fmtMult(rx); crVal.classList.remove('bad'); }
+  const mPast = pastSlider(mx, CM_LOG), rPast = pastSlider(rx, CR_LOG);
+  const tip = 'Past the slider range — the typed value is still used.';
+  cmVal.classList.toggle('oor', mPast); crVal.classList.toggle('oor', rPast);
+  cmVal.title = mPast ? tip : ''; crVal.title = rPast ? tip : '';
+  cmVal.setAttribute('aria-invalid', cmVal.classList.contains('bad') ? 'true' : 'false');
+  crVal.setAttribute('aria-invalid', crVal.classList.contains('bad') ? 'true' : 'false');
+}
+function maybeAwardBuilder(){
+  const cw = curW(), ratio = gOf(cw)/GE;
+  if (cw.R/EARTH.R > 3 && Math.abs(ratio-1) <= 0.1) award('builder');
+}
+function applyTyped(kind, raw, revertIfBad){
+  const lim = kind==='m' ? MX_LIM : RX_LIM;
+  const log = kind==='m' ? CM_LOG : CR_LOG;
+  const el = kind==='m' ? $('#cmVal') : $('#crVal');
+  if (!el) return false;
+  let s = String(raw ?? '').trim();
+  const typing = (s==='' || s==='.' || s==='+' || s==='-' || /e$/i.test(s) || /e[+\-]$/i.test(s) || /\.$/.test(s));
+  if (!revertIfBad && typing){ el.classList.remove('bad'); return false; }
+  if (s.endsWith('.')) s = s.slice(0,-1);
+  const v = parseNum(s);
+  if (!isFinite(v) || v <= 0){
+    if (revertIfBad){
+      const {mx, rx} = customMults();
+      el.value = fmtMult(kind==='m' ? mx : rx);
+      el.classList.remove('bad');
+      el.classList.toggle('oor', pastSlider(kind==='m'?mx:rx, log));
+    } else {
+      el.classList.add('bad');
+      el.setAttribute('aria-invalid','true');
+    }
+    return false;
+  }
+  const used = clamp(v, lim.min, lim.max);
+  const {mx, rx} = customMults();
+  if (kind==='m') setCustom(used, rx); else setCustom(mx, used);
+  if (revertIfBad) el.value = fmtMult(used);
+  maybeAwardBuilder();
+  renderLab(false);
+  return true;
+}
+function curW(){ const w = byId(state.world); if (w.id==='custom'){ const {mx, rx} = customMults(); w.M = 6.0e24*mx; w.R = 6.4e6*rx; } return w; }
 const state = {
   world: 'earth',
   earthW: store.get('earthW', 150),
   visited: new Set(store.get('visited', [])),
   predict: store.get('predict', false),
   revealed: new Set(store.get('revealed', [])),
-  custom: store.get('custom', {m:0, r:0}),   // log10 of Earth multiples
+  custom: normalizeCustom(store.get('custom', {m:0, r:0})),   // mx, rx = exact Earth multiples; m, r = log10 for sliders
   badges: new Set(store.get('badges', [])),
   bests: store.get('bests', {}),
   name: store.get('name', '')
@@ -479,7 +577,6 @@ function setNeedle(lb){
   const f = Math.max(0, Math.min(1.04, lb/dialMax));
   $('#needle').style.transform = `rotate(${-90 + f*180}deg)`;
 }
-function curW(){ const w = byId(state.world); if (w.id==='custom'){ w.M = 6.0e24*Math.pow(10,state.custom.m); w.R = 6.4e6*Math.pow(10,state.custom.r); } return w; }
 function isHidden(w){ return state.predict && w.id!=='earth' && w.id!=='custom' && !state.revealed.has(w.id); }
 
 function drawScene(w){
@@ -579,16 +676,21 @@ function renderCalc(w, hide){
         $('#cmL').innerHTML = `Mass: <b>${nice(w.M/EARTH.M)} × Earth</b> (${sci(w.M)} kg)`;
         $('#crL').innerHTML = `Radius: <b>${nice(w.R/EARTH.R)} × Earth</b> (${sci(w.R)} m)`;
         $('#cDen').innerHTML = nice(rho);
-        $('#cm').value = state.custom.m;
-        $('#cr').value = state.custom.r;
+        syncCustomInputs();
         return;
       }
       h = `<div id="calcMain">${h}</div>`;
       h += `<div class="custom">
-        <label for="cm" id="cmL">Mass: <b>${nice(w.M/EARTH.M)} × Earth</b> (${sci(w.M)} kg)</label>
-        <input id="cm" type="range" min="-3" max="3.5" step="0.01" value="${state.custom.m}">
-        <label for="cr" id="crL">Radius: <b>${nice(w.R/EARTH.R)} × Earth</b> (${sci(w.R)} m)</label>
-        <input id="cr" type="range" min="-1.5" max="1.5" step="0.01" value="${state.custom.r}">
+        <label for="cmVal" id="cmL">Mass: <b>${nice(w.M/EARTH.M)} × Earth</b> (${sci(w.M)} kg)</label>
+        <div class="crow">
+          <input id="cm" type="range" min="-3" max="3.5" step="0.01" value="${sliderOfMult(w.M/EARTH.M, CM_LOG)}" aria-label="Mass slider, log scale">
+          <div class="typed"><input id="cmVal" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-label="Mass in Earth masses" value="${fmtMult(w.M/EARTH.M)}"><span class="unit">× Earth</span></div>
+        </div>
+        <label for="crVal" id="crL">Radius: <b>${nice(w.R/EARTH.R)} × Earth</b> (${sci(w.R)} m)</label>
+        <div class="crow">
+          <input id="cr" type="range" min="-1.5" max="1.5" step="0.01" value="${sliderOfMult(w.R/EARTH.R, CR_LOG)}" aria-label="Radius slider, log scale">
+          <div class="typed"><input id="crVal" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-label="Radius in Earth radii" value="${fmtMult(w.R/EARTH.R)}"><span class="unit">× Earth</span></div>
+        </div>
         <p class="muted" style="margin-top:8px">Density: <span id="cDen">${nice(rho)}</span> kg/m³ (Earth ≈ 5,500, water 1,000). Try a world 10× Earth’s radius with Earth’s gravity: how much mass does it need?</p>
         <button class="btn ghost" id="cReset">Reset to Earth</button></div>`;
     }
@@ -609,14 +711,24 @@ function renderCalc(w, hide){
     $('#predBtn').onclick = go; $('#predIn').onkeydown = e => { if (e.key==='Enter') go(); };
   }
   if (w.id==='custom'){
-    const upd = () => {
-      state.custom = {m: parseFloat($('#cm').value), r: parseFloat($('#cr').value)}; store.set('custom', state.custom);
-      const cw = curW(), ratio = gOf(cw)/GE;
-      if (cw.R/EARTH.R > 3 && Math.abs(ratio-1) <= 0.1) award('builder');
+    const updSlider = kind => {
+      const {mx, rx} = customMults();
+      if (kind==='m') setCustom(Math.pow(10, parseFloat($('#cm').value)), rx);
+      else setCustom(mx, Math.pow(10, parseFloat($('#cr').value)));
+      maybeAwardBuilder();
       renderLab(false);
     };
-    $('#cm').oninput = upd; $('#cr').oninput = upd;
-    $('#cReset').onclick = () => { state.custom = {m:0,r:0}; store.set('custom', state.custom); renderLab(false); };
+    $('#cm').oninput = () => updSlider('m'); $('#cr').oninput = () => updSlider('r');
+    const bindTyped = (id, kind) => {
+      const el = $(id);
+      el.oninput = () => applyTyped(kind, el.value, false);
+      el.onchange = () => applyTyped(kind, el.value, true);
+      el.onblur = () => applyTyped(kind, el.value, true);
+      el.onkeydown = e => { if (e.key==='Enter'){ e.preventDefault(); applyTyped(kind, el.value, true); el.blur(); } };
+    };
+    bindTyped('#cmVal','m'); bindTyped('#crVal','r');
+    $('#cReset').onclick = () => { setCustom(1, 1); renderLab(false); };
+    syncCustomInputs();
   }
 }
 
