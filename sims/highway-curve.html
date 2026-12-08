@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highway Curve Designer</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2b; --panel2:#1b2439; --line:#26324d;
+    --text:#e6ebf5; --muted:#93a0b8; --accent:#5aa9ff; --accent-ink:#04101f;
+    --force:#ff8a5c; --vel:#5fe3a1; --tape:#ffd84d; --good:#5fe3a1; --bad:#ff7a7a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #app{display:grid;grid-template-columns:1fr 310px;height:100vh;min-height:560px}
+  #stage{position:relative;overflow:hidden;background:#0d2214;touch-action:none;user-select:none}
+  canvas{display:block}
+  #panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:4px 16px 16px}
+  .sec{border-bottom:1px solid var(--line);padding:12px 0}
+  .sec:last-child{border-bottom:0}
+  h1{font-size:16px;margin:10px 0 2px}
+  .sub{color:var(--muted);font-size:12px;margin:0}
+  h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+  label.row{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+  input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0}
+  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--text);padding:6px 6px;border-radius:6px;cursor:pointer;font:inherit;font-size:13px}
+  .seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+  .ctl{margin:6px 0 10px}
+  .ctl .top{display:flex;align-items:center;gap:8px;font-size:13px}
+  .ctl .val{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ctl .num{width:76px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);
+    padding:4px 6px;font:inherit;font-variant-numeric:tabular-nums;text-align:right;margin-left:auto}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .note{color:var(--muted);font-size:12px;margin:6px 0 0}
+  dl.ro{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:0;font-size:13px}
+  dl.ro dt{color:var(--muted)}
+  dl.ro dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+  .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;
+    height:36px;min-width:36px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    cursor:pointer;font:inherit;font-size:13px}
+  .btn:hover{border-color:#3a4a6e}
+  .btn svg{width:16px;height:16px;fill:currentColor}
+  .btn.pri{background:var(--accent);color:var(--accent-ink);border:0;font-weight:600}
+  .hud{position:absolute;background:rgba(19,26,43,.92);border:1px solid var(--line);border-radius:10px}
+  #gauge{top:10px;left:10px;padding:10px 12px;width:250px}
+  #gauge .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  #bar{height:14px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);margin:6px 0 4px;position:relative;overflow:hidden}
+  #fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--good);transition:width .15s}
+  #mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;left:calc(100%/1.5)}
+  #gauge .big{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+  #banner{left:50%;top:12px;transform:translateX(-50%);padding:10px 16px;font-weight:600;display:none;max-width:calc(100% - 300px);text-align:center}
+  #banner.good{border-color:var(--good);color:var(--good)} #banner.bad{border-color:var(--bad);color:var(--bad)}
+  #sideWrap{right:10px;top:10px;padding:6px}
+  #sideWrap .cap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;margin:2px 0 4px}
+  #transport{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:6px 8px}
+  #drive{height:42px;padding:0 20px;border-radius:999px;font-size:15px}
+  .hide{display:none!important}
+  @media (max-width:780px){
+    html,body{height:auto}
+    #app{grid-template-columns:1fr;grid-template-rows:72vh auto;height:auto;min-height:0}
+    #panel{border-left:0;border-top:1px solid var(--line)}
+    #gauge{width:190px;padding:8px}
+    #sideWrap{top:auto;bottom:66px;right:10px}
+    #sideWrap canvas{width:130px!important;height:130px!important}
+    #banner{top:auto;bottom:66px;left:10px;transform:none;max-width:calc(100% - 160px)}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c" aria-label="Top view of a car driving around a flat highway curve"></canvas>
+    <div id="gauge" class="hud">
+      <div class="lbl"><span>Grip used</span><span>needed ÷ available</span></div>
+      <div id="bar"><div id="fill"></div><div id="mark"></div></div>
+      <div class="lbl"><span>0%</span><span>67% (safe design)</span><span>100%</span></div>
+      <div class="big" id="gp">0%</div>
+    </div>
+    <div id="banner" class="hud"></div>
+    <div id="sideWrap" class="hud">
+      <div class="cap">Car FBD (side view)</div>
+      <canvas id="side" aria-label="Free-body diagram of the car"></canvas>
+    </div>
+    <div id="transport" class="hud">
+      <button class="btn" id="reset" title="Reset"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>Reset</button>
+      <button class="btn pri" id="drive">▶ Test drive</button>
+      <div class="seg" id="rate"><button data-r="1" class="on">1×</button><button data-r="2">2×</button><button data-r="4">4×</button></div>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <div class="sec">
+      <h1>Highway Curve Designer</h1>
+      <p class="sub">Design a flat curve, then test-drive it. Static friction from the road is the only force that can turn the car. Will the tires hold?</p>
+    </div>
+    <div class="sec">
+      <h2>Road surface (rubber on asphalt)</h2>
+      <div class="seg" id="road"><button data-mu="0.85" class="on">Dry</button><button data-mu="0.60">Wet</button><button data-mu="0.15">Icy</button></div>
+      <p class="note" id="muNote"></p>
+    </div>
+    <div class="sec">
+      <h2>Your design</h2>
+      <div class="ctl"><div class="top">Curve radius, r (m) <input class="num" id="rN" type="number" min="10" max="250" step="1"></div>
+        <input type="range" id="r" min="10" max="250" step="1" aria-label="Curve radius"></div>
+      <div class="ctl"><div class="top">Speed (mph) <input class="num" id="vN" type="number" min="5" max="100" step="1"></div>
+        <input type="range" id="v" min="5" max="100" step="1" aria-label="Speed in miles per hour">
+        <p class="note" id="vNote"></p></div>
+      <h2 style="margin-top:12px">Vehicle</h2>
+      <div class="seg" id="veh"><button data-m="1500" class="on">Car</button><button data-m="2500">SUV</button><button data-m="20000">Truck</button></div>
+      <p class="note" id="mNote"></p>
+    </div>
+    <div class="sec">
+      <h2>Show</h2>
+      <label class="row"><input type="checkbox" id="showLim"> Design limits (check your answers <i>after</i> you calculate)</label>
+      <label class="row"><input type="checkbox" id="showVec" checked> Velocity and friction arrows</label>
+    </div>
+    <div class="sec">
+      <h2>Readout</h2>
+      <dl class="ro" id="ro"></dl>
+    </div>
+  </aside>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const G = 9.8, MPH = 0.44704, LANE = 4, MUK = 0.8;          // μk ≈ 0.8 μs once tires slide
+const S = { r:100, mph:45, mu:0.85, road:'Dry', m:1500, veh:'Car', rate:1,
+  showLim:false, showVec:true,
+  run:null };   // run: {phase, s, x, y, h, v, ...}
+const f = (x,d=1) => Number.isFinite(x) ? x.toFixed(d) : '—';
+const fmt = x => Math.round(x).toLocaleString();
+
+function calc(){
+  const v = S.mph*MPH, need = S.m*v*v/S.r, avail = S.mu*S.m*G;
+  return { v, need, avail, ratio: need/avail, rmin: v*v/(S.mu*G), vmax: Math.sqrt(S.mu*G*S.r) };
+}
+
+/* ---------- geometry: entry straight → 90° left curve → exit straight ---------- */
+const STR = 60;   // straight sections, m
+function pathPoint(s, r){
+  const arc = Math.PI*r/2;
+  if (s < STR) return {x:0, y:-STR+s, h:Math.PI/2};
+  if (s < STR+arc){ const p=(s-STR)/r; return {x:-r+r*Math.cos(p), y:r*Math.sin(p), h:Math.PI/2+p}; }
+  const d = s-STR-arc; return {x:-r-d, y:r, h:Math.PI};
+}
+
+/* ---------- canvases ---------- */
+const cv=$('#c'), ctx=cv.getContext('2d'), sc=$('#side'), sctx=sc.getContext('2d');
+let W=0,H=0,SW=170;
+function resize(){
+  const b=$('#stage').getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  W=b.width; H=b.height; cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  SW = W<700 ? 130 : 170; sc.width=SW*dpr; sc.height=SW*dpr; sc.style.width=SW+'px'; sc.style.height=SW+'px';
+  sctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize', resize);
+
+function arrow(c,x1,y1,x2,y2,col,w=3){
+  const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy); if(L<3) return;
+  const ux=dx/L, uy=dy/L, hl=Math.min(11,L*.45);
+  c.save(); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.lineCap='round';
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2-ux*hl*.8,y2-uy*hl*.8); c.stroke();
+  c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-ux*hl-uy*hl*.5,y2-uy*hl+ux*hl*.5); c.lineTo(x2-ux*hl+uy*hl*.5,y2-uy*hl-ux*hl*.5); c.closePath(); c.fill(); c.restore();
+}
+function label(c,t,x,y,col,size=12,align='left'){
+  c.save(); c.font=`600 ${size}px system-ui,sans-serif`; c.textAlign=align; c.textBaseline='middle';
+  c.lineWidth=4; c.strokeStyle='rgba(4,6,13,.85)'; c.strokeText(t,x,y); c.fillStyle=col; c.fillText(t,x,y); c.restore();
+}
+
+let view = {s:1, ox:0, oy:0};
+function fitView(){
+  const r=S.r, pad=0.45*r+25;
+  const minX=-r-STR*0.6, maxX=pad*0.6+LANE*2, minY=-STR*0.75, maxY=r+pad;
+  const s=Math.min((W-40)/(maxX-minX), (H-90)/(maxY-minY));
+  view={s, ox: 20 - minX*s + ((W-40)-(maxX-minX)*s)/2, oy: H-60 + minY*s - ((H-90)-(maxY-minY)*s)/2};
+}
+const X = x => view.ox + x*view.s, Y = y => view.oy - y*view.s;
+
+function drawRoad(){
+  const r=S.r, s=view.s, wR=(2*LANE+1.5)*s;
+  ctx.fillStyle = S.road==='Icy' ? '#1c2b33' : '#0d2214'; ctx.fillRect(0,0,W,H);
+  // road surface
+  ctx.save(); ctx.lineCap='butt'; ctx.lineJoin='round';
+  const col = S.road==='Dry' ? '#3a3f48' : S.road==='Wet' ? '#2b3340' : '#8fa6b8';
+  const path = () => { ctx.beginPath(); ctx.moveTo(X(0),Y(-STR)); ctx.lineTo(X(0),Y(0));
+    ctx.arc(X(-r),Y(0), r*s, 0, -Math.PI/2, true); ctx.lineTo(X(-r-STR),Y(r)); };
+  ctx.strokeStyle=col; ctx.lineWidth=wR; path(); ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=1.5;
+  for (const off of [-LANE-0.6, LANE+0.6]){
+    ctx.beginPath(); ctx.moveTo(X(off),Y(-STR)); ctx.lineTo(X(off),Y(0));
+    ctx.arc(X(-r),Y(0),(r+off)*s,0,-Math.PI/2,true); ctx.lineTo(X(-r-STR),Y(r+off)); ctx.stroke();
+  }
+  ctx.strokeStyle='#ffd84d'; ctx.setLineDash([10,10]); ctx.lineWidth=1.5; path(); ctx.stroke(); ctx.setLineDash([]);
+  if (S.road==='Wet'){ ctx.fillStyle='rgba(120,170,255,.10)'; for(let i=0;i<40;i++){const p=pathPoint((i*37)%(2*STR+Math.PI*r/2),r);
+      ctx.beginPath(); ctx.ellipse(X(p.x+((i*13)%7-3)),Y(p.y+((i*7)%5-2)),6,3,0,0,7); ctx.fill();} }
+  ctx.restore();
+  // radius marker
+  ctx.save(); ctx.setLineDash([5,6]); ctx.strokeStyle='rgba(255,216,77,.6)'; ctx.lineWidth=1.3;
+  const a=-Math.PI/4; ctx.beginPath(); ctx.moveTo(X(-r),Y(0)); ctx.lineTo(X(-r+r*Math.cos(Math.PI/4)),Y(r*Math.sin(Math.PI/4))); ctx.stroke();
+  ctx.restore(); ctx.fillStyle='#ffd84d'; ctx.beginPath(); ctx.arc(X(-r),Y(0),3,0,7); ctx.fill();
+  label(ctx,`r = ${S.r} m`, X(-r+r*0.35), Y(r*0.35)+14, '#ffd84d', 12, 'center');
+  // speed sign at the entry
+  const sx=X(LANE+5), sy=Y(-STR*0.55);
+  ctx.fillStyle='#f4f4f4'; ctx.fillRect(sx,sy-26,34,42); ctx.strokeStyle='#111'; ctx.lineWidth=1.5; ctx.strokeRect(sx+2,sy-24,30,38);
+  ctx.fillStyle='#111'; ctx.font='700 7px system-ui'; ctx.textAlign='center'; ctx.fillText('SPEED',sx+17,sy-16); ctx.fillText('LIMIT',sx+17,sy-8);
+  ctx.font='700 14px system-ui'; ctx.fillText(String(S.mph),sx+17,sy+8);
+  ctx.fillStyle='#93a0b8'; ctx.fillRect(sx+16,sy+16,2,10);
+}
+
+function drawCar(x,y,h,skid){
+  const s=view.s, L=Math.max(4.6*s,16), Wd=Math.max(1.9*s,8);
+  ctx.save(); ctx.translate(X(x),Y(y)); ctx.rotate(-h);
+  ctx.fillStyle = skid ? '#ff7a7a' : (S.veh==='Truck' ? '#d9d9d9' : '#5aa9ff');
+  ctx.fillRect(-L/2,-Wd/2,L,Wd);
+  ctx.fillStyle='rgba(4,16,31,.75)'; ctx.fillRect(L*0.12,-Wd*0.38,L*0.2,Wd*0.76);
+  ctx.restore();
+}
+
+let skidMarks=[];
+function drawVectors(p,c,turning){
+  if(!S.showVec || !p) return;
+  const vx=Math.cos(p.h), vy=Math.sin(p.h);
+  const vl=Math.min(80, 20+c.v*2.2);
+  arrow(ctx,X(p.x),Y(p.y),X(p.x)+vx*vl,Y(p.y)-vy*vl,'#5fe3a1',3); label(ctx,'v',X(p.x)+vx*(vl+10),Y(p.y)-vy*(vl+10),'#5fe3a1');
+  if (turning){
+    const fl = Math.min(70, 18 + 52*Math.min(1.3, p.fRatio));
+    const nx=-Math.sin(p.h), ny=Math.cos(p.h);      // left normal = toward center for a left turn
+    arrow(ctx,X(p.x),Y(p.y),X(p.x)+nx*fl,Y(p.y)-ny*fl,'#ff8a5c',3);
+    label(ctx, p.sliding ? 'f (kinetic)' : 'f (static)', X(p.x)+nx*(fl+12), Y(p.y)-ny*(fl+12), '#ff8a5c', 11, 'center');
+  }
+}
+
+function drawSide(c){
+  const g=sctx, w=SW, h=SW; g.clearRect(0,0,w,h);
+  const cx=w/2, cy=h*0.52;
+  g.fillStyle='#3a3f48'; g.fillRect(10,cy+22,w-20,5);
+  g.fillStyle = S.veh==='Truck' ? '#d9d9d9' : '#5aa9ff'; g.fillRect(cx-26,cy-12,52,24);
+  g.fillStyle='#111'; g.beginPath(); g.arc(cx-15,cy+15,6,0,7); g.arc(cx+15,cy+15,6,0,7); g.fill();
+  const L=44;
+  arrow(g,cx,cy,cx,cy-L,'#c9a2ff',2.5); label(g,'Fɴ',cx+6,cy-L+4,'#c9a2ff',11);
+  arrow(g,cx,cy,cx,cy+L,'#ff8a5c',2.5); label(g,'mg',cx+6,cy+L-4,'#ff8a5c',11);
+  const fl = L*Math.min(1.3,c.ratio>1?S.mu*MUK/S.mu:c.ratio)*1.0;
+  const fLen = Math.max(8, L*Math.min(1, c.ratio) );
+  arrow(g,cx,cy+18,cx-fLen,cy+18,'#ffd84d',2.5); label(g,'f',cx-fLen-8,cy+18,'#ffd84d',11,'right');
+  label(g,'← center of curve',w/2,14,'#93a0b8',10,'center');
+}
+
+/* ---------- run ---------- */
+function startRun(){
+  const c=calc();
+  S.run = {phase:'drive', s:0, v:c.v, ratio:c.ratio, sliding:false, done:false, path:[]};
+  skidMarks=[]; $('#banner').style.display='none';
+}
+function step(dt){
+  const R=S.run; if(!R || R.done) return null;
+  const r=S.r;
+  if (R.phase==='drive'){
+    R.s += R.v*dt;
+    const arcStart=STR, arcEnd=STR+Math.PI*r/2;
+    if (R.s >= arcStart && R.ratio > 1){                 // not enough grip: tires break loose
+      const p=pathPoint(arcStart,r);
+      R.phase='skid'; R.sliding=true; R.x=p.x; R.y=p.y; R.h=p.h;
+      R.Rs = R.v*R.v/(MUK*S.mu*G);                        // kinetic friction curves the path much less
+      R.cx = R.x - R.Rs; R.cy = R.y; R.ang = 0; R.offroad=false;
+    } else if (R.s >= 2*STR + Math.PI*r/2){
+      R.done=true; finish(true); return pathPoint(2*STR+Math.PI*r/2-0.01,r);
+    }
+    if (R.phase==='drive'){
+      const p=pathPoint(R.s,r); const turning = R.s>=arcStart && R.s<arcEnd;
+      return {...p, turning, fRatio:R.ratio, sliding:false};
+    }
+  }
+  if (R.phase==='skid'){
+    if (!R.offroad){
+      R.ang += R.v*dt/R.Rs;
+      R.x = R.cx + R.Rs*Math.cos(R.ang); R.y = R.cy + R.Rs*Math.sin(R.ang); R.h = Math.PI/2 + R.ang;
+      const dist = Math.hypot(R.x+r, R.y);
+      skidMarks.push([R.x,R.y]);
+      if (dist > r + LANE + 1.5 || R.ang > Math.PI*0.75){ R.offroad=true; }
+    } else {
+      R.v = Math.max(0, R.v - 0.5*G*dt*2);           // grass slows the car
+      R.x += Math.cos(R.h)*R.v*dt; R.y += Math.sin(R.h)*R.v*dt;
+      if (R.v <= 0){ R.done=true; finish(false); }
+    }
+    return {x:R.x, y:R.y, h:R.h, turning:!R.offroad, fRatio:MUK, sliding:true};
+  }
+  return null;
+}
+function finish(ok){
+  const c=calc(), b=$('#banner'); b.style.display='block';
+  if (ok){ b.className='hud good';
+    b.textContent = `Made it! The turn used ${Math.round(c.ratio*100)}% of the available grip` + (c.ratio>2/3 ? ' (above the 67% safety target)' : '.');
+  } else { b.className='hud bad';
+    b.textContent = `Skid! The turn needed ${f(c.ratio,2)}× more friction than ${S.road==='Icy'?'an':'a'} ${S.road.toLowerCase()} road can give.`; }
+}
+
+/* ---------- readout + gauge ---------- */
+function readout(c){
+  const lim = S.showLim;
+  $('#ro').innerHTML = `
+    <dt>Speed</dt><dd>${S.mph} mph = ${f(c.v,1)} m/s</dd>
+    <dt>Mass</dt><dd>${fmt(S.m)} kg</dd>
+    <dt>μs (${S.road.toLowerCase()} asphalt)</dt><dd>${S.mu.toFixed(2)}</dd>
+    <dt>Friction needed, mv²/r</dt><dd>${fmt(c.need)} N</dd>
+    <dt>Max static friction, μs·mg</dt><dd>${fmt(c.avail)} N</dd>
+    <dt>Grip used</dt><dd>${Math.round(c.ratio*100)}%</dd>
+    ${lim ? `<dt>Min radius at this speed</dt><dd>${f(c.rmin,1)} m</dd>
+    <dt>Max speed for this radius</dt><dd>${f(c.vmax,1)} m/s = ${f(c.vmax/MPH,1)} mph</dd>
+    <dt>Max speed at 67% grip</dt><dd>${f(c.vmax*Math.sqrt(2/3),1)} m/s = ${f(c.vmax*Math.sqrt(2/3)/MPH,1)} mph</dd>` : ''}`;
+  const pct = Math.min(150, c.ratio*100);
+  $('#fill').style.width = (pct/1.5)+'%';
+  $('#fill').style.background = c.ratio>1 ? 'var(--bad)' : c.ratio>2/3 ? 'var(--tape)' : 'var(--good)';
+  $('#mark').style.left = (100/1.5)+'%';
+  $('#gp').textContent = Math.round(c.ratio*100)+'%';
+}
+
+/* ---------- loop ---------- */
+let last=performance.now(), lastP=null;
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000)*S.rate; last=now;
+  fitView(); const c=calc();
+  drawRoad();
+  // skid marks
+  if (skidMarks.length>1){ ctx.save(); ctx.strokeStyle='rgba(10,10,10,.7)'; ctx.lineWidth=2; ctx.beginPath();
+    skidMarks.forEach(([x,y],i)=> i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y))); ctx.stroke(); ctx.restore(); }
+  let p=null;
+  if (S.run){ p = S.run.done ? lastP : step(dt); if (p) lastP=p; }
+  else p = {...pathPoint(0,S.r), turning:false, fRatio:c.ratio};
+  if (p){ drawCar(p.x,p.y,p.h,p.sliding); drawVectors(p,c,p.turning); }
+  drawSide(c); readout(c);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- controls ---------- */
+function sync(){
+  $('#r').value=S.r; $('#rN').value=S.r; $('#v').value=S.mph; $('#vN').value=S.mph;
+  $('#vNote').textContent = `= ${f(S.mph*MPH,1)} m/s   (1 mph = 0.447 m/s)`;
+  $('#muNote').textContent = `μs = ${S.mu.toFixed(2)}` + (S.road==='Icy' ? ' (rubber on ice; use 0.15)' : S.road==='Wet' ? ' (typical estimate)' : ' (Physics Reference Tables)');
+  $('#mNote').textContent = `${fmt(S.m)} kg. Does the mass change whether it skids?`;
+}
+function changed(){ S.run=null; lastP=null; skidMarks=[]; $('#banner').style.display='none'; sync(); }
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+$('#r').oninput=e=>{S.r=+e.target.value; changed();};
+$('#rN').onchange=e=>{S.r=clamp(Math.round(+e.target.value)||100,10,250); changed();};
+$('#v').oninput=e=>{S.mph=+e.target.value; changed();};
+$('#vN').onchange=e=>{S.mph=clamp(Math.round(+e.target.value)||45,5,100); changed();};
+$$('#road button').forEach(b=>b.onclick=()=>{$$('#road button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); S.mu=+b.dataset.mu; S.road=b.textContent; changed();});
+$$('#veh button').forEach(b=>b.onclick=()=>{$$('#veh button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); S.m=+b.dataset.m; S.veh=b.textContent; changed();});
+$$('#rate button').forEach(b=>b.onclick=()=>{$$('#rate button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); S.rate=+b.dataset.r;});
+$('#showLim').onchange=e=>S.showLim=e.target.checked;
+$('#showVec').onchange=e=>S.showVec=e.target.checked;
+$('#drive').onclick=startRun;
+$('#reset').onclick=()=>{S.r=100;S.mph=45;changed();};
+window.addEventListener('keydown',e=>{ if(e.code==='Space' && !/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault(); startRun();} });
+
+resize(); sync(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
