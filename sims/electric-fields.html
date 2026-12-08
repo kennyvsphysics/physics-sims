@@ -49,7 +49,7 @@
 <body>
 <div class="wrap">
   <h1>Electric Force and Fields</h1>
-  <p class="sub">Explore Coulomb's law and the electric field around charges. 1 µC = 1 × 10⁻⁶ C. k = 8.99 × 10⁹ N·m²/C².</p>
+  <p class="sub">Explore Coulomb's law and the electric field around charges. 1 µC = 1 × 10⁻⁶ C. k = 9.0 × 10⁹ N·m²/C² (Reference Tables value).</p>
 
   <div class="tabs" role="tablist">
     <button id="tabForce" role="tab" aria-selected="true">Coulomb's law</button>
@@ -119,7 +119,7 @@
 
 <script>
 (() => {
-  const k = 8.99e9;
+  const k = 9.0e9;
   const $ = id => document.getElementById(id);
   function fmt(x, sci, unit) {
     if (!isFinite(x)) return '–';
