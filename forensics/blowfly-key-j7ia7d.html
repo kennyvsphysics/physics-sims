@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blowfly time-of-death key</title>
+<meta name="claude:search" content="An interactive answer key for a forensic entomology lab about estimating time of death from insect evidence. Students step through seven insect clues on a 0 to 40 day timeline, and a crime-tape yellow window narrows as each clue sets a minimum, a maximum or both, ending at 29 to 31 days. It looks like an evidence board timeline with Next and Back controls, suited to projecting in class.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a classroom answer key projected after the lab
+   IDEA a forensic evidence timeline; the possible window is crime-scene tape that closes as clues come in
+   PICTURE the 0–40 day board: one row per insect, its bar showing min/max, a yellow tape column for the overlap
+   COLOUR white ground, near-black green ink, crime-tape yellow window, blowfly green for evidence bars, red for limits
+   TYPE Archivo 800 display + Atkinson Hyperlegible Next text
+   LAYOUT title left with live window readout right; board full width; clue card + controls under it. Phone: stack */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111511);--ink:light-dark(#142019,#eef2ec);--soft:light-dark(#5b6a60,#a3b0a7);--line:light-dark(#dfe5e0,#2b342e);--panel:light-dark(#f4f7f4,#1a201c);--tape:#ffd23f;--tapeInk:#1a1a12;--fly:light-dark(#17805a,#3fbf8a);--limit:light-dark(#c8202f,#ff5a66);--hatch:light-dark(#b9c4bc,#46524a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible Next",Verdana,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:22px}
+h1{font:800 clamp(30px,4.4vw,48px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--soft);margin:8px 0 0;max-width:60ch}
+.readout{background:var(--tape);color:var(--tapeInk);padding:12px 18px;border-radius:6px;text-align:right;min-width:230px;background-image:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(0,0,0,.06) 14px 28px)}
+.readout small{display:block;font-weight:700;font-size:14px}
+.readout b{display:block;font:800 clamp(30px,4vw,44px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.readout span{font-size:14px}
+.board{display:grid;grid-template-columns:minmax(120px,230px) minmax(0,1fr);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.labels .ax,.tracks .ax{height:40px}
+.row{height:62px;border-top:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;padding-right:12px;transition:opacity .4s}
+.labels .row{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+.labels .row svg{flex:none;width:30px;height:30px}
+.nm{font-weight:700;line-height:1.15;font-size:16px}
+.pf{font-size:14px;color:var(--soft);white-space:nowrap}
+.row.hid{opacity:.28}
+.row.now .nm{color:var(--fly)}
+.tracks{position:relative;border-left:1px solid var(--line)}
+.tracks .row{position:relative;padding:0}
+.ax{position:relative;font-size:14px;color:var(--soft)}
+.tick{position:absolute;bottom:6px;transform:translateX(-50%);white-space:nowrap}
+.tick.e0{transform:none}.tick.e1{transform:translateX(-100%)}
+.grid{position:absolute;top:40px;bottom:0;width:1px;background:var(--line)}
+.win{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--tape) 42%,transparent);border-left:3px dashed var(--tapeInk);border-right:3px dashed var(--tapeInk);transition:left .7s cubic-bezier(.3,.8,.3,1),width .7s cubic-bezier(.3,.8,.3,1);z-index:0}
+:root[data-theme=dark] .win{border-color:var(--tape)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .win{border-color:var(--tape)}}
+.win .tag{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:var(--tape);color:var(--tapeInk);font:800 14px/1 Archivo,sans-serif;padding:5px 8px;border-radius:4px;white-space:nowrap}
+.bar{position:absolute;top:22px;height:20px;border-radius:3px;z-index:1;transition:width .6s ease,left .6s ease}
+.solid{background:var(--fly)}
+.hatch{background:repeating-linear-gradient(-45deg,var(--hatch) 0 5px,transparent 5px 10px);border:1px solid var(--hatch)}
+.arrowR::after{content:"";position:absolute;right:-10px;top:-4px;border:14px solid transparent;border-left:10px solid var(--fly);border-right:0}
+.pin{background:var(--limit)}
+.lim{position:absolute;top:8px;bottom:8px;width:3px;background:var(--limit);z-index:2;transform:translateX(-1.5px)}
+.lim i{position:absolute;top:-2px;left:6px;font:700 13px/1 Archivo,sans-serif;font-style:normal;color:var(--limit);white-space:nowrap;background:var(--bg);padding:1px 3px;border-radius:3px}
+.lim.r i{left:auto;right:6px}
+.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;min-height:230px}
+.card h2{font:800 26px/1.1 Archivo,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+.card blockquote{margin:0 0 14px;padding-left:14px;border-left:4px solid var(--fly);font-style:italic}
+.card p{margin:0 0 10px}
+.card .k{font-weight:700}
+.card ul{margin:6px 0 0;padding-left:20px}
+.math{font:700 20px/1.3 Archivo,sans-serif;background:var(--bg);border:1px solid var(--line);display:inline-block;padding:6px 12px;border-radius:6px;margin:4px 0 10px}
+.ctl{display:flex;flex-direction:column;gap:14px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:700 17px/1 "Atkinson Hyperlegible Next",Verdana,sans-serif;min-height:48px;padding:0 20px;border-radius:6px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg);flex:1}
+button:hover{filter:brightness(1.08)}
+button:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{min-height:36px;min-width:36px;padding:0;font-size:14px;border-width:1px;border-color:var(--line)}
+.dots button.on{background:var(--tape);color:var(--tapeInk);border-color:var(--tapeInk)}
+.legend{font-size:14px;color:var(--soft);display:grid;gap:6px}
+.legend span{display:inline-block;width:28px;height:12px;vertical-align:middle;margin-right:8px;border-radius:2px}
+.meter{font-size:15px}
+.meter b{font-family:Archivo,sans-serif}
+@media(max-width:760px){header{grid-template-columns:1fr}.readout{text-align:left}.lower{grid-template-columns:1fr}.tick.odd{display:none}}
+@media(max-width:520px){.board{grid-template-columns:112px minmax(0,1fr)}.labels .row svg{display:none}.nm{font-size:14px}.pf{font-size:13px}.lim i{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.win,.bar,.row{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>What the Blowfly Saw: closing the window</h1>
+      <p class="sub">Each insect tells us a minimum, a maximum, or both. The yellow tape shows every day that still fits all the clues so far.</p>
+    </div>
+    <div class="readout" aria-live="polite"><small>Possible time since death</small><b id="ro">0–40+ days</b><span id="ro2">No clues examined yet</span></div>
+  </header>
+
+  <div class="board">
+    <div class="labels" id="labels"><div class="ax"></div></div>
+    <div class="tracks" id="tracks"><div class="ax" id="axis"></div><div class="win" id="win"><span class="tag" id="wtag"></span></div></div>
+  </div>
+
+  <div class="lower">
+    <div class="card" id="card" aria-live="polite"></div>
+    <div class="ctl">
+      <div class="btns"><button id="back">Back</button><button class="go" id="next">Examine first clue</button></div>
+      <div class="dots" id="dots"></div>
+      <div class="btns"><button id="all">Show full key</button><button id="reset">Reset</button></div>
+      <div class="legend">
+        <div><span style="background:var(--fly)"></span>What the clue allows</div>
+        <div><span class="hatch" style="display:inline-block"></span>Fits, but sets no limit</div>
+        <div><span style="background:var(--limit);width:4px"></span>A hard limit (minimum or maximum)</div>
+      </div>
+      <div class="meter" id="meter"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const D=40;
+const fly=(c)=>`<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="11" cy="11" rx="8" ry="4.5" fill="${c}" opacity=".35" transform="rotate(-30 11 11)"/><ellipse cx="21" cy="11" rx="8" ry="4.5" fill="${c}" opacity=".35" transform="rotate(30 21 11)"/><ellipse cx="16" cy="19" rx="4.5" ry="8" fill="${c}"/><circle cx="16" cy="9" r="3.6" fill="${c}"/></svg>`;
+const beetle=(c)=>`<svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="${c}" stroke-width="1.6"><path d="M9 14l-5-3M9 19H3M9 24l-5 3M23 14l5-3M23 19h6M23 24l5 3"/></g><circle cx="16" cy="7" r="3.5" fill="${c}"/><ellipse cx="16" cy="19" rx="7.5" ry="10" fill="${c}"/><path d="M16 10v19" stroke="var(--bg)" stroke-width="1.4"/></svg>`;
+const I=[
+ {n:"Blowfly",ic:fly,c:"#17805a",type:"min",min:16,pf:"at least ~16 days",
+  q:"By the time entomologist Morgan Dexter arrived most of the blowflies had come and gone.",
+  says:"Blowflies lay eggs minutes after death, and the ID card gives about 16 days from egg to adult. If they have already come and gone, the whole cycle is finished.",
+  proves:"At least about 16 days have passed. This sets a minimum."},
+ {n:"Clerid beetle",ic:beetle,c:"#7a4a2a",type:"sup",from:14,pf:"weeks old",
+  q:"We had clerid beetles and hide beetles, both of which like their bodies slightly dried.",
+  says:"Clerid beetles come late, once the body starts to dry out.",
+  proves:"The body is weeks old, not days. It agrees with the window but gives no exact number, so the tape does not move."},
+ {n:"Hide beetle",ic:beetle,c:"#4a3a2a",type:"sup",from:14,pf:"weeks old",
+  q:"...both of which like their bodies slightly dried.",
+  says:"Hide beetles also arrive in the dry stage of decay.",
+  proves:"Same as the clerid beetle: it supports the other clues but sets no limit of its own."},
+ {n:"Rove beetle",ic:beetle,c:"#2a3a4a",type:"sup",from:0,pf:"fits any time",
+  q:"I also found the body of a rove beetle. It arrives early, but you don't see the larvae until a couple of weeks into decomposition.",
+  says:"Rove beetles show up early and stay. Finding one fits almost any time.",
+  proves:"Not every clue narrows the answer. A good investigator notes it and moves on."},
+ {n:"Hairy maggot blowfly",ic:fly,c:"#0f5c41",type:"min",min:17,pf:"at least 17 days",
+  q:"It takes at least 17 days to emerge, and all I had were empty puparia (shells of pupae).",
+  says:"Empty puparia mean the adults already climbed out. That takes at least 17 days.",
+  proves:"At least 17 days. This is a stronger minimum than the blowfly's 16, so the left edge moves to 17."},
+ {n:"Cheese skippers",ic:fly,c:"#8a6d1a",type:"max",max:34,pf:"under 34 days",
+  q:"After a month, cheese skippers pop off the corpse to pupate on the soil. So the fact that I found larvae means we are under 34 days.",
+  says:"Cheese skipper larvae leave the body after about a month. Some were still on it.",
+  proves:"Under 34 days. This is the first maximum, so the right edge closes in."},
+ {n:"Soldier flies",ic:fly,c:"#1d4f8a",type:"win",wait:20,lo:9,hi:11,pf:"29–31 days",
+  q:"They let the body age for about 20 days before coming in, and the ones I collected were fifth instars, between 9 and 11 days old.",
+  says:"Soldier flies wait about 20 days before laying eggs. Their larvae had been growing for 9 to 11 days.",
+  proves:"Add the wait and the age of the larvae. This gives both a minimum and a maximum.",
+  math:"20 + 9 = 29 &nbsp;and&nbsp; 20 + 11 = 31"}
+];
+const N=I.length;
+const pct=d=>(Math.min(d,D)/D*100)+"%";
+const L=document.getElementById("labels"),T=document.getElementById("tracks"),ax=document.getElementById("axis");
+for(let d=0;d<=D;d+=5){ax.insertAdjacentHTML("beforeend",`<span class="tick ${d%10?"odd":""} ${d==0?"e0":d==D?"e1":""}" style="left:${pct(d)}">${d==D?"40 days":d}</span>`);if(d>0&&d<D)T.insertAdjacentHTML("beforeend",`<div class="grid" style="left:${pct(d)}"></div>`)}
+I.forEach((x,i)=>{
+ L.insertAdjacentHTML("beforeend",`<div class="row hid" id="l${i}">${x.ic(x.c)}<div><div class="nm">${x.n}</div><div class="pf" id="p${i}">?</div></div></div>`);
+ let b="";
+ if(x.type=="min")b=`<div class="bar solid arrowR" style="left:${pct(x.min)};width:calc(${pct(D-x.min)} - 10px)"></div><div class="lim" style="left:${pct(x.min)}"><i>${x.min}</i></div>`;
+ if(x.type=="max")b=`<div class="bar solid" style="left:0;width:${pct(x.max)}"></div><div class="lim r" style="left:${pct(x.max)}"><i>${x.max}</i></div>`;
+ if(x.type=="sup")b=`<div class="bar hatch" style="left:${pct(x.from)};width:${pct(D-x.from)}"></div>`;
+ if(x.type=="win"){const a=x.wait+x.lo,z=x.wait+x.hi;b=`<div class="bar hatch" style="left:0;width:${pct(x.wait)}"></div><div class="bar solid" style="left:${pct(x.wait)};width:${pct(x.lo)}"></div><div class="bar pin" style="left:${pct(a)};width:${pct(z-a)}"></div><div class="lim" style="left:${pct(a)}"><i style="left:auto;right:6px">${a}</i></div><div class="lim" style="left:${pct(z)}"><i>${z}</i></div>`}
+ T.insertAdjacentHTML("beforeend",`<div class="row hid" id="t${i}"><div class="bx" id="b${i}" hidden>${b}</div></div>`);
+});
+const dots=document.getElementById("dots");
+dots.innerHTML=["Start",...I.map((x,i)=>i+1),"Key"].map((t,i)=>`<button data-s="${i}" aria-label="${i==0?"Start":i==N+1?"Answer":"Clue "+t}">${t}</button>`).join("");
+const card=document.getElementById("card"),win=document.getElementById("win"),wtag=document.getElementById("wtag");
+const ro=document.getElementById("ro"),ro2=document.getElementById("ro2"),meter=document.getElementById("meter");
+const nextB=document.getElementById("next"),backB=document.getElementById("back");
+let step=0;
+function windowAt(s){let lo=0,hi=D,hist=[D];for(let i=0;i<Math.min(s,N);i++){const x=I[i];if(x.type=="min")lo=Math.max(lo,x.min);if(x.type=="max")hi=Math.min(hi,x.max);if(x.type=="win"){lo=Math.max(lo,x.wait+x.lo);hi=Math.min(hi,x.wait+x.hi)}hist.push(hi-lo)}return{lo,hi,hist}}
+function render(){
+ const {lo,hi,hist}=windowAt(step);
+ I.forEach((x,i)=>{const on=i<step;document.getElementById("l"+i).classList.toggle("hid",!on);document.getElementById("t"+i).classList.toggle("hid",!on);document.getElementById("b"+i).hidden=!on;document.getElementById("p"+i).textContent=on?x.pf:"?";document.getElementById("l"+i).classList.toggle("now",i==step-1&&step<=N)});
+ win.style.left=pct(lo);win.style.width=pct(hi-lo);
+ const open=hi>=D,txt=open?`${lo}–40+ days`:`${lo}–${hi} days`;
+ wtag.textContent=open?(lo?`${lo}+`:"?"):`${lo}–${hi}`;
+ ro.textContent=txt;
+ ro2.textContent=step==0?"No clues examined yet":open?"No maximum yet":`Window is ${hi-lo} days wide`;
+ const w=[...new Set(hist.map(h=>h))];
+ meter.innerHTML=step?`Window width so far: <b>${hist.map((h,i)=>i==0?"40+":(hist[i-1]==h?null:h)).filter(v=>v!==null).join(" → ")}</b> days`:"";
+ if(step==0)card.innerHTML=`<h2>The case</h2><p>A decomposed body is found in a rain forest off the highway in Oahu, Hawaii. Seven kinds of insect were collected.</p><p class="k">The question: how long ago did the man die?</p><p>Before any clues, the answer could be anything. Press <b>Examine first clue</b> to start closing the window.</p>`;
+ else if(step<=N){const x=I[step-1];card.innerHTML=`<h2>Clue ${step}: ${x.n}</h2><blockquote>“${x.q}”</blockquote><p><span class="k">What it tells us:</span> ${x.says}</p>${x.math?`<div class="math">${x.math}</div>`:""}<p><span class="k">What it proves:</span> ${x.proves}</p>`}
+ else card.innerHTML=`<h2>The man died about 29–31 days ago</h2><p>Every clue overlaps in one narrow strip of tape:</p><ul><li><b>Minimums push the left edge right:</b> blowfly (16), then hairy maggot blowfly (17).</li><li><b>The maximum pulls the right edge left:</b> cheese skippers (under 34).</li><li><b>Soldier flies pin both edges:</b> 20 + 9–11 = 29–31. That makes them the best clue.</li><li><b>The beetles agree</b> but set no limit of their own.</li></ul><p style="margin-top:12px"><span class="k">Watch out for:</span> answering 17 (only the minimum), answering 34 (only the maximum), or adding every insect's number together.</p>`;
+ backB.disabled=step==0;nextB.disabled=step==N+1;
+ nextB.textContent=step==0?"Examine first clue":step<N?"Next clue":step==N?"Show the answer":"Done";
+ dots.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i==step));
+}
+const go=s=>{step=Math.max(0,Math.min(N+1,s));render()};
+nextB.onclick=()=>go(step+1);backB.onclick=()=>go(step-1);
+document.getElementById("all").onclick=()=>go(N+1);document.getElementById("reset").onclick=()=>go(0);
+dots.onclick=e=>{const b=e.target.closest("button");if(b)go(+b.dataset.s)};
+document.addEventListener("keydown",e=>{if(e.key=="ArrowRight"||e.key==" "&&e.target==document.body){e.preventDefault();go(step+1)}if(e.key=="ArrowLeft")go(step-1)});
+render();
+}
+</script>
+</body>
+</html>
