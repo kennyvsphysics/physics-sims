@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fishing Time Machine</title>
+<meta name="claude:search" content="An interactive marine science lab that pairs with the documentary Seaspiracy. Students pick a fishing ground, a year (1900, 1960, 1990 or today) and a fishing method, then set their gear to see catch, bycatch, seafloor damage and the fishing rules of that era. It includes a stock-and-regulations timeline, a logbook, a sustainable-harvest captain challenge and fact-check cards on the film's claims. Also known as a fisheries simulator or overfishing lab.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a classroom lab, lively but exact
+   IDEA a fishing captain's chart + logbook, with a dial that moves you through time
+   PICTURE a large underwater cross-section of the chosen ground; fish thin out by era, gear and scars appear when you fish
+   COLOUR deep sea blue ground for the lab band, white pages below; buoy orange accent, kelp green for "sustainable"
+   TYPE Barlow Condensed (dockside signage) + Barlow
+   LAYOUT laptop: scene left 60%, captain's panel right; phone: title, scene, panel stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061a26);--ink:light-dark(#0b2433,#e4eef3);--mute:light-dark(#4d6573,#9db4c0);--line:light-dark(#d5e1e7,#1d3b4c);--panel:light-dark(#f1f6f8,#0c2636);--sea:#083a57;--sea2:#0d5577;--foam:#e8f5f8;--buoy:#ff6b35;--kelp:light-dark(#1f8a63,#4cc595);--warn:light-dark(#b7791f,#f0b454);--bad:light-dark(#c2362b,#ff7b6e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(36px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:8px}
+h3{font-size:22px}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lab{background:var(--sea);color:var(--foam);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,3vw,40px))}
+.lab .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px;margin-bottom:18px}
+.lab .top p{margin:6px 0 0;max-width:60ch;color:#b9d7e2}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.fig{position:relative;min-height:440px;border-radius:14px;overflow:hidden;background:#0b4a6b}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{background:#0b2e44;border:1px solid #1e5a78;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.lbl{font-size:13px;font-weight:600;color:#9cc6d6;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 14px Barlow,sans-serif;border:1px solid #2c6d8e;background:transparent;color:var(--foam);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer}
+.chip:hover{background:#12425e}
+.chip[aria-pressed=true]{background:var(--foam);color:var(--sea);border-color:var(--foam)}
+.chip:disabled{opacity:.38;cursor:not-allowed}
+.era{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #2c6d8e;border-radius:10px;overflow:hidden}
+.era button{font:700 18px "Barlow Condensed",sans-serif;background:transparent;color:var(--foam);border:0;border-right:1px solid #2c6d8e;padding:10px 4px;cursor:pointer;min-height:44px}
+.era button:last-child{border-right:0}
+.era button[aria-pressed=true]{background:var(--buoy);color:#1a0d05}
+.go{display:flex;gap:8px}
+.btn{font:700 17px Barlow,sans-serif;border:0;border-radius:10px;padding:12px 18px;min-height:46px;cursor:pointer;background:var(--buoy);color:#1a0d05;flex:1}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--foam);border:1px solid #2c6d8e;flex:0 0 auto}
+.note{font-size:14px;color:#b9d7e2;margin:0}
+.report{background:#082436;border-radius:10px;padding:14px;display:grid;gap:10px}
+.big{display:flex;gap:18px;flex-wrap:wrap}
+.big div{display:grid}
+.big b{font:700 40px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.big span{font-size:13px;color:#9cc6d6}
+.bylist{margin:0;padding:0;list-style:none;font-size:14px;display:grid;gap:3px}
+.bylist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted #1e5a78;padding-bottom:3px}
+.prot{color:#ffb08f;font-weight:600}
+.rule{border-left:4px solid var(--kelp);padding:6px 10px;background:#0b2e44;font-size:14px;border-radius:0 8px 8px 0}
+.rule.warn{border-color:#f0b454}.rule.no{border-color:#ff7b6e}
+.meter{height:10px;border-radius:5px;background:#173f55;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#4cc595,#a7e8cd);transition:width .5s}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+.chart{position:relative;height:360px}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Barlow,sans-serif}
+.ms{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ms li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline}
+.ms b{font:700 20px "Barlow Condensed",sans-serif;color:var(--buoy);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rulesnow{margin-top:18px;background:var(--panel);border-radius:12px;padding:14px 16px}
+.rulesnow ul{margin:6px 0 0;padding-left:18px}
+.lede{color:var(--mute);max-width:70ch;margin:0 0 18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.empty{color:var(--mute);padding:18px;background:var(--panel);border-radius:10px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:22px;background:var(--panel);border-radius:4px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--sea2)}
+.bar .t i.by{background:var(--buoy)}
+.sim{background:var(--panel)}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:28px;align-items:start}
+.ctl{display:grid;gap:16px}
+.ctl label{display:grid;gap:4px;font-weight:600}
+.ctl output{font:700 26px "Barlow Condensed",sans-serif;color:var(--buoy)}
+input[type=range]{width:100%;accent-color:var(--buoy);height:32px}
+.check{display:flex!important;grid-template-columns:none;gap:8px;align-items:center;font-weight:500}
+.check input{width:20px;height:20px;flex:none;accent-color:var(--buoy)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:12px}
+.stats div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.stats b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.verdict{font-weight:600;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--bg);border-left:5px solid var(--kelp)}
+.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start}
+.card q{font:600 19px/1.25 Barlow,sans-serif;quotes:"“" "”"}
+.tag{justify-self:start;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff}
+.t-ok{background:#1f8a63}.t-part{background:#b7791f}.t-no{background:#c2362b}.t-old{background:#5a6b78}
+.card p{margin:0;font-size:15px}
+.card small{color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.grid,.two,.simgrid{grid-template-columns:minmax(0,1fr)}.fig{min-height:360px}}
+@media(max-width:600px){.fig{min-height:300px}table{font-size:13px}th,td{padding:6px 4px}.big b{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<section class="band lab">
+ <div class="wrap">
+  <div class="top">
+   <div><h1>Fishing Time Machine</h1>
+   <p>Pick a fishing ground, travel to a year, choose your gear and set it. Compare what the sea gave up in 1900 with what it gives today, and what each method costs the rest of the ocean.</p></div>
+  </div>
+  <div class="grid">
+   <div class="fig" id="scene" role="img" aria-label="Underwater view of the chosen fishing ground"></div>
+   <div class="cap">
+    <div><div class="lbl">Fishing ground</div><div class="chips" id="grounds"></div></div>
+    <div><div class="lbl">Year</div><div class="era" id="eras"></div></div>
+    <div><div class="lbl">Fishing method</div><div class="chips" id="gears"></div><p class="note" id="gearnote" style="margin-top:6px"></p></div>
+    <div class="go"><button class="btn" id="haul">Set the gear</button><button class="btn ghost" id="reset" title="Restore this ground's fish and seafloor">Reset ground</button></div>
+    <div class="report" id="report"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2 id="chTitle">Stock and fishing limits over time</h2>
+   <p class="lede" id="chLede"></p>
+   <div style="font-weight:600;font-size:15px;margin-bottom:6px" id="chLbl"></div><div class="chart" id="chart"></div>
+  </div>
+  <div>
+   <h3>When the rules changed</h3>
+   <ol class="ms" id="ms" style="margin-top:12px"></ol>
+   <div class="rulesnow"><b id="rnTitle"></b><ul id="rnList"></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap two">
+  <div>
+   <h2>Captain's logbook</h2>
+   <p class="lede">Every set you make is logged here. Use it to fill in the data table on your worksheet.</p>
+   <div id="log"></div>
+  </div>
+  <div>
+   <h3 id="cpueTitle">Catch per set, by year</h3>
+   <p class="lede" style="margin-bottom:12px">Average from your logbook for this ground. Dark = target fish, orange = bycatch.</p>
+   <div class="bars" id="cpue"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band sim">
+ <div class="wrap">
+  <h2>Captain's challenge: live on the interest</h2>
+  <p class="lede">In Seaspiracy, the EU fisheries commissioner compares sustainable fishing to living on a bank account's interest without touching the capital. Run a fishery for 30 years. Catch as much as you can in total without collapsing the stock.</p>
+  <div class="simgrid">
+   <div class="ctl">
+    <label for="h">Legal catch limit (% of the stock each year) <output id="hO"></output><input id="h" type="range" min="0" max="50" step="1" value="35"></label>
+    <label for="u">Illegal, unreported catch on top <output id="uO"></output><input id="u" type="range" min="0" max="40" step="5" value="0"></label>
+    <label class="check"><input id="hw" type="checkbox"> Add two marine heatwave years</label>
+    <label class="check"><input id="rule" type="checkbox"> Rebuilding rule: cut the limit in half when the stock drops below 40%</label>
+    <p style="margin:0;font-size:15px;color:var(--mute)">Model: logistic growth, growth rate 0.45 per year, starting stock 70% of the sea's natural capacity. A real stock assessment works the same way, with far more data.</p>
+   </div>
+   <div>
+    <div class="chart" id="simchart" style="height:320px"></div>
+    <div class="stats" id="simstats"></div>
+    <div class="verdict" id="simverdict"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Fact-check the film</h2>
+  <p class="lede">Documentaries persuade. Scientists check. Here is how some of Seaspiracy's biggest numbers hold up against the research behind them.</p>
+  <div class="cards" id="facts"></div>
+ </div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Stock lines are approximate relative indices drawn from NOAA, ASMFC, ICCAT, IATTC, FAO and Cornell Cooperative Extension reports, simplified for teaching. Catch numbers in the simulator are modelled, not real landings. Rules are summarised; check NOAA and NYSDEC for current regulations.</div></footer>
+
+<script>
+{
+const ERAS=[1900,1960,1990,2025];
+const ERA_NAME={1900:'1900',1960:'1960',1990:'1990',2025:'Today'};
+const TECH={1900:.5,1960:.9,1990:1.2,2025:1.3};
+const GEAR={
+ hook:{n:'Hook & line',eff:.12,by:.06,dmg:0,d:'One line, a few hooks. Very selective, slow.'},
+ harpoon:{n:'Harpoon / rod',eff:.07,by:.01,dmg:0,d:'One fish at a time. Almost no bycatch.'},
+ pole:{n:'Pole & line',eff:.4,by:.02,dmg:0,d:'Crews hook tuna one by one from a feeding school.'},
+ longline:{n:'Longline',eff:.55,by:.22,dmg:0,d:'Miles of line with thousands of baited hooks. Hooks sharks, turtles and seabirds too.'},
+ gillnet:{n:'Gillnet',eff:.5,by:.28,dmg:0,d:'An invisible wall of mesh. Porpoises, seals and turtles tangle in it.'},
+ trawl:{n:'Bottom trawl',eff:1,by:.35,dmg:3,d:'A heavy net dragged across the seafloor. Catches almost everything and scrapes the bottom.'},
+ dredge:{n:'Scallop dredge',eff:.7,by:.3,dmg:2,d:'A metal frame and bag towed over the bottom. Tears up eelgrass.'},
+ dip:{n:'Wading with dip net',eff:.22,by:.03,dmg:0,d:'Wade the shallows and scoop scallops by hand.'},
+ haul:{n:'Haul seine',eff:.5,by:.25,dmg:1,d:'A net pulled from a boat back onto the beach.'},
+ tonnara:{n:'Tonnara (fixed trap)',eff:.6,by:.08,dmg:0,d:'A maze of nets anchored by the coast. Migrating tuna swim in.'},
+ seine:{n:'Purse seine',eff:.95,by:.05,dmg:0,d:'A net drawn around a whole school, then closed at the bottom like a purse.'},
+ seineD:{n:'Purse seine on dolphins',eff:1,by:.02,dmg:0,d:'Big yellowfin swim under dolphin pods, so crews net the dolphins to get the tuna.'},
+ seineF:{n:'Purse seine on FADs',eff:1,by:.12,dmg:0,d:'Floating rafts (FADs) attract fish. Juvenile tuna, sharks and turtles gather there too.'},
+ canoe:{n:'Canoe handline',eff:.1,by:.04,dmg:0,d:'Local fishers in wooden pirogues, a few lines each.'},
+ canoenet:{n:'Canoe net',eff:.32,by:.2,dmg:0,d:'Small nets set from pirogues near the shore.'}
+};
+const G={
+ cod:{name:'Georges Bank',target:'Atlantic cod',kind:'cod',floor:'gravel',bay:0,
+  A:{1900:95,1960:65,1990:30,2025:5},
+  size:{1900:'Big, old cod common',1960:'Mixed sizes',1990:'Mostly young fish',2025:'Very few cod, mostly small'},
+  gears:[['hook',0],['longline',0],['gillnet',0],['trawl',1906,'Otter trawlers did not arrive in New England until 1905.']],
+  by:{hook:[['Spiny dogfish',1]],longline:[['Spiny dogfish',3],['Skates',2],['Shearwaters (seabirds)',1,1]],gillnet:[['Dogfish & skates',3],['Harbor porpoise',1,1],['Gray & harbor seals',1,1]],trawl:[['Haddock & flounder',4],['Skates',3],['Undersized cod',2],['Sponges & soft corals',2]]},
+  rules:{1900:[['ok','No catch limits. Schooners send out dories with hand lines and tub-trawl longlines.']],1960:[['ok','No limits. Foreign factory trawlers from Europe and the USSR fish just offshore.']],1990:[['ok','US 200-mile zone (1976) keeps foreign fleets out, but US boats expanded. Mesh-size and minimum-size rules only.']],2025:[['warn','Overfished, in its third rebuilding plan. Commercial sector boats share a tiny quota.']]},
+  legal:(e,g)=>e==2025&&g=='hook'?['no','Since 2025, recreational and common-pool boats may not keep Georges Bank cod. Every cod goes back.']:null,
+  chart:'Georges Bank cod, relative abundance',
+  series:[[1880,100],[1900,95],[1930,82],[1950,75],[1960,65],[1970,48],[1980,40],[1990,30],[1994,12],[2000,11],[2010,9],[2017,6],[2022,4],[2025,5]],
+  ms:[[1905,'First otter trawler fishes New England'],[1976,'Magnuson Act: US 200-mile zone, foreign fleets out'],[1984,'Hague Line splits the bank between US and Canada'],[1994,'Large areas closed; days-at-sea limits'],[2004,'First 10-year rebuilding plan (missed)'],[2025,'Rec and common-pool boats may not keep GB cod']],
+  lede:'Cod were so thick here that Cape Cod was named for them. Bigger boats and better gear pushed the stock down through the 1900s, and it collapsed in the early 1990s. Fishing pressure is now very low, but the stock is at a record low and warming water is slowing any recovery.'},
+ scallop:{name:'Peconic Bay',target:'Bay scallops',kind:'scallop',floor:'eelgrass',bay:1,
+  A:{1900:90,1960:85,1990:3,2025:4},
+  size:{1900:'Thick beds in the eelgrass',1960:'Healthy beds, about 300,000 lb landed a year',1990:'Brown tide wiped out the beds',2025:'Adults die each summer; few survive to November'},
+  gears:[['dip',0],['dredge',0]],
+  by:{dip:[['Seed scallops (returned)',1]],dredge:[['Eelgrass torn up',3],['Seed scallops',3],['Spider crabs & whelks',2]]},
+  rules:{1900:[['ok','Harvest by hand and small boat dredges. Few rules.']],1960:[['ok','Season limits. Only adult scallops with a growth ring may be kept.']],1990:[['warn','Fishery open but nearly empty. Restoration by baymen and Cornell began in 1986.']],2025:[['warn','Season opens in November; adults with a growth ring only. Declared a federal fishery disaster in 2021.']]},
+  legal:()=>null,
+  chart:'Peconic Bay scallop landings, relative to the pre-1985 average',
+  series:[[1900,90],[1930,95],[1934,40],[1950,80],[1970,95],[1984,100],[1987,.1],[1992,40],[1996,.02],[2005,1],[2010,12],[2014,30],[2018,25],[2019,2],[2022,1],[2025,1]],
+  ms:[[1931,'Eelgrass wasting disease destroys scallop habitat'],[1985,'Brown tide algae blooms; landings fall from 300,000 lb to about 300 lb'],[1995,'Second severe brown tide; 1996 statewide harvest just 53 lb'],[2006,'Hatchery restoration plants millions of scallops'],[2019,'Mass die-off begins, linked to a parasite and warm water'],[2021,'NOAA declares a federal fishery disaster']],
+  lede:'Here is a twist on the film\'s message: this crash was not caused mainly by overfishing. Algae blooms, a parasite and warming water did the damage. Fishing rules cannot fix a stock if the habitat and water fail.'},
+ bass:{name:'Long Island Sound',target:'Striped bass',kind:'bass',floor:'sand',bay:1,
+  A:{1900:80,1960:60,1990:30,2025:55},
+  size:{1900:'Plenty of big "cows"',1960:'Good numbers',1990:'Recovering after the 1980s collapse',2025:'Big 2015 and 2018 year-classes, few young fish behind them'},
+  gears:[['hook',0],['haul',0],['gillnet',0]],
+  by:{hook:[['Undersized bass (released; about 9% die)',1]],haul:[['Menhaden & bluefish',3],['Undersized bass',2]],gillnet:[['Bluefish & weakfish',3],['Atlantic sturgeon',1,1],['Diving seabirds',1,1]]},
+  rules:{1900:[['ok','Almost no rules.']],1960:[['ok','A few state size limits.']],1990:[['warn','Stock crashed in the early 1980s. Striped Bass Conservation Act (1984), Maryland moratorium 1985-89, and federal waters 3-200 miles out closed to bass fishing from 1990.']],2025:[['warn','Overfished but not being overfished. Must rebuild by 2029.']]},
+  legal:(e,g)=>e==2025&&g=='hook'?['warn','Keep 1 fish per angler per day, 28 to 31 inches. Release the rest.']:e==2025?['warn','Commercial catch only under a state quota with tags.']:null,
+  chart:'Atlantic striped bass spawning stock, relative to the 2000s peak',
+  series:[[1900,80],[1960,60],[1973,62],[1982,8],[1990,30],[1995,70],[2004,100],[2012,70],[2019,45],[2023,55],[2025,58]],
+  ms:[[1984,'Atlantic Striped Bass Conservation Act'],[1985,'Maryland moratorium, 1985-1989'],[1990,'Fishing banned in federal waters (EEZ)'],[1995,'Stock declared rebuilt'],[2019,'Declared overfished again; rebuild by 2029'],[2023,'28-31 inch slot limit, 1 fish a day']],
+  lede:'Striped bass are a comeback story. A moratorium in the 1980s let the stock rebuild by 1995. It slid again after 2010 and is now under tighter limits, with a deadline to rebuild by 2029.'},
+ tuna:{name:'Mediterranean',target:'Atlantic bluefin tuna',kind:'tuna',floor:'none',bay:0,
+  A:{1900:100,1960:90,1990:45,2025:75},
+  size:{1900:'Giant fish run past the coast every spring',1960:'Still large schools',1990:'Heavily overfished, lots of illegal catch',2025:'Eastern stock recovered under quotas'},
+  gears:[['harpoon',0],['tonnara',0],['longline',1950,'Industrial longlining spread after the 1950s.'],['seine',1960,'Purse seining for bluefin took off in the 1960s and 70s.']],
+  by:{harpoon:[],tonnara:[['Swordfish',2],['Ocean sunfish',1]],longline:[['Blue shark',4],['Loggerhead turtle',1,1],['Seabirds',1,1]],seine:[['Undersized tuna',3],['Mackerel',1]]},
+  rules:{1900:[['ok','No limits. Coastal tonnara traps catch the spring run.']],1960:[['ok','No limits. ICCAT, the Atlantic tuna commission, does not exist until 1969.']],1990:[['no','ICCAT sets quotas, but countries ignore scientists. By the late 1990s about 50,000-61,000 tonnes a year are caught.']],2025:[['ok','Recovery plan since 2007: strict quota, 30 kg minimum size, short purse-seine season with observers on board.']]},
+  legal:(e,g)=>e==1990&&g=='seine'?['no','Much of this era\'s purse-seine catch went unreported, well above quotas.']:null,
+  chart:'Eastern Atlantic bluefin tuna, relative spawning stock',
+  series:[[1900,100],[1960,90],[1975,78],[1990,55],[2000,42],[2007,33],[2012,45],[2018,68],[2025,78]],
+  ms:[[1969,'ICCAT founded to manage Atlantic tunas'],[1998,'First total catch limit for the eastern stock'],[2007,'Recovery plan: quotas cut, 30 kg minimum size'],[2010,'UN proposal to ban bluefin trade fails'],[2021,'IUCN moves Atlantic bluefin from Endangered to Least Concern']],
+  lede:'The film calls bluefin nearly extinct. The eastern Atlantic stock was in deep trouble around 2007, but enforced quotas brought it back. The smaller western stock that spawns in the Gulf of Mexico is still far below its old numbers.'},
+ etp:{name:'Eastern Tropical Pacific',target:'Yellowfin tuna',kind:'tuna',floor:'none',bay:0,dolph:1,
+  A:{1900:100,1960:90,1990:65,2025:60},
+  size:{1900:'Tuna and dolphins travel together, undisturbed',1960:'Tuna plentiful; dolphins dying by the hundreds of thousands',1990:'Dolphin deaths falling',2025:'Tuna fished at sustainable levels; dolphin stocks still not recovered'},
+  gears:[['pole',0],['longline',1950,'Industrial longlining spread after the 1950s.'],['seineD',1958,'Purse seiners started setting on dolphins in the late 1950s.'],['seineF',1990,'Drifting FADs became common in the 1990s.']],
+  by:{pole:[['Skipjack (kept)',1]],longline:[['Silky & blue sharks',4],['Sea turtles',1,1],['Albatross',1,1],['Marlin',1]],seineD:[['Small tuna',1]],seineF:[['Juvenile bigeye tuna',4],['Silky sharks',2,1],['Mahi-mahi',2],['Sea turtles',1,1]]},
+  rules:{1900:[['ok','Only small pole-and-line boats. No limits.']],1960:[['no','No limits. In 1961 alone about 534,000 dolphins are killed in tuna nets.']],1990:[['warn','Marine Mammal Protection Act (1972) and the Dolphin Safe label (1990). Deaths falling fast.']],2025:[['ok','International Dolphin Conservation Program: observer on every large purse seiner, dolphin-release "backdown", per-boat dolphin limits. About 1,000 dolphins a year.']]},
+  legal:(e,g)=>g=='seineD'&&e==2025?['warn','Legal under observer rules, but tuna caught this way cannot carry the US Dolphin Safe label.']:null,
+  chart:'Northeastern offshore spotted dolphins, % of pre-fishing population',
+  series:[[1950,100],[1960,85],[1965,55],[1972,32],[1980,24],[1993,19],[2006,20],[2025,22]],
+  ms:[[1959,'Purse seiners start setting nets around dolphins'],[1961,'Peak: about 534,000 dolphins killed'],[1972,'US Marine Mammal Protection Act'],[1990,'Dolphin Safe label introduced'],[1999,'AIDCP: 100% observer coverage, dolphin limits'],[2000,'Deaths drop to about 1,000 a year']],
+  lede:'This is where the "Dolphin Safe" label came from. Deaths fell more than 99% from the 1960s, a real bycatch success. But the dolphin stocks have not bounced back as predicted, and the film is right that a label alone cannot prove what happened at sea.'},
+ wa:{name:'West Africa',target:'Sardinella & groupers',kind:'sardine',floor:'sand',bay:0,
+  A:{1900:100,1960:90,1990:60,2025:35},
+  size:{1900:'Canoe fishers only',1960:'Foreign trawlers arrive',1990:'Big fleets, little policing',2025:'Over half of assessed stocks overfished'},
+  gears:[['canoe',0],['canoenet',0],['trawl',1950,'Foreign industrial trawlers arrived after the 1950s.'],['seine',1960,'Industrial purse seiners came in the 1960s.']],
+  by:{canoe:[['Small reef fish',1]],canoenet:[['Juvenile fish',3],['Rays',1]],trawl:[['Juvenile fish & shrimp',4],['Rays & sawfish',1,1],['Sea turtles',1,1]],seine:[['Other small pelagic fish',3],['Sharks',1,1]]},
+  rules:{1900:[['ok','Only local canoe fishing.']],1960:[['warn','Foreign trawlers fish freely beyond a narrow coastal strip.']],1990:[['warn','200-mile zones exist (UN Law of the Sea, 1982), but few patrol boats. Illegal fishing is common.']],2025:[['warn','Inshore zones reserved for canoes. Liberia patrols with Sea Shepherd since 2017. About 53% of assessed stocks overfished.']]},
+  legal:(e,g)=>(g=='trawl'||g=='seine')&&e>=1990?['no','Industrial boats inside the canoe zone, or without a license, are fishing illegally. This is what the film shows Liberia\'s coast guard arresting.']:null,
+  chart:'West African coastal fish, rough relative abundance',
+  series:[[1900,100],[1950,95],[1960,90],[1975,78],[1990,60],[2005,42],[2015,38],[2025,35]],
+  ms:[[1982,'UN Law of the Sea: 200-mile zones'],[2001,'FAO plan against illegal, unreported fishing'],[2016,'Port State Measures Agreement takes effect'],[2017,'Liberia and Sea Shepherd begin joint patrols'],[2023,'FAO: 52.9% of assessed stocks overfished']],
+  lede:'Local canoe fishers have worked this coast for centuries. Distant-water fleets, many subsidised, moved in after the 1950s. Today this region has one of the highest shares of overfished stocks in the world.'}
+};
+const FACTS=[
+ ['"If current fishing trends continue, we will see virtually empty oceans by the year 2048."','part','Exaggerated','The 2048 date was an extrapolation at the end of a 2006 paper. The same lead scientist later co-wrote a 2009 study finding fishing pressure falling in 5 of 10 well-studied ecosystems, and 7 of 8 experts asked in 2021 called empty oceans by 2048 "extremely unlikely". But overfishing is real and growing: FAO\'s 2026 report puts 37.6% of assessed stocks as overfished.','https://www.sciencealert.com/no-the-oceans-will-not-be-empty-of-fish-by-2048','ScienceAlert expert check'],
+ ['"Up to 40% of all marine life caught gets thrown right back overboard as bycatch."','no','Depends on the definition','The 40% comes from a 2009 study that counted all catch from "unmanaged" fisheries as bycatch, even fish that were kept and sold. Using the usual definition, about 10% of catch is discarded at sea. Oceana, the group shown on screen, corrected its figure from 40% to 10%.','https://www.msc.org/en-au/for-teachers/ocean-literacy/ocean-lesson-plans-New-Zealand/seaspiracy---fact-or-fiction','Marine Stewardship Council'],
+ ['"46% of the Great Pacific Garbage Patch is fishing nets."','ok','Holds up','A 2018 study found at least 46% of the patch\'s plastic mass was fishing nets, and later work put 75-86% of the larger plastic down to fishing. Note it is one patch, not the whole ocean.','https://www.nature.com/articles/s41598-018-22939-w','Lebreton et al. 2018, Scientific Reports'],
+ ['"Today, less than 3% of [bluefin tuna] remain."','old','Outdated','Pacific bluefin fell below 5% of their unfished level. But in 2021 the IUCN moved Atlantic bluefin from Endangered to Least Concern because enforced quotas let the eastern stock recover. The western Atlantic stock has declined by more than half.','https://iucn.org/news/species/202109/tuna-species-recovering-despite-growing-pressures-marine-life-iucn-red-list','IUCN Red List, 2021'],
+ ['"In the United States alone, 250,000 sea turtles are captured, injured or killed every year by fishing vessels."','no','Wrong as stated','The filmmaker later admitted this repeated an error: the figure was a near-global estimate, not a US one. Turtle bycatch is still a serious problem worldwide.','https://wavelengthmag.com/fact-checking-seaspiracy-with-director-ali-tabrizi/','Wavelength interview with Ali Tabrizi'],
+ ['"Dolphin Safe" tuna cannot be guaranteed to be dolphin-safe.','part','Partly true','No label can guarantee what happens at sea, and observers can be bribed. But in the eastern Pacific, dolphin deaths fell from about 534,000 in 1961 to about 1,000 a year since 2000, with an observer on every large purse seiner.','https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2021.754755/full','Frontiers in Marine Science, 2021'],
+ ['"Fishing is subsidised with about $35 billion a year of taxpayer money."','ok','Holds up','A 2019 study estimated global fisheries subsidies at $35.4 billion in 2018, and about $22 billion of that (fuel and boat-building support, for example) encourages more fishing than stocks can bear. In 2022 the WTO agreed to curb subsidies for illegal fishing and overfished stocks.','https://www.sciencedirect.com/science/article/pii/S0308597X19303677','Sumaila et al. 2019, Marine Policy'],
+ ['"There\'s no such thing as a sustainable fishery."','part','Disputed','FAO\'s 2026 report finds 62.4% of assessed stocks fished within sustainable levels, and 72.6% of landings from them. Stocks with enforced limits, like summer flounder and eastern bluefin, recovered. Critics point out that many stocks are never assessed at all.','https://www.msc.org/media-centre/news-opinion/news/2026/06/19/five-takeaways-from-the-fao-sofia-report-2026','FAO SOFIA 2026 summary']
+];
+const st={g:'cod',e:1960,gear:'trawl',local:{},dmg:{},last:null,log:[]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=()=>st.g+'_'+st.e;
+const ab=()=>st.local[key()]??G[st.g].A[st.e];
+const gearOK=(gid)=>{const r=G[st.g].gears.find(x=>x[0]==gid);return r&&st.e>=r[1]};
+function rnd(seed){let s=seed%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647}
+
+function ui(){
+ $('grounds').innerHTML=Object.entries(G).map(([k,v])=>`<button class="chip" aria-pressed="${k==st.g}" data-g="${k}">${v.name}</button>`).join('');
+ $('eras').innerHTML=ERAS.map(e=>`<button aria-pressed="${e==st.e}" data-e="${e}">${ERA_NAME[e]}</button>`).join('');
+ const g=G[st.g];
+ if(!gearOK(st.gear)) st.gear=(g.gears.find(x=>st.e>=x[1])||g.gears[0])[0];
+ $('gears').innerHTML=g.gears.map(([id,from,why])=>`<button class="chip" aria-pressed="${id==st.gear}" data-gear="${id}" ${st.e<from?'disabled title="'+esc(why||'')+'"':''}>${GEAR[id].n}</button>`).join('');
+ const blocked=g.gears.filter(x=>st.e<x[1]).map(x=>x[2]).filter(Boolean);
+ $('gearnote').textContent=GEAR[st.gear].d+(blocked.length?' Greyed out: '+blocked.join(' '):'');
+ report();chart();drawScene();logs();
+}
+function report(){
+ const g=G[st.g],A=ab(),L=st.last&&st.last.k==key()?st.last:null;
+ const rules=g.rules[st.e].slice();const lg=g.legal(st.e,st.gear);if(lg)rules.push(lg);
+ let h=`<div><div class="lbl">${esc(g.name)}, ${ERA_NAME[st.e]}: ${esc(g.target)}</div><div class="meter" title="Stock here"><i style="width:${Math.max(1,A)}%"></i></div><p class="note" style="margin-top:4px">Stock here: ${Math.round(A)} / 100 · ${esc(g.size[st.e])}</p></div>`;
+ if(L){
+  const tot=L.c+L.b;
+  h+=`<div class="big"><div><b>${L.c}</b><span>${esc(g.target)} caught</span></div><div><b>${L.b}</b><span>bycatch</span></div><div><b>${tot?Math.round(L.b/tot*100):0}%</b><span>of the haul is bycatch</span></div></div>`;
+  h+=L.list.length?`<ul class="bylist">${L.list.map(x=>`<li><span${x[2]?' class="prot"':''}>${esc(x[0])}${x[2]?' (protected)':''}</span><span>${x[1]}</span></li>`).join('')}</ul>`:'<p class="note">No bycatch this set.</p>';
+  if(GEAR[L.gear].dmg)h+=`<p class="note">Seafloor: ${GEAR[L.gear].dmg>2?'heavy scraping of the bottom habitat':'eelgrass and bottom life torn up'}.</p>`;
+ } else h+='<p class="note">Choose a method and press <b>Set the gear</b>. Set it a few times: each haul removes fish from this ground.</p>';
+ h+=rules.map(r=>`<div class="rule ${r[0]=='ok'?'':r[0]}">${esc(r[1])}</div>`).join('');
+ $('report').innerHTML=h;
+}
+function haul(){
+ const g=G[st.g],gr=GEAR[st.gear],A=ab(),r=Math.random;
+ const tech=TECH[st.e];
+ const c=Math.max(0,Math.round(150*gr.eff*tech*(A/100)*(.75+r()*.5)));
+ let b=Math.round(150*gr.eff*tech*gr.by*(.7+r()*.6)*.8);
+ const sp=(g.by[st.gear]||[]);let list=[];
+ if(sp.length&&b>0){const W=sp.reduce((s,x)=>s+x[1],0);let left=b;sp.forEach((x,i)=>{const n=i==sp.length-1?left:Math.round(b*x[1]/W);left-=n;if(n>0)list.push([x[0],n,x[2]])})}
+ else b=0;
+ if(st.gear=='seineD'){const rate={1960:45,1990:5,2025:.2}[st.e];const d=rate<1?(r()<rate?1:0):Math.round(rate*(.6+r()*.8));if(d){list.unshift(['Spotted & spinner dolphins',d,1]);b+=d}}
+ st.local[key()]=Math.max(0,A-c/150*4);
+ st.dmg[st.g]=(st.dmg[st.g]||0)+gr.dmg;
+ const lg=g.legal(st.e,st.gear);
+ st.last={k:key(),c,b,list,gear:st.gear};
+ st.log.unshift({g:st.g,e:st.e,gear:st.gear,c,b,legal:lg?lg[0]:'ok'});
+ report();drawScene(true);logs();
+}
+function fishPath(k){
+ if(k=='dolphin')return'M-.5,0 C-.35,-.16 .2,-.2 .38,-.06 L.55,-.02 L.38,.03 C.2,.14 -.3,.14 -.5,0 Z M-.05,-.15 L.05,-.3 L.12,-.12 Z M-.48,0 L-.62,-.12 L-.58,0 L-.62,.12 Z';
+ return'M-.5,0 C-.3,-.24 .25,-.24 .48,0 C.25,.22 -.3,.22 -.5,0 Z M-.45,0 L-.66,-.18 L-.6,0 L-.66,.18 Z';
+}
+const FC={cod:['#9a8550','#d8cb9c'],bass:['#7f97a6','#dfe8ec'],tuna:['#18355e','#c9d5e3'],sardine:['#9bc3d1','#e7f2f5'],dolphin:['#6f8794','#c7d3da']};
+function boat(e,x,y,s){
+ let h=`<g transform="translate(${x},${y}) scale(${s})">`;
+ const hull={1900:'M-60,0 L60,0 L48,18 L-52,18 Z',1960:'M-70,-2 L70,-2 L58,20 L-64,20 Z',1990:'M-80,-4 L82,-4 L70,22 L-76,22 Z',2025:'M-90,-6 L92,-6 L78,24 L-84,24 Z'}[e];
+ h+=`<path d="${hull}" fill="${e==1900?'#3a2a1c':e==1960?'#7a1f1f':e==1990?'#1d4e6e':'#22303a'}"/>`;
+ if(e==1900)h+='<path d="M-10,0 V-78 M30,0 V-64" stroke="#3a2a1c" stroke-width="3"/><path d="M-8,-76 L-8,-6 L-50,-6 Z" fill="#efe6d2"/><path d="M32,-62 L32,-6 L60,-6 Z" fill="#efe6d2"/>';
+ if(e==1960)h+='<rect x="-10" y="-30" width="34" height="28" fill="#eee"/><rect x="28" y="-44" width="10" height="20" fill="#222"/><path d="M-60,-2 V-34" stroke="#333" stroke-width="3"/>';
+ if(e==1990)h+='<rect x="-50" y="-34" width="46" height="30" fill="#f2f2f2"/><path d="M40,-4 V-40 H70 V-4" stroke="#ffb300" stroke-width="5" fill="none"/><path d="M-30,-34 V-52 M-40,-52 H-20" stroke="#ddd" stroke-width="3"/>';
+ if(e==2025)h+='<rect x="-62" y="-40" width="58" height="36" fill="#f4f4f4"/><circle cx="-34" cy="-50" r="9" fill="#fff"/><path d="M44,-6 V-46 H78 V-6" stroke="#ff6b35" stroke-width="5" fill="none"/>';
+ return h+'</g>';
+}
+function drawScene(anim){
+ const box=$('scene'),W=box.clientWidth,H=box.clientHeight,g=G[st.g],A=ab();if(!W||!H)return;const k=Math.min(1,W/720);
+ const sy=H*.2,fy=g.floor=='none'?H+10:H*.84,R=rnd(st.g.length*977+13);
+ let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${st.e==1900?'#f3d9a8':'#bfe1ee'}"/><stop offset="1" stop-color="#e9f4f6"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b7ea3"/><stop offset="1" stop-color="#062b42"/></linearGradient><pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0,0 L8,8 M8,0 L0,8" stroke="#ffd7c4" stroke-width=".8" opacity=".8"/></pattern></defs>`;
+ s+=`<rect width="${W}" height="${sy}" fill="url(#sky)"/><rect y="${sy}" width="${W}" height="${H-sy}" fill="url(#sea)"/>`;
+ for(let i=0;i<6;i++)s+=`<path d="M${-40+i*W/5},${sy+30+i*18} q${W/10},-24 ${W/5},0" stroke="#fff" stroke-opacity=".05" stroke-width="3" fill="none"/>`;
+ if(g.bay)s+=`<path d="M0,${sy} L0,${sy-26} Q${W*.12},${sy-40} ${W*.22},${sy-14} L${W*.26},${sy} Z" fill="#6c8f5a"/>`;
+ if(g.floor!='none'){
+  s+=`<path d="M0,${fy} Q${W*.25},${fy-14} ${W*.5},${fy} T${W},${fy-6} V${H} H0 Z" fill="${g.floor=='gravel'?'#5c5a4c':'#b89f72'}"/>`;
+  for(let i=0;i<60;i++)s+=`<circle cx="${R()*W}" cy="${fy+6+R()*(H-fy-8)}" r="${1+R()*3}" fill="${g.floor=='gravel'?'#7d7a66':'#d0b98a'}"/>`;
+  if(g.floor=='eelgrass'){const n=st.e>=1990?14:40;for(let i=0;i<n;i++){const x=R()*W,hh=30+R()*50;s+=`<path d="M${x},${fy+4} q${8-R()*16},${-hh/2} ${4-R()*8},${-hh}" stroke="#3f9a5c" stroke-width="3" fill="none"/>`}}
+  const scars=Math.min(st.dmg[st.g]||0,14);for(let i=0;i<scars;i++){const y=fy+8+(i*7)%(H-fy-10);s+=`<path d="M${(i*53)%W-60},${y} l${W*.5},6" stroke="#2c241a" stroke-opacity=".55" stroke-width="3"/>`}
+ }
+ s+=boat(st.e,W*.62,sy-4,g.bay?.55:.8);
+ const N=Math.round(A/100*(g.kind=='sardine'?110:70));
+ for(let i=0;i<110;i++){
+  const x=R()*W*.96+W*.02,yr=R(),sz=R(),fl=R()<.5;
+  if(i>=N)continue;
+  if(g.kind=='scallop'){const y=fy-4-yr*16,r=6+sz*5;s+=`<g transform="translate(${x},${y})"><path d="M${-r},0 A${r},${r} 0 0 1 ${r},0 Z" fill="#e9b77d"/>${[-.6,-.2,.2,.6].map(a=>`<path d="M0,0 L${Math.sin(a)*r},${-Math.cos(a)*r}" stroke="#a5744a" stroke-width="1"/>`).join('')}<rect x="${-r*.35}" y="0" width="${r*.7}" height="3" fill="#c98f58"/></g>`;continue}
+  const ylo=g.kind=='cod'?.45:.05,y=sy+30+(ylo+yr*(1-ylo)*.9)*(fy-sy-50);
+  const L=g.kind=='tuna'?(st.e==1990?34:44)+sz*18:g.kind=='sardine'?(i%9==0?40:12)+sz*5:g.kind=='cod'?(st.e>=1990?20:30)+sz*(st.e>=1990?8:22):26+sz*16;
+  const Lk=L*Math.max(.62,k);const c=g.kind=='sardine'&&i%9==0?['#9a5a32','#e0b28c']:FC[g.kind];
+  s+=`<g transform="translate(${x},${y}) scale(${fl?-Lk:Lk},${Lk*.95})"><path d="${fishPath()}" fill="${c[0]}"/><path d="M-.42,.04 C-.2,.13 .2,.13 .44,.02" stroke="${c[1]}" stroke-width=".07" fill="none"/>${g.kind=='bass'?'<path d="M-.35,-.05 H.35 M-.35,.03 H.3" stroke="#3d4d57" stroke-width=".025"/>':''}<circle cx=".34" cy="-.04" r=".035" fill="#111"/></g>`;
+ }
+ if(g.dolph){const dn=Math.round({1900:9,1960:6,1990:3,2025:3}[st.e]);for(let i=0;i<dn;i++){const x=W*.08+i*W*.1,y=sy+24+(i%2)*14,L=60;s+=`<g transform="translate(${x},${y}) scale(${L},${L})"><path d="${fishPath('dolphin')}" fill="${FC.dolphin[0]}"/></g>`}}
+ if(anim&&st.last){const bx=W*.62,gid=st.last.gear;let gg='';
+  if(gid=='trawl'||gid=='dredge')gg=`<path d="M${bx-40},${sy+8} L${W*.22},${fy-24}" stroke="#ffd7c4" stroke-width="2"/><path d="M${W*.22},${fy-40} L${W*.04},${fy-12} L${W*.22},${fy+2} Z" fill="url(#mesh)" stroke="#ffd7c4"/>`;
+  else if(gid=='gillnet')gg=`<rect x="${W*.15}" y="${sy+40}" width="${W*.5}" height="${(fy-sy)*.5}" fill="url(#mesh)" stroke="#ffd7c4"/>`;
+  else if(gid.startsWith('seine')||gid=='haul')gg=`<ellipse cx="${W*.4}" cy="${sy+(fy-sy)*.3}" rx="${W*.25}" ry="${(fy-sy)*.25}" fill="url(#mesh)" stroke="#ffd7c4" stroke-width="2"/>`;
+  else if(gid=='longline'){gg=`<path d="M${bx-60},${sy} L${W*.02},${sy+(fy-sy)*.4}" stroke="#ffd7c4" stroke-width="2"/>`;for(let i=1;i<9;i++){const x=bx-60-i*(bx-60-W*.02)/9,y=sy+i/9*(fy-sy)*.4;gg+=`<path d="M${x},${y} v26" stroke="#ffd7c4"/><circle cx="${x}" cy="${y+28}" r="3" fill="none" stroke="#ffd7c4"/>`}}
+  else if(gid=='tonnara')gg=`<path d="M${W*.02},${sy+10} V${fy-10} H${W*.35} V${sy+30}" fill="url(#mesh)" stroke="#ffd7c4" stroke-width="2"/>`;
+  else gg=`<path d="M${bx-30},${sy} L${bx-50},${sy+(fy-sy)*.45}" stroke="#ffd7c4" stroke-width="2"/>`;
+  s+=`<g opacity=".9">${gg}</g><g><rect x="${W-190}" y="${sy+12}" width="176" height="54" rx="8" fill="#062b42" opacity=".85"/><text x="${W-178}" y="${sy+36}" fill="#fff" style="font:700 20px 'Barlow Condensed',sans-serif;stroke:none">${st.last.c} caught</text><text x="${W-178}" y="${sy+56}" fill="#ffb08f" style="font:600 14px Barlow,sans-serif;stroke:none">+ ${st.last.b} bycatch</text></g>`}
+ s+=`<text x="14" y="${H-14}" fill="#fff" style="font:700 22px 'Barlow Condensed',sans-serif;stroke:#062b42;stroke-width:3px">${esc(g.name)} · ${ERA_NAME[st.e]}</text></svg>`;
+ box.innerHTML=s;
+}
+function chart(){
+ const g=G[st.g],box=$('chart'),W=box.clientWidth,H=box.clientHeight;$('chLbl').textContent=g.chart;if(!W)return;
+ $('chTitle').textContent=g.name+': stock and fishing limits over time';$('chLede').textContent=g.lede;
+ $('ms').innerHTML=g.ms.map((m,i)=>`<li><b>${m[0]}</b><span>${esc(m[1])}</span></li>`).join('');
+ $('rnTitle').textContent='Rules in '+(st.e==2025?'2025':st.e)+':';
+ $('rnList').innerHTML=g.rules[st.e].map(r=>`<li>${esc(r[1])}</li>`).join('');
+ const m={l:40,r:16,t:20,b:34},x0=g.series[0][0],x1=2026;
+ const X=y=>m.l+(y-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(1-v/100)*(H-m.t-m.b);
+ let p=g.series.map((d,i)=>(i?'L':'M')+X(d[0]).toFixed(1)+','+Y(d[1]).toFixed(1)).join('');
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ [0,25,50,75,100].forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end" fill="var(--mute)" font-size="13">${v}</text>`);
+ const step=W<520?50:25;for(let y=Math.ceil(x0/step)*step;y<=2025;y+=step)s+=`<text x="${X(y)}" y="${H-10}" text-anchor="middle" fill="var(--mute)" font-size="13">${y}</text>`;
+ g.ms.forEach(mm=>s+=`<line x1="${X(mm[0])}" x2="${X(mm[0])}" y1="${m.t}" y2="${H-m.b}" stroke="var(--buoy)" stroke-dasharray="3 4" opacity=".7"/><circle cx="${X(mm[0])}" cy="${m.t}" r="4" fill="var(--buoy)"/>`);
+ s+=`<path d="${p}L${X(g.series.at(-1)[0])},${Y(0)}L${X(x0)},${Y(0)}Z" fill="var(--sea2)" opacity=".18"/><path d="${p}" fill="none" stroke="var(--sea2)" stroke-width="3.5"/>`;
+ ERAS.filter(e=>e>=x0).forEach(e=>{const v=interp(g.series,e);s+=`<circle cx="${X(e)}" cy="${Y(v)}" r="${e==st.e?8:5}" fill="${e==st.e?'var(--buoy)':'var(--bg)'}" stroke="var(--sea2)" stroke-width="2.5"/>`});
+ s+='</svg>';
+ box.innerHTML=s;
+}
+function interp(S,y){for(let i=1;i<S.length;i++)if(y<=S[i][0]){const a=S[i-1],b=S[i];return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0])}return S.at(-1)[1]}
+function logs(){
+ if(!st.log.length){$('log').innerHTML='<div class="empty">No sets yet. Try the same gear in 1900 and today, then compare.</div>'}
+ else $('log').innerHTML=`<div class="scroll"><table><thead><tr><th>#</th><th>Ground</th><th>Year</th><th>Method</th><th class="n">Catch</th><th class="n">Bycatch</th><th class="n">By %</th><th>Legal?</th></tr></thead><tbody>${st.log.map((r,i)=>`<tr><td>${st.log.length-i}</td><td>${esc(G[r.g].name)}</td><td>${ERA_NAME[r.e]}</td><td>${esc(GEAR[r.gear].n)}</td><td class="n">${r.c}</td><td class="n">${r.b}</td><td class="n">${r.c+r.b?Math.round(r.b/(r.c+r.b)*100):0}%</td><td>${r.legal=='ok'?'Yes':r.legal=='warn'?'With limits':'No'}</td></tr>`).join('')}</tbody></table></div>`;
+ $('cpueTitle').textContent='Catch per set at '+G[st.g].name;
+ const rows=ERAS.map(e=>{const L=st.log.filter(r=>r.g==st.g&&r.e==e);return[e,L.length,L.length?L.reduce((s,r)=>s+r.c,0)/L.length:0,L.length?L.reduce((s,r)=>s+r.b,0)/L.length:0]});
+ const mx=Math.max(1,...rows.map(r=>r[2]+r[3]));
+ $('cpue').innerHTML=rows.map(r=>`<div class="bar"><span>${ERA_NAME[r[0]]}</span><div class="t" style="display:flex">${r[1]?`<i style="width:${r[2]/mx*100}%"></i><i class="by" style="width:${r[3]/mx*100}%"></i>`:''}</div><span class="n" style="text-align:right">${r[1]?Math.round(r[2]):'–'}</span></div>`).join('')+'<p style="font-size:13px;color:var(--mute);margin:4px 0 0">Number = average target catch per set. Blank = no sets logged yet.</p>';
+}
+function sim(){
+ const h=+$('h').value/100,u=+$('u').value/100,hw=$('hw').checked,rule=$('rule').checked;
+ $('hO').textContent=Math.round(h*100)+'%';$('uO').textContent='+'+Math.round(u*100)+'%';
+ let B=70,tot=0;const out=[];
+ for(let t=1;t<=30;t++){let hh=h;if(rule&&B<40)hh=h/2;const c=Math.min(B,B*hh*(1+u));B=B-c;B=B+.45*B*(1-B/100);if(hw&&(t==9||t==20))B*=.7;B=Math.max(0,B);if(B<.5)B=0;tot+=c;out.push([t,B,c])}
+ const box=$('simchart'),W=box.clientWidth,H=box.clientHeight,m={l:40,r:12,t:24,b:30};if(!W)return;
+ const X=t=>m.l+(t-.5)/30*(W-m.l-m.r),Y=v=>m.t+(1-v/100)*(H-m.t-m.b),bw=(W-m.l-m.r)/30*.6;
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ [0,50,100].forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end" fill="var(--mute)" font-size="13">${v}</text>`);
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(62)}" y2="${Y(62)}" stroke="var(--kelp)" stroke-dasharray="5 4"/><text x="${W-m.r}" y="${Y(62)-6}" text-anchor="end" fill="var(--kelp)" font-size="13">Stock level for the biggest steady catch</text>`;
+ out.forEach(d=>s+=`<rect x="${X(d[0])-bw/2}" y="${Y(d[2])}" width="${bw}" height="${Y(0)-Y(d[2])}" fill="var(--buoy)" opacity=".85"/>`);
+ s+=`<path d="M${X(0.5)},${Y(70)}${out.map(d=>'L'+X(d[0])+','+Y(d[1])).join('')}" fill="none" stroke="var(--sea2)" stroke-width="3.5"/>`;
+ [1,10,20,30].forEach(t=>s+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle" fill="var(--mute)" font-size="13">Yr ${t}</text>`);
+ s+=`<text x="${m.l+6}" y="${m.t+14}" fill="var(--sea2)" font-size="14" font-weight="600">Stock (line)</text><text x="${m.l+90}" y="${m.t+14}" fill="var(--buoy)" font-size="14" font-weight="600">Catch each year (bars)</text></svg>`;
+ box.innerHTML=s;
+ const fin=out.at(-1)[1],last5=out.slice(-5).reduce((a,d)=>a+d[2],0)/5;
+ $('simstats').innerHTML=`<div><b>${Math.round(tot)}</b><span>total catch, 30 years</span></div><div><b>${Math.round(fin)}%</b><span>stock left in year 30</span></div><div><b>${last5.toFixed(1)}</b><span>catch per year, last 5 years</span></div>`;
+ const v=$('simverdict');
+ if(fin<5){v.className='verdict bad';v.textContent='Collapse. You spent the capital: the stock is gone and so is the fishery. This is Georges Bank cod.'}
+ else if(fin<40){v.className='verdict warn';v.textContent='Overfished. The stock is shrinking and catches are falling. Try a lower limit, or switch on the rebuilding rule.'}
+ else if(tot<300){v.className='verdict warn';v.textContent='Safe but cautious. The stock is healthy, but you left catch in the water. Can you catch more without sliding?'}
+ else{v.className='verdict';v.textContent='Sustainable. You lived on the interest: high catch and a healthy stock. The best 30-year totals come from about 18 to 20% a year.'}
+}
+$('facts').innerHTML=FACTS.map(f=>`<article class="card"><q>${esc(f[0].replace(/^"|"$/g,''))}</q><span class="tag t-${f[1]}">${esc(f[2])}</span><p>${esc(f[3])}</p><small>Source: <a href="${f[4]}">${esc(f[5])}</a></small></article>`).join('');
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.g){st.g=b.dataset.g;st.last=null;ui()}
+ else if(b.dataset.e){st.e=+b.dataset.e;st.last=null;ui()}
+ else if(b.dataset.gear){st.gear=b.dataset.gear;ui()}});
+$('haul').onclick=haul;
+$('reset').onclick=()=>{ERAS.forEach(e=>delete st.local[st.g+'_'+e]);st.dmg[st.g]=0;st.last=null;ui()};
+['h','u','hw','rule'].forEach(id=>$(id).addEventListener('input',sim));
+const ro=new ResizeObserver(()=>{drawScene(!!st.last&&st.last.k==key());chart();sim()});
+ro.observe($('scene'));ro.observe($('chart'));ro.observe($('simchart'));
+ui();sim();
+}
+</script>
