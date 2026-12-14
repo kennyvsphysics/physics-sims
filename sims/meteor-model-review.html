@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meteor Model Review</title>
+<style>
+  :root {
+    --bg: #0B1D3A; --panel: #15305C; --panel2: #1C3B6E; --ink: #F4F7FB; --muted: #A9B8CF;
+    --orange: #E8641B; --blue: #4FB3E8; --gold: #E0A526; --green: #5CC98A; --red: #F0706A;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 17px; line-height: 1.45; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+  h1 { font-family: Cambria, Georgia, serif; font-size: 28px; margin: 4px 0; }
+  h2 { font-family: Cambria, Georgia, serif; font-size: 23px; margin: 0 0 8px; }
+  h3 { font-size: 18px; margin: 14px 0 6px; color: var(--gold); }
+  .sub { color: var(--muted); margin: 0 0 12px; }
+  .bar { display: flex; gap: 4px; margin: 10px 0 16px; flex-wrap: wrap; }
+  .bar button { flex: 1 1 60px; min-width: 60px; padding: 6px 4px; border: 0; border-radius: 6px; background: var(--panel); color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+  .bar button.on { background: var(--orange); color: #fff; font-weight: bold; }
+  .bar button.done { background: #2A5A3E; color: #fff; }
+  .card { background: var(--panel); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+  .note { background: var(--panel2); border-left: 4px solid var(--blue); padding: 10px 14px; border-radius: 6px; margin: 10px 0; }
+  textarea, input[type=text], select { width: 100%; font: inherit; color: #10203A; background: #F4F7FB; border: 2px solid transparent; border-radius: 8px; padding: 8px 10px; }
+  textarea { min-height: 90px; resize: vertical; }
+  textarea:focus, input:focus, select:focus { outline: none; border-color: var(--orange); }
+  label { display: block; margin: 10px 0 4px; font-weight: bold; }
+  .btn { display: inline-block; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: bold; cursor: pointer; background: var(--orange); color: #fff; margin: 6px 6px 0 0; }
+  .btn.alt { background: var(--panel2); color: var(--ink); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .nav { display: flex; justify-content: space-between; margin-top: 8px; }
+  .mc { margin: 8px 0; }
+  .mc label { font-weight: normal; display: flex; gap: 8px; align-items: flex-start; background: var(--panel2); padding: 8px 10px; border-radius: 8px; margin: 6px 0; cursor: pointer; }
+  .mc input { margin-top: 5px; }
+  .fb { margin-top: 8px; padding: 8px 12px; border-radius: 8px; display: none; }
+  .fb.ok { display: block; background: rgba(92,201,138,.18); border: 1px solid var(--green); }
+  .fb.no { display: block; background: rgba(240,112,106,.15); border: 1px solid var(--red); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
+  canvas, svg { display: block; width: 100%; background: #050E1E; border-radius: 10px; }
+  .slider { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+  .slider input { flex: 1; }
+  .big { font-size: 22px; font-weight: bold; color: var(--gold); }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid #2B4A7C; text-align: left; }
+  th { color: var(--gold); }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--panel2); font-size: 14px; }
+  .chk label { font-weight: normal; display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; }
+  .obj { background: var(--panel2); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .obj h4 { margin: 0 0 6px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
+  .small { font-size: 14px; color: var(--muted); }
+  pre#out { white-space: pre-wrap; background: #F4F7FB; color: #10203A; padding: 12px; border-radius: 8px; max-height: 420px; overflow: auto; font-family: Calibri, Arial, sans-serif; font-size: 15px; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The Meteor, Revisited</h1>
+  <p class="sub">Unit 1 wrap-up: work through each step at your own pace. Your answers save on this Chromebook as you go.</p>
+  <div class="bar" id="bar"></div>
+  <div id="steps"></div>
+</div>
+
+<script>
+/* ---------- storage (safe) ---------- */
+const KEY = 'meteor-review-v1';
+let S = {};
+try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function val(id) { return S[id] || ''; }
+
+/* ---------- step content ---------- */
+const STEPS = [
+ { t: 'Start', html: `
+  <h2>Why did the Chelyabinsk meteor hit Earth, when the Moon, the ISS and GPS satellites stay up?</h2>
+  <p>On Day 1 you drew a model to answer this question. Since then you have used Newton's cannon, the whirling stopper lab, universal gravitation, orbits, Kepler's laws and the falling energy lab. Today you will use all of it to build a better model and write your final answer.</p>
+  <div class="note">Plan: about 5 minutes per station (steps 2 to 6), 10 minutes on your model, and 15 minutes on your claim, evidence and reasoning. At the end, copy your work into the Google Classroom assignment.</div>
+  <label for="name">Your name</label><input type="text" id="name">
+  <label for="day1">Think back: what did your Day 1 model say? What did you think kept the Moon up? Be honest. Wrong ideas are how models get better.</label>
+  <textarea id="day1"></textarea>` },
+
+ { t: '1 Cannon', html: `
+  <h2>Station 1: Why doesn't the Moon fall?</h2>
+  <p>Newton imagined a cannon on a very tall mountain. Change the launch speed and fire. Try a slow shot, then about 8 km/s, then about 10 km/s and 12 km/s.</p>
+  <div class="row">
+   <div><canvas id="cv" width="460" height="460"></canvas></div>
+   <div>
+    <div class="slider"><span>Speed</span><input type="range" id="spd" min="3" max="12" step="0.1" value="6"><span class="big" id="spdv">6.0</span><span>km/s</span></div>
+    <button class="btn" id="fire">Fire</button><button class="btn alt" id="clr">Clear</button>
+    <p id="res" class="pill">Ready</p>
+    <div class="note small">Blue arrow: velocity. Orange arrow: gravity on the cannonball. Watch the angle between them on a circular orbit.</div>
+   </div>
+  </div>
+  <div class="mc" data-q="q1" data-a="c">
+   <b>Checkpoint.</b> A satellite in a circular orbit is
+   <label><input type="radio" name="q1" value="a"> not falling, because there is no gravity in space</label>
+   <label><input type="radio" name="q1" value="b"> not falling, because its speed balances gravity</label>
+   <label><input type="radio" name="q1" value="c"> falling the whole time, but moving sideways so fast that Earth curves away beneath it</label>
+   <label><input type="radio" name="q1" value="d"> slowly spiraling down because gravity is weak up there</label>
+   <div class="fb"></div>
+  </div>
+  <label for="s1">In your own words: why does the Moon keep missing Earth?</label><textarea id="s1"></textarea>` },
+
+ { t: '2 Distance', html: `
+  <h2>Station 2: How does gravity change with distance?</h2>
+  <p>Drag the slider to move away from Earth's center. Distance is in Earth radii (1 = the surface).</p>
+  <div class="slider"><span>r</span><input type="range" id="rr" min="1" max="61" step="0.1" value="1"><span class="big" id="rrv">1.0</span><span>Earth radii</span></div>
+  <p>Gravitational field strength: <span class="big" id="gv">9.8</span> N/kg &nbsp; <span class="pill" id="gwhere">Earth's surface</span></p>
+  <canvas id="gc" width="900" height="200"></canvas>
+  <div class="mc" data-q="q2" data-a="b">
+   <b>Checkpoint.</b> The Moon is about 60 Earth radii away. Compared with the surface, gravity there is about
+   <label><input type="radio" name="q2" value="a"> 1/60 as strong</label>
+   <label><input type="radio" name="q2" value="b"> 1/3,600 as strong, because 60² = 3,600</label>
+   <label><input type="radio" name="q2" value="c"> zero, because it is so far away</label>
+   <label><input type="radio" name="q2" value="d"> the same, because gravity does not depend on distance</label>
+   <div class="fb"></div>
+  </div>
+  <label for="s2">Gravity at the ISS is about 8.6 N/kg, almost as strong as on the ground. So why do astronauts float? (Hint: Station 1.)</label><textarea id="s2"></textarea>` },
+
+ { t: '3 Orbits', html: `
+  <h2>Station 3: Orbits at different heights</h2>
+  <p>Gravity provides the centripetal force for everything in orbit. Look at the pattern.</p>
+  <table>
+   <tr><th>Object</th><th>Orbit radius</th><th>Orbital speed</th><th>Period</th></tr>
+   <tr><td>ISS</td><td>6.79 × 10⁶ m (1.07 Earth radii)</td><td>7.66 km/s</td><td>93 min</td></tr>
+   <tr><td>GPS satellite</td><td>2.66 × 10⁷ m (4.2 Earth radii)</td><td>3.87 km/s</td><td>12 h</td></tr>
+   <tr><td>The Moon</td><td>3.84 × 10⁸ m (60 Earth radii)</td><td>1.02 km/s</td><td>27.3 days</td></tr>
+  </table>
+  <div class="mc" data-q="q3" data-a="d">
+   <b>Checkpoint.</b> Which statement matches the data?
+   <label><input type="radio" name="q3" value="a"> Higher orbits are faster, with shorter periods.</label>
+   <label><input type="radio" name="q3" value="b"> All orbits have the same speed.</label>
+   <label><input type="radio" name="q3" value="c"> Higher orbits are faster, with longer periods.</label>
+   <label><input type="radio" name="q3" value="d"> Higher orbits are slower, with longer periods.</label>
+   <div class="fb"></div>
+  </div>
+  <div class="mc" data-q="q4" data-a="a">
+   <b>Checkpoint.</b> The ISS moves at 7.66 km/s. What would happen if it suddenly slowed to 5 km/s?
+   <label><input type="radio" name="q4" value="a"> Gravity would pull its path inward and it would fall into the atmosphere.</label>
+   <label><input type="radio" name="q4" value="b"> It would stay in the same orbit, just with a longer period.</label>
+   <label><input type="radio" name="q4" value="c"> It would fly away from Earth.</label>
+   <label><input type="radio" name="q4" value="d"> Nothing; speed does not matter for an orbit.</label>
+   <div class="fb"></div>
+  </div>` },
+
+ { t: '4 Meteor', html: `
+  <h2>Station 4: Why didn't the meteor orbit?</h2>
+  <div class="row">
+   <div>
+    <table>
+     <tr><th>Speed</th><th>What it means near Earth</th></tr>
+     <tr><td>7.9 km/s</td><td>circular orbit just above the surface</td></tr>
+     <tr><td>11.2 km/s</td><td>escape speed: fast enough to leave Earth</td></tr>
+     <tr><td><b>19 km/s</b></td><td><b>the Chelyabinsk meteor</b></td></tr>
+    </table>
+   </div>
+   <div class="note">The meteor was never orbiting Earth. Like Earth, it was orbiting the Sun, and its path crossed Earth's path. Earth's gravity bent its path and sped it up on the way in. It came in moving <b>toward</b> the ground at a shallow angle, so its path ran into the atmosphere instead of curving around Earth.</div>
+  </div>
+  <div class="mc" data-q="q5" data-a="b">
+   <b>Checkpoint.</b> The meteor was moving faster than escape speed. Why did it still hit Earth?
+   <label><input type="radio" name="q5" value="a"> It was too slow to orbit.</label>
+   <label><input type="radio" name="q5" value="b"> Its velocity pointed into the atmosphere, not sideways around Earth, so its path ran into the air.</label>
+   <label><input type="radio" name="q5" value="c"> Gravity is stronger on meteors than on satellites.</label>
+   <label><input type="radio" name="q5" value="d"> Fast objects are always pulled down harder.</label>
+   <div class="fb"></div>
+  </div>
+  <label for="s4">Compare the meteor with the ISS. What is different about their speed and direction?</label><textarea id="s4"></textarea>` },
+
+ { t: '5 Energy', html: `
+  <h2>Station 5: Where did the energy go?</h2>
+  <p>The meteor carried about <b>2 × 10¹⁵ J</b> of kinetic energy, about 500 kilotons of TNT. Most of it was released about 30 km up. Enter your group's results from Tuesday's falling energy lab.</p>
+  <div class="grid3">
+   <div><label for="pb">Tennis ball: % PE → KE</label><input type="text" id="pb" placeholder="e.g. 90"></div>
+   <div><label for="pf">5 coffee filters: % PE → KE</label><input type="text" id="pf" placeholder="e.g. 15"></div>
+   <div><label for="p1">1 coffee filter (if you did it)</label><input type="text" id="p1" placeholder="optional"></div>
+  </div>
+  <canvas id="ec" width="900" height="230"></canvas>
+  <div class="mc" data-q="q6" data-a="c">
+   <b>Checkpoint.</b> The meteor behaved more like
+   <label><input type="radio" name="q6" value="a"> the tennis ball, because most of its energy reached the ground</label>
+   <label><input type="radio" name="q6" value="b"> the tennis ball, because it was heavy</label>
+   <label><input type="radio" name="q6" value="c"> the coffee filters, because the air took most of its energy before it reached the ground</label>
+   <label><input type="radio" name="q6" value="d"> neither, because energy was destroyed in the explosion</label>
+   <div class="fb"></div>
+  </div>
+  <div class="chk"><b>Where did the meteor's energy go? Check all that apply.</b>
+   <label><input type="checkbox" class="en" value="heat"> Heating the air and the rock</label>
+   <label><input type="checkbox" class="en" value="light"> Light (the flash and the glowing trail)</label>
+   <label><input type="checkbox" class="en" value="sound"> Sound and the shock wave</label>
+   <label><input type="checkbox" class="en" value="air"> Kinetic energy of moving air</label>
+   <label><input type="checkbox" class="en" value="gone"> It was used up and no longer exists</label>
+   <label><input type="checkbox" class="en" value="grav"> It turned into gravity</label>
+   <button class="btn alt" id="encheck">Check</button>
+   <div class="fb" id="enfb"></div>
+  </div>` },
+
+ { t: '6 Model', html: `
+  <h2>Build your revised model</h2>
+  <p>For each object, choose its velocity arrow, its gravity arrow and how strong gravity is there. Your model draws itself. Then press <b>Check my model</b>.</p>
+  <div class="row">
+   <div><svg id="mv" viewBox="0 0 460 460"></svg></div>
+   <div id="objs"></div>
+  </div>
+  <button class="btn" id="mcheck">Check my model</button>
+  <div class="fb" id="mfb"></div>
+  <label for="m1">Explain your model in 3 to 4 sentences: why the Moon and the ISS stay up, why the meteor hit, and what happened to its energy.</label>
+  <textarea id="m1" style="min-height:120px"></textarea>` },
+
+ { t: '7 CER', html: `
+  <h2>Your final answer: claim, evidence, reasoning</h2>
+  <div class="note"><b>Driving question:</b> Why did the Chelyabinsk meteor slam into Earth when the Moon, the ISS and GPS satellites stay up?</div>
+  <label for="c1">Claim (one or two sentences that answer the question)</label>
+  <textarea id="c1" placeholder="The meteor hit Earth because..."></textarea>
+  <div class="chk"><b>Evidence: check at least two pieces you will use</b>
+   <label><input type="checkbox" class="ev" value="Newton's cannon: at about 8 km/s sideways, the cannonball falls around Earth instead of into it."> Newton's cannon simulation</label>
+   <label><input type="checkbox" class="ev" value="Whirling stopper lab: a force toward the center is needed to keep an object moving in a circle; let go and it flies off in a straight line."> Whirling stopper lab</label>
+   <label><input type="checkbox" class="ev" value="ISS: v = 7.66 km/s, T = 93 min, and its centripetal acceleration matches g at that height (about 8.6 m/s²)."> ISS orbit calculations</label>
+   <label><input type="checkbox" class="ev" value="Gravity follows an inverse square law: at the Moon (60 Earth radii) it is about 1/3,600 as strong as at the surface."> Universal gravitation, inverse square</label>
+   <label><input type="checkbox" class="ev" value="Higher orbits are slower with longer periods (ISS 7.66 km/s, GPS 3.87 km/s, Moon 1.02 km/s), matching Kepler's third law."> Orbits and Kepler's third law</label>
+   <label><input type="checkbox" class="ev" value="The meteor entered at about 19 km/s, faster than escape speed (11.2 km/s), moving into the atmosphere rather than sideways around Earth."> The meteor's speed and direction</label>
+   <label><input type="checkbox" class="ev" value="Falling energy lab: the tennis ball kept most of its energy as KE, but the coffee filters lost most of theirs to the air, like the meteor."> Falling energy lab</label>
+  </div>
+  <label for="c2">Evidence: write it out, with numbers</label>
+  <textarea id="c2" style="min-height:110px"></textarea>
+  <label for="c3">Reasoning: connect your evidence to your claim using the science ideas (gravity as the centripetal force, falling while moving sideways, inverse square, orbital speed, energy conservation)</label>
+  <textarea id="c3" style="min-height:130px"></textarea>
+  <div class="chk"><b>Before you finish, check yourself</b>
+   <label><input type="checkbox" class="self"> My claim answers both parts: why the meteor hit AND why the Moon and satellites stay up.</label>
+   <label><input type="checkbox" class="self"> My evidence includes at least two numbers from our labs or calculations.</label>
+   <label><input type="checkbox" class="self"> My reasoning says that orbiting objects are falling, and explains why they keep missing Earth.</label>
+   <label><input type="checkbox" class="self"> My reasoning explains where the meteor's energy went.</label>
+  </div>` },
+
+ { t: 'Finish', html: `
+  <h2>Turn it in</h2>
+  <ol>
+   <li>Press <b>Copy my work</b>.</li>
+   <li>Open the Google Classroom assignment for today.</li>
+   <li>Paste your work into the assignment (Ctrl + V) and turn it in.</li>
+  </ol>
+  <button class="btn" id="copy">Copy my work</button><span id="copied" class="pill hide">Copied!</span>
+  <div class="note small">If copying does not work, select all the text in the box below (click in it, then Ctrl + A) and copy it with Ctrl + C.</div>
+  <pre id="out" tabindex="0"></pre>
+  <p class="small">Done early? Go back to Station 1 and find the slowest speed that still makes a full orbit, then explain why a slightly faster shot makes a stretched (elliptical) orbit.</p>` }
+];
+
+/* ---------- render steps ---------- */
+const stepsEl = document.getElementById('steps'), bar = document.getElementById('bar');
+STEPS.forEach((s, i) => {
+  const d = document.createElement('div'); d.className = 'card hide'; d.id = 'st' + i;
+  d.innerHTML = s.html + `<div class="nav"><button class="btn alt" data-go="${i-1}" ${i===0?'style="visibility:hidden"':''}>← Back</button>${i < STEPS.length-1 ? `<button class="btn" data-go="${i+1}">Next →</button>` : ''}</div>`;
+  stepsEl.appendChild(d);
+  const b = document.createElement('button'); b.textContent = s.t; b.dataset.go = i; bar.appendChild(b);
+});
+let cur = Math.min(+val('_step') || 0, STEPS.length - 1);
+function show(i) {
+  cur = i; S._step = i; save();
+  document.querySelectorAll('.card').forEach((c, k) => c.classList.toggle('hide', k !== i));
+  [...bar.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('done', k !== i && !!S['_seen' + k]); });
+  S['_seen' + i] = 1; save();
+  if (i === STEPS.length - 1) buildOut();
+  window.scrollTo(0, 0);
+  if (i === 1) drawCannon(); if (i === 2) drawG(); if (i === 5) drawE(); if (i === 6) drawModel();
+}
+document.body.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) show(+g.dataset.go); });
+
+/* text fields */
+document.querySelectorAll('textarea, input[type=text]').forEach(el => {
+  el.value = val(el.id);
+  el.addEventListener('input', () => { S[el.id] = el.value; save(); if (['pb','pf','p1'].includes(el.id)) drawE(); });
+});
+
+/* multiple choice */
+const FB = {
+ q1: { c: 'Yes. The satellite is falling toward Earth the whole time. Its sideways speed is just right, so the ground curves away as fast as it falls.', x: 'Not quite. Gravity is definitely there (Station 2 shows it). Think about Newton\'s cannon at 8 km/s: is the ball falling?' },
+ q2: { c: 'Right. Gravity follows an inverse square law: 60 times farther means 60² = 3,600 times weaker. Newton used exactly this comparison.', x: 'Try again. Gravity never reaches zero, and it depends on 1/r². What is 60²?' },
+ q3: { c: 'Correct. Higher orbits are slower, and they also have farther to go, so their periods are much longer.', x: 'Look at the speed column again, from the ISS to the Moon.' },
+ q4: { c: 'Yes. Too slow for that height, and gravity bends the path inward more than Earth curves away. It would fall into the atmosphere.', x: 'Think about Newton\'s cannon: what happened when the speed was too low?' },
+ q5: { c: 'Exactly. Speed alone does not make an orbit. The velocity has to point sideways around Earth. The meteor\'s path pointed into the atmosphere.', x: 'It was not too slow: it was going 19 km/s. Think about the direction it was moving.' },
+ q6: { c: 'Yes. Like the filters, the air slowed the meteor and took its energy. It heated, glowed, broke apart and exploded about 30 km up.', x: 'Look at your lab data. Which object lost most of its energy to the air before landing?' }
+};
+document.querySelectorAll('.mc').forEach(mc => {
+  const q = mc.dataset.q, a = mc.dataset.a, fb = mc.querySelector('.fb');
+  function grade(v, store) {
+    if (store) { S[q] = v; if (!S[q + '_first']) S[q + '_first'] = v; save(); }
+    const ok = v === a; fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.textContent = ok ? FB[q].c : FB[q].x;
+  }
+  mc.querySelectorAll('input').forEach(r => {
+    if (S[q] === r.value) { r.checked = true; grade(r.value, false); }
+    r.addEventListener('change', () => grade(r.value, true));
+  });
+});
+
+/* energy checkboxes */
+document.querySelectorAll('.en').forEach(c => { c.checked = (S.en || []).includes(c.value); c.addEventListener('change', () => { S.en = [...document.querySelectorAll('.en:checked')].map(x => x.value); save(); }); });
+document.getElementById('encheck').onclick = () => {
+  const s = new Set(S.en || []), f = document.getElementById('enfb');
+  const good = ['heat','light','sound','air'].every(x => s.has(x)) && !s.has('gone') && !s.has('grav');
+  f.className = 'fb ' + (good ? 'ok' : 'no');
+  f.textContent = good ? 'Correct. Energy is conserved: none of it disappeared. It moved into heat, light, sound and moving air.'
+    : (s.has('gone') || s.has('grav')) ? 'Energy is never used up or turned into a force. It only changes form or moves to something else. Try again.'
+    : 'You are missing at least one. Think about what people saw, heard and felt that morning.';
+};
+document.querySelectorAll('.ev, .self').forEach((c, k) => {
+  const id = (c.classList.contains('ev') ? 'ev' : 'self') + k; c.checked = !!S[id];
+  c.addEventListener('change', () => { S[id] = c.checked; save(); });
+});
+
+/* ---------- Station 1: Newton's cannon ---------- */
+const GM = 3.986e14, RE = 6.371e6, H0 = 4.0e5;
+const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+let paths = [], anim = null;
+const spd = document.getElementById('spd');
+spd.value = val('spd') || 6; document.getElementById('spdv').textContent = (+spd.value).toFixed(1);
+spd.oninput = () => { document.getElementById('spdv').textContent = (+spd.value).toFixed(1); S.spd = spd.value; save(); };
+function scale() { return (cv.width / 2 - 10) / (RE * 3.2); }
+function toPx(x, y) { const k = scale(); return [cv.width / 2 + x * k, cv.height / 2 - y * k]; }
+function drawCannon(ball) {
+  const k = scale(); cx.clearRect(0, 0, cv.width, cv.height);
+  cx.fillStyle = '#050E1E'; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.beginPath(); cx.arc(cv.width / 2, cv.height / 2, RE * k, 0, 7); cx.fillStyle = '#2C6FB6'; cx.fill();
+  cx.beginPath(); cx.arc(cv.width / 2, cv.height / 2, RE * k * 0.98, 0, 7); cx.fillStyle = '#3E8E5A'; cx.fill();
+  const [mx, my] = toPx(0, RE); cx.fillStyle = '#8A7A6A'; cx.beginPath(); cx.moveTo(mx - 14, my + 4); cx.lineTo(mx, my - (H0 * k) - 2); cx.lineTo(mx + 14, my + 4); cx.fill();
+  paths.forEach(p => { cx.strokeStyle = p.c; cx.lineWidth = 2; cx.beginPath(); p.pts.forEach((q, i) => { const [x, y] = toPx(q[0], q[1]); i ? cx.lineTo(x, y) : cx.moveTo(x, y); }); cx.stroke(); });
+  if (ball) {
+    const [x, y] = toPx(ball.x, ball.y); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, 5, 0, 7); cx.fill();
+    const v = Math.hypot(ball.vx, ball.vy), r = Math.hypot(ball.x, ball.y);
+    arrow(x, y, x + ball.vx / v * 40, y - ball.vy / v * 40, '#4FB3E8');
+    arrow(x, y, x - ball.x / r * 32, y + ball.y / r * 32, '#E8641B');
+  }
+}
+function arrow(x1, y1, x2, y2, c) {
+  cx.strokeStyle = c; cx.fillStyle = c; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1); cx.beginPath(); cx.moveTo(x2, y2);
+  cx.lineTo(x2 - 9 * Math.cos(a - .45), y2 - 9 * Math.sin(a - .45)); cx.lineTo(x2 - 9 * Math.cos(a + .45), y2 - 9 * Math.sin(a + .45)); cx.fill();
+}
+document.getElementById('fire').onclick = () => {
+  if (anim) cancelAnimationFrame(anim);
+  const v0 = +spd.value * 1000; let b = { x: 0, y: RE + H0, vx: v0, vy: 0 }, t = 0, ang = 0, lastA = 0;
+  const colors = ['#E0A526', '#F0706A', '#5CC98A', '#C38BF0', '#4FB3E8'];
+  const p = { c: colors[paths.length % colors.length], pts: [[b.x, b.y]] }; paths.push(p); if (paths.length > 5) paths.shift();
+  const res = document.getElementById('res'); res.textContent = 'Flying...';
+  function step() {
+    for (let i = 0; i < 40; i++) {
+      const dt = 5, r = Math.hypot(b.x, b.y), a = -GM / (r * r * r);
+      b.vx += a * b.x * dt; b.vy += a * b.y * dt; b.x += b.vx * dt; b.y += b.vy * dt; t += dt;
+      const A = Math.atan2(b.x, b.y); let d = A - lastA; if (d < -Math.PI) d += 2 * Math.PI; if (d > Math.PI) d -= 2 * Math.PI; ang += d; lastA = A;
+      const rr = Math.hypot(b.x, b.y);
+      if (rr < RE) { res.textContent = 'Hit the ground after ' + (t / 60).toFixed(0) + ' min'; p.pts.push([b.x, b.y]); drawCannon(); return; }
+      if (rr > RE * 3.3 && (b.vx * b.vx + b.vy * b.vy) / 2 - GM / rr >= 0) { res.textContent = 'Escaped: too fast to stay in orbit'; drawCannon(); return; }
+      if (rr > RE * 3.3) res.textContent = 'Stretched (elliptical) orbit: it goes off the screen and comes back';
+      if (Math.abs(ang) >= 2 * Math.PI) { res.textContent = 'Full orbit! Period ' + (t / 60).toFixed(0) + ' min'; p.pts.push([b.x, b.y]); drawCannon(); return; }
+    }
+    p.pts.push([b.x, b.y]); drawCannon(b); anim = requestAnimationFrame(step);
+  }
+  step();
+};
+document.getElementById('clr').onclick = () => { if (anim) cancelAnimationFrame(anim); paths = []; document.getElementById('res').textContent = 'Ready'; drawCannon(); };
+
+/* ---------- Station 2: g vs distance ---------- */
+const rr = document.getElementById('rr'), gc = document.getElementById('gc'), gx = gc.getContext('2d');
+rr.value = val('rr') || 1;
+rr.oninput = () => { S.rr = rr.value; save(); drawG(); };
+function drawG() {
+  const r = +rr.value, g = 9.8 / (r * r);
+  document.getElementById('rrv').textContent = r.toFixed(1);
+  document.getElementById('gv').textContent = g >= 0.1 ? g.toFixed(2) : g.toExponential(2).replace('e-', ' × 10^-');
+  const marks = [[1, "Earth's surface"], [1.07, 'ISS height'], [4.2, 'GPS satellites'], [6.6, 'geostationary'], [60.3, 'the Moon']];
+  let w = 'between'; marks.forEach(m => { if (Math.abs(r - m[0]) < (m[0] < 2 ? .04 : .5)) w = m[1]; });
+  document.getElementById('gwhere').textContent = w;
+  const W = gc.width, H = gc.height; gx.fillStyle = '#050E1E'; gx.fillRect(0, 0, W, H);
+  const X = q => 60 + (Math.log(q) / Math.log(110)) * (W - 90), Y = q => H - 30 - (q / 9.8) * (H - 50);
+  gx.strokeStyle = '#2B4A7C'; gx.lineWidth = 1; gx.beginPath(); gx.moveTo(60, H - 30); gx.lineTo(W - 20, H - 30); gx.moveTo(60, 10); gx.lineTo(60, H - 30); gx.stroke();
+  gx.strokeStyle = '#4FB3E8'; gx.lineWidth = 3; gx.beginPath();
+  for (let q = 1; q <= 61; q *= 1.02) { const x = X(q), y = Y(9.8 / (q * q)); q === 1 ? gx.moveTo(x, y) : gx.lineTo(x, y); } gx.stroke();
+  gx.fillStyle = '#A9B8CF'; gx.font = '14px Calibri, Arial';
+  marks.filter(m => m[1] !== 'ISS height').forEach(m => { const x = X(m[0]); gx.fillRect(x - 1, H - 34, 2, 8); gx.save(); gx.translate(x + 4, H - 38); gx.rotate(-0.6); gx.fillText(m[1], 0, 0); gx.restore(); });
+  gx.fillText('g (N/kg)', 6, 20); gx.fillText('distance from Earth\'s center (log scale)', W / 2 - 120, H - 8);
+  gx.fillStyle = '#E8641B'; gx.beginPath(); gx.arc(X(r), Y(g), 7, 0, 7); gx.fill();
+}
+
+/* ---------- Station 5: energy bars ---------- */
+const ec = document.getElementById('ec'), ex = ec.getContext('2d');
+function drawE() {
+  const W = ec.width, H = ec.height; ex.fillStyle = '#050E1E'; ex.fillRect(0, 0, W, H);
+  const items = [['Tennis ball', parseFloat(val('pb'))], ['5 filters', parseFloat(val('pf'))], ['1 filter', parseFloat(val('p1'))]].filter(i => !isNaN(i[1]));
+  ex.font = '15px Calibri, Arial'; ex.fillStyle = '#A9B8CF';
+  if (!items.length) { ex.fillText('Enter your lab percents above to see your bars.', 20, H / 2); return; }
+  const bw = (W - 200) ; items.forEach((it, k) => {
+    const y = 25 + k * 65, p = Math.max(0, Math.min(100, it[1]));
+    ex.fillStyle = '#F4F7FB'; ex.fillText(it[0], 10, y + 22);
+    ex.fillStyle = '#4FB3E8'; ex.fillRect(120, y, bw * p / 100, 34);
+    ex.fillStyle = '#E8641B'; ex.fillRect(120 + bw * p / 100, y, bw * (100 - p) / 100, 34);
+    ex.fillStyle = '#fff'; ex.fillText(p.toFixed(0) + '% to KE', 128, y + 22);
+    if (p < 85) ex.fillText((100 - p).toFixed(0) + '% to the air', 128 + bw * p / 100 + 4, y + 22);
+  });
+  ex.fillStyle = '#A9B8CF'; ex.fillText('Blue: became kinetic energy.  Orange: went to heating and moving the air.', 120, H - 8);
+}
+
+/* ---------- Step 6: model builder ---------- */
+const OBJ = [
+ { id: 'moon', name: 'The Moon', pos: [400, 230], ans: { v: 'tan', g: 'in', s: 'short' }, vopts: [['tan','Sideways, along its orbit (tangent)'],['in','Straight toward Earth'],['out','Straight away from Earth'],['dive','Down into the atmosphere at a shallow angle']] },
+ { id: 'iss', name: 'The ISS', pos: [300, 228], ans: { v: 'tan', g: 'in', s: 'long' }, vopts: [['tan','Sideways, along its orbit (tangent)'],['in','Straight toward Earth'],['out','Straight away from Earth'],['dive','Down into the atmosphere at a shallow angle']] },
+ { id: 'met', name: 'The meteor', pos: [175, 172], ans: { v: 'dive', g: 'in', s: 'long' }, vopts: [['tan','Sideways, along a circular orbit (tangent)'],['in','Straight toward Earth'],['out','Straight away from Earth'],['dive','Down into the atmosphere at a shallow angle']] }
+];
+const GOPTS = [['in','Toward the center of Earth'],['v','In the direction it is moving'],['out','Away from Earth'],['none','No gravity arrow (no gravity there)']];
+const SOPTS = [['long','Long (strong gravity: close to Earth)'],['med','Medium'],['short','Short (weak gravity: far from Earth)']];
+const objs = document.getElementById('objs');
+OBJ.forEach(o => {
+  const d = document.createElement('div'); d.className = 'obj';
+  const sel = (k, opts, lab) => `<label class="small" for="${o.id}_${k}">${lab}</label><select id="${o.id}_${k}"><option value="">choose...</option>${opts.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('')}</select>`;
+  d.innerHTML = `<h4>${o.name}</h4>${sel('v', o.vopts, 'Velocity arrow (blue)')}${sel('g', GOPTS, 'Gravity arrow (orange)')}${sel('s', SOPTS, 'Gravity arrow size')}`;
+  objs.appendChild(d);
+});
+document.querySelectorAll('#objs select').forEach(s => { s.value = val(s.id); s.onchange = () => { S[s.id] = s.value; save(); drawModel(); }; });
+function drawModel() {
+  const svg = document.getElementById('mv'), C = [230, 290], ER = 70;
+  let h = `<defs><marker id="ab" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4FB3E8"/></marker><marker id="ao" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#E8641B"/></marker></defs>`;
+  h += `<circle cx="${C[0]}" cy="${C[1]}" r="${ER + 6}" fill="#2C6FB6" opacity=".35"/><circle cx="${C[0]}" cy="${C[1]}" r="${ER}" fill="#2C6FB6"/><text x="${C[0]}" y="${C[1] + 5}" fill="#fff" text-anchor="middle" font-size="16">Earth</text>`;
+  OBJ.filter(o => o.id !== 'met').forEach(o => { h += `<circle cx="${C[0]}" cy="${C[1]}" r="${Math.hypot(o.pos[0] - C[0], o.pos[1] - C[1])}" fill="none" stroke="#2B4A7C" stroke-dasharray="4 6"/>`; });
+  OBJ.forEach(o => {
+    const [x, y] = o.pos, dx = C[0] - x, dy = C[1] - y, r = Math.hypot(dx, dy), ux = dx / r, uy = dy / r;
+    const tx = -uy, ty = ux; // tangent (counterclockwise on screen)
+    const v = val(o.id + '_v'), g = val(o.id + '_g'), s = val(o.id + '_s');
+    let vd = null;
+    if (v === 'tan') vd = [tx, ty]; if (v === 'in') vd = [ux, uy]; if (v === 'out') vd = [-ux, -uy];
+    if (v === 'dive') { const a = 0.35; vd = [Math.cos(a) * tx + Math.sin(a) * ux, Math.cos(a) * ty + Math.sin(a) * uy]; if (o.id === 'met') vd = [0.93, 0.37]; }
+    const col = o.id === 'met' ? '#C9A27A' : o.id === 'moon' ? '#D8DCE3' : '#F4F7FB';
+    if (o.id === 'met') h += `<line x1="${x - 75}" y1="${y - 30}" x2="${x}" y2="${y}" stroke="#E0A526" stroke-width="5" opacity=".5" stroke-linecap="round"/>`;
+    h += `<circle cx="${x}" cy="${y}" r="${o.id === 'moon' ? 13 : 7}" fill="${col}"/><text x="${x}" y="${y - (o.id === 'moon' ? 20 : 13)}" fill="#F4F7FB" font-size="14" text-anchor="middle">${o.name.replace('The ', '')}</text>`;
+    if (vd) h += `<line x1="${x}" y1="${y}" x2="${x + vd[0] * 55}" y2="${y + vd[1] * 55}" stroke="#4FB3E8" stroke-width="3.5" marker-end="url(#ab)"/>`;
+    const L = s === 'long' ? 50 : s === 'med' ? 32 : s === 'short' ? 16 : 32;
+    let gd = null; if (g === 'in') gd = [ux, uy]; if (g === 'out') gd = [-ux, -uy]; if (g === 'v' && vd) gd = vd;
+    if (gd) h += `<line x1="${x}" y1="${y}" x2="${x + gd[0] * L}" y2="${y + gd[1] * L}" stroke="#E8641B" stroke-width="3.5" marker-end="url(#ao)"/>`;
+  });
+  h += `<text x="10" y="450" fill="#A9B8CF" font-size="12">Not to scale. Blue: velocity. Orange: gravity.</text>`;
+  svg.innerHTML = h;
+}
+document.getElementById('mcheck').onclick = () => {
+  const msgs = []; let all = true;
+  OBJ.forEach(o => {
+    const v = val(o.id + '_v'), g = val(o.id + '_g'), s = val(o.id + '_s');
+    if (!v || !g || !s) { all = false; msgs.push(o.name + ': choose all three arrows.'); return; }
+    if (g !== 'in') { all = false; msgs.push(o.name + ': gravity always pulls toward the center of Earth, wherever the object is and whichever way it moves.'); }
+    if (v !== o.ans.v) { all = false; msgs.push(o.id === 'met' ? 'The meteor: it was not orbiting. Its velocity pointed down into the atmosphere at a shallow angle.' : o.name + ': for an orbit, the velocity points sideways, along the orbit.'); }
+    if (s !== o.ans.s && !(o.id === 'iss' && s === 'med')) { all = false; msgs.push(o.name + (o.id === 'moon' ? ': the Moon is 60 Earth radii away, so gravity there is very weak (1/3,600 of the surface value).' : ': this is close to Earth, so gravity is strong (the ISS feels about 88% of surface gravity).')); }
+  });
+  const f = document.getElementById('mfb'); S.modelOK = all; save();
+  f.className = 'fb ' + (all ? 'ok' : 'no');
+  f.innerHTML = all ? 'Your model is physically correct. Now explain it in words below.' : msgs.join('<br>');
+};
+
+/* ---------- output ---------- */
+function buildOut() {
+  const ev = [...document.querySelectorAll('.ev')].filter(c => c.checked).map(c => '  • ' + c.value).join('\n');
+  const mc = ['q1','q2','q3','q4','q5','q6'].map((q, i) => `Checkpoint ${i + 1}: ${S[q] ? (S[q + '_first'] === document.querySelector(`.mc[data-q=${q}]`).dataset.a ? 'correct on first try' : 'corrected after feedback') : 'not answered'}`).join('\n');
+  const model = OBJ.map(o => {
+    const t = (id, arr) => { const p = arr.find(a => a[0] === val(id)); return p ? p[1] : '(not chosen)'; };
+    return `  ${o.name}: velocity ${t(o.id + '_v', o.vopts)}; gravity ${t(o.id + '_g', GOPTS)}; size ${t(o.id + '_s', SOPTS)}`;
+  }).join('\n');
+  document.getElementById('out').textContent =
+`METEOR MODEL REVIEW: ${val('name') || '(name)'}
+
+Day 1 thinking:
+${val('day1')}
+
+Station 1, why the Moon keeps missing Earth:
+${val('s1')}
+
+Station 2, why astronauts float:
+${val('s2')}
+
+Station 4, meteor vs. ISS:
+${val('s4')}
+
+Lab results: tennis ball ${val('pb') || '?'}%, 5 filters ${val('pf') || '?'}%${val('p1') ? ', 1 filter ' + val('p1') + '%' : ''}
+
+${mc}
+
+Revised model (${S.modelOK ? 'checked: correct' : 'not yet correct'}):
+${model}
+Explanation:
+${val('m1')}
+
+CLAIM:
+${val('c1')}
+
+EVIDENCE:
+${ev}
+${val('c2')}
+
+REASONING:
+${val('c3')}
+`;
+}
+document.getElementById('copy').onclick = async () => {
+  buildOut(); const t = document.getElementById('out').textContent, sh = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(t); sh.textContent = 'Copied! Now paste it into Classroom.'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); sh.textContent = 'Selected. Press Ctrl + C to copy.'; }
+  sh.classList.remove('hide');
+};
+
+show(cur);
+</script>
+</body>
+</html>
