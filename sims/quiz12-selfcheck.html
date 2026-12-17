@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz 12 Self-Check</title>
+<style>
+  :root { --bg:#0B1D3A; --panel:#15305C; --panel2:#1C3B6E; --ink:#F4F7FB; --muted:#A9B8CF; --orange:#E8641B; --blue:#4FB3E8; --gold:#E0A526; --green:#5CC98A; --red:#F0706A; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Calibri,"Segoe UI",Arial,sans-serif; font-size:17px; line-height:1.45; }
+  .wrap { max-width:1000px; margin:0 auto; padding:16px; }
+  h1 { font-family:Cambria,Georgia,serif; font-size:28px; margin:4px 0; }
+  h2 { font-family:Cambria,Georgia,serif; font-size:22px; margin:0 0 6px; }
+  .sub { color:var(--muted); margin:0 0 12px; }
+  .picker { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+  @media (max-width:760px){ .picker { grid-template-columns:1fr 1fr; } }
+  .pc { background:var(--panel); border-radius:10px; padding:8px 10px; }
+  .pc b { color:var(--gold); font-size:14px; display:block; margin-bottom:6px; }
+  .qb { border:0; border-radius:6px; margin:2px; width:38px; height:34px; font:inherit; font-weight:bold; cursor:pointer; background:var(--panel2); color:var(--ink); }
+  .qb.on { outline:3px solid var(--orange); }
+  .qb.ok { background:#2A6A45; }
+  .qb.tried { background:#6A4A1E; }
+  .card { background:var(--panel); border-radius:12px; padding:18px; margin-bottom:14px; }
+  .scen { background:var(--panel2); border-left:4px solid var(--blue); padding:10px 14px; border-radius:6px; margin:8px 0 12px; }
+  .prompt { font-size:19px; font-weight:bold; margin:6px 0 12px; }
+  .tag { color:var(--orange); font-weight:bold; font-size:14px; }
+  input[type=text], textarea { font:inherit; color:#10203A; background:#F4F7FB; border:2px solid transparent; border-radius:8px; padding:8px 10px; }
+  input[type=text] { width:240px; } textarea { width:100%; min-height:110px; }
+  input:focus, textarea:focus { outline:none; border-color:var(--orange); }
+  .btn { border:0; border-radius:8px; padding:9px 16px; font:inherit; font-weight:bold; cursor:pointer; background:var(--orange); color:#fff; margin:6px 6px 0 0; }
+  .btn.alt { background:var(--panel2); color:var(--ink); }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .fb { margin-top:10px; padding:8px 12px; border-radius:8px; }
+  .fb.ok { background:rgba(92,201,138,.18); border:1px solid var(--green); }
+  .fb.no { background:rgba(240,112,106,.15); border:1px solid var(--red); }
+  .steps { margin-top:12px; }
+  .step { display:grid; grid-template-columns:130px 1fr; gap:10px; background:var(--panel2); border-radius:8px; padding:10px 12px; margin:6px 0; animation:fade .3s; }
+  .step .l { color:var(--orange); font-weight:bold; }
+  .step.ans { background:rgba(92,201,138,.2); }
+  .step.warn { background:rgba(240,112,106,.13); }
+  .small { font-size:14px; color:var(--muted); }
+  .opt { display:flex; gap:8px; align-items:flex-start; background:var(--panel2); padding:9px 12px; border-radius:8px; margin:6px 0; cursor:pointer; }
+  .opt input { margin-top:5px; }
+  .hint { color:var(--muted); font-size:15px; margin-top:4px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .chk label { display:flex; gap:8px; margin:4px 0; }
+  table { border-collapse:collapse; margin:6px 0; } td, th { padding:3px 10px; border-bottom:1px solid #2B4A7C; text-align:left; } th { color:var(--gold); }
+  @keyframes fade { from { opacity:0; transform:translateY(4px);} to { opacity:1; transform:none; } }
+  .hide { display:none; }
+  .prac { border:2px dashed var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Quiz 12 Self-Check</h1>
+  <p class="sub">Pick a question. Try it yourself first, then reveal one step at a time. After a calculation, try a new version with different numbers. Green = correct, brown = still working on it.</p>
+  <div class="picker" id="picker"></div>
+  <div id="main"></div>
+</div>
+<script>
+const DATA = {"title": "Quiz 12 Worked Solutions: Gravity, Orbits and Electric Force", "constants": "G = 6.67 × 10⁻¹¹ N·m²/kg²   ·   k = 9.0 × 10⁹ N·m²/C²   ·   Mass of Earth = 5.98 × 10²⁴ kg   ·   g = 9.8 m/s²", "clusters": [{"id": "A", "title": "Cluster A: An asteroid flyby", "scenario": "Astronomers track a small asteroid named Kestrel with a mass of 2.0 × 10¹⁰ kg. At its closest approach it passes 3.2 × 10⁷ m from Earth's center.", "qs": [{"n": 1, "type": "calc", "prompt": "Calculate the gravitational force Earth exerts on the asteroid at closest approach.", "ask": "How hard does Earth pull on the asteroid?", "given": ["G = 6.67 × 10⁻¹¹ N·m²/kg²", "m₁ = 5.98 × 10²⁴ kg (Earth, from the top of the quiz)", "m₂ = 2.0 × 10¹⁰ kg (the asteroid)", "r = 3.2 × 10⁷ m (already measured from Earth's center)"], "eq": "Fg = Gm₁m₂ / r²", "src": "On the Reference Tables", "sub": "Fg = (6.67 × 10⁻¹¹ N·m²/kg²)(5.98 × 10²⁴ kg)(2.0 × 10¹⁰ kg) ÷ (3.2 × 10⁷ m)²", "calc": "Calculator: 6.67E-11 × 5.98E24 × 2E10 ÷ (3.2E7)²   (keep the parentheses around 3.2E7 when you square it)", "ans": "Fg = 7.8 × 10⁹ N, pulling the asteroid toward Earth's center", "value": 7800000000.0, "unit": "N", "check": "Both masses are huge, so a huge force makes sense. Gravity always attracts, so it points toward Earth.", "mistakes": ["Forgetting to square r (you get 2.5 × 10¹⁷ N, far too big)", "Squaring only the 3.2 and not the 10⁷: use parentheses", "Adding Earth's radius to r: the problem already gives the distance from Earth's center"]}, {"n": 2, "type": "mc", "prompt": "What force does the asteroid exert on Earth at that moment?", "options": ["The same size as question 1, directed toward the asteroid", "A much smaller force, because the asteroid's mass is smaller", "A much larger force, because Earth's mass is larger", "No force, because the asteroid is not touching Earth"], "correct": 1, "why": {"1": "Correct. Newton's third law: the asteroid pulls on Earth exactly as hard as Earth pulls on the asteroid (7.8 × 10⁹ N), in the opposite direction, toward the asteroid. Both masses appear in Fg = Gm₁m₂/r², so the force is shared.", "2": "A common idea, but no. The forces are a Newton's third law pair, so they are equal in size. The asteroid accelerates much more than Earth because it has much less mass (a = F/m), not because the force is bigger.", "3": "No. Earth does not pull harder because it is bigger. The force pair is equal in size; Earth just barely moves because its mass is so large.", "4": "No. Gravity acts at a distance; it does not need contact. That is how the Sun holds Earth in orbit."}, "tip": "Two objects always pull on each other with equal and opposite forces. The smaller object just accelerates more."}, {"n": 3, "type": "calc", "prompt": "Calculate Earth's gravitational field strength at the asteroid's closest approach.", "ask": "How strong is Earth's gravity at that distance, per kilogram?", "given": ["Fg = 7.8 × 10⁹ N (your answer to question 1)", "m = 2.0 × 10¹⁰ kg (the asteroid)"], "eq": "g = Fg / m", "src": "From Fg = mg on the Reference Tables, solved for g", "sub": "g = (7.8 × 10⁹ N) ÷ (2.0 × 10¹⁰ kg)", "calc": "Calculator: 7.8E9 ÷ 2E10", "ans": "g = 0.39 N/kg (the same as 0.39 m/s²)", "value": 0.39, "unit": "N/kg", "check": "The asteroid is 3.2 × 10⁷ ÷ 6.37 × 10⁶ ≈ 5 Earth radii away. Inverse square: 9.8 ÷ 5² = 0.39 N/kg. It matches!", "alt": "Another way: g = GM/r² = (6.67 × 10⁻¹¹)(5.98 × 10²⁴) ÷ (3.2 × 10⁷)² = 0.39 N/kg. Same answer.", "mistakes": ["Using 9.8 N/kg: that is only true at Earth's surface", "Dividing m ÷ F (upside down)", "Using Earth's mass instead of the asteroid's when you divide"]}, {"n": 4, "type": "mc", "prompt": "Which change would double the gravitational force between Earth and the asteroid?", "options": ["Doubling the distance between them", "Halving the distance between them", "Doubling the mass of the asteroid", "Doubling the speed of the asteroid"], "correct": 3, "why": {"1": "No. Distance is squared on the bottom: doubling r makes the force 1/2² = ¼ as large.", "2": "Close, but halving r makes the force 2² = 4 times as large, not 2 times.", "3": "Correct. Fg is directly proportional to each mass, so doubling one mass doubles the force.", "4": "No. Speed is not in Fg = Gm₁m₂/r², so it does not change the force."}, "tip": "Look at where each quantity sits in Fg = Gm₁m₂/r². On top: direct. On the bottom and squared: inverse square."}]}, {"id": "B", "title": "Cluster B: A weather satellite", "scenario": "A weather satellite moves in a circular orbit around Earth with an orbital radius of 1.33 × 10⁷ m (about 4,300 miles above the surface). It completes one orbit every 4.24 hours (1.53 × 10⁴ s). Kepler's third law says that for objects orbiting the same body, T² is proportional to r³.", "qs": [{"n": 5, "type": "calc", "prompt": "Calculate the satellite's orbital speed.", "ask": "How fast is the satellite moving around its orbit?", "given": ["r = 1.33 × 10⁷ m", "T = 1.53 × 10⁴ s (the period: time for one orbit; 4.24 h × 3,600 s/h)"], "eq": "v = 2πr / T", "src": "One trip around is the circumference, C = 2πr (Reference Tables), done in one period T. Speed = distance ÷ time", "sub": "v = 2π(1.33 × 10⁷ m) ÷ (1.53 × 10⁴ s)", "calc": "Calculator: 2 × π × 1.33E7 ÷ 1.53E4", "ans": "v = 5.46 × 10³ m/s (about 12,200 mph). Using T = 15,264 s gives 5.47 × 10³ m/s; both are correct.", "value": 5460.0, "unit": "m/s", "check": "The ISS orbits lower and moves at 7.66 × 10³ m/s. This satellite is higher, so it should be slower. It is.", "mistakes": ["Using 4.24 hours instead of seconds (you get 1.97 × 10⁷, in m/h)", "Using πr² (area) instead of 2πr (distance around)", "Forgetting the 2"]}, {"n": 6, "type": "calc", "prompt": "Calculate the satellite's centripetal acceleration.", "ask": "How fast is the satellite's velocity changing direction, toward the center?", "given": ["v = 5.46 × 10³ m/s (your answer to question 5)", "r = 1.33 × 10⁷ m"], "eq": "a = v² / r", "src": "On the Reference Tables (centripetal acceleration)", "sub": "a = (5.46 × 10³ m/s)² ÷ (1.33 × 10⁷ m)", "calc": "Calculator: (5.46E3)² ÷ 1.33E7", "ans": "a = 2.24 m/s², toward the center of Earth (2.2 to 2.3 m/s² is fine, depending on rounding)", "value": 2.24, "unit": "m/s²", "check": "For anything in orbit, a equals g at that height: GM/r² = (6.67 × 10⁻¹¹)(5.98 × 10²⁴) ÷ (1.33 × 10⁷)² = 2.25 m/s². It matches, and it is less than 9.8 because the satellite is about 2 Earth radii out.", "mistakes": ["Squaring r instead of v", "Forgetting to square v (you get 4.1 × 10⁻⁴)", "Saying the acceleration is zero because the speed is constant: the direction is changing"]}, {"n": 7, "type": "mc", "prompt": "Which way does the net force on the satellite point?", "options": ["In the direction the satellite is moving", "Toward the center of Earth", "Away from the center of Earth", "There is no net force, because the speed is constant"], "correct": 2, "why": {"1": "This is the most common mistake. The velocity points along the orbit (tangent), but the net force points inward. Nothing is pushing the satellite forward; it keeps moving because of inertia.", "2": "Correct. Gravity is the only force, and it points toward Earth's center. It is the centripetal force that keeps bending the path into a circle.", "3": "No. There is no outward force. Without the inward pull, the satellite would fly off in a straight line, not outward.", "4": "Constant speed is not constant velocity. The direction changes all the time, so there must be a net force."}, "tip": "In circular motion, velocity is tangent and the net force (and acceleration) point to the center."}, {"n": 8, "type": "mc", "prompt": "A second satellite orbits Earth at 4 times this satellite's orbital radius. Compared with this satellite, its period is", "options": ["2 times as long", "4 times as long", "8 times as long", "16 times as long"], "correct": 3, "why": {"1": "That is √4, which would mean T ∝ √r. The law is T² ∝ r³.", "2": "That assumes T ∝ r. Kepler's third law has the powers 2 and 3.", "3": "Correct. T² ∝ r³, so T ∝ r^1.5. 4^1.5 = 8. (Or: r × 4 means r³ × 64, so T² × 64, so T × 8.)", "4": "That assumes T ∝ r². Remember: T² ∝ r³, so T ∝ r^1.5."}, "tip": "Period ratio = (radius ratio)^1.5. On a calculator: 4 ^ 1.5, or √(4³)."}, {"n": 9, "type": "sr", "prompt": "A student claims: \"The satellite doesn't fall because there is no gravity that far above Earth.\" Support or refute the claim. Use your answer to question 6 in your explanation.", "choice": "Refute.", "evidence": "The satellite has a centripetal acceleration of 2.24 m/s² toward Earth (question 6). That is g at its height, about 23% of the surface value (2.24 ÷ 9.8). Gravity is weaker there, but it is definitely not zero.", "reasoning": "Gravity is the centripetal force that keeps the satellite in orbit. The satellite IS falling toward Earth the whole time, but it moves sideways so fast (5.46 × 10³ m/s) that Earth's surface curves away beneath it. It falls around Earth instead of into it, like Newton's cannon.", "weak": "\"Refute, because there is gravity in space.\" (A choice, but no number for evidence and no reasoning about why it does not fall.)", "need": ["The choice: refute", "Evidence with a number: a = 2.24 m/s² from question 6", "Reasoning: gravity is the centripetal force; the satellite falls around Earth"]}]}, {"id": "C", "title": "Cluster C: Charged balloons", "scenario": "Two identical balloons are rubbed on a wool sweater. Each picks up a charge of −2.0 × 10⁻⁷ C. They hang from strings so that their centers are 0.10 m apart.", "qs": [{"n": 10, "type": "calc", "prompt": "Calculate the electric force between the balloons.", "ask": "How hard do the two charged balloons push or pull on each other?", "given": ["k = 9.0 × 10⁹ N·m²/C²", "q₁ = 2.0 × 10⁻⁷ C, q₂ = 2.0 × 10⁻⁷ C (use the sizes; the signs tell the direction later)", "r = 0.10 m"], "eq": "Fe = kq₁q₂ / r²", "src": "On the Reference Tables (Coulomb's law)", "sub": "Fe = (9.0 × 10⁹ N·m²/C²)(2.0 × 10⁻⁷ C)(2.0 × 10⁻⁷ C) ÷ (0.10 m)²", "calc": "Calculator: 9E9 × 2E-7 × 2E-7 ÷ (0.10)²", "ans": "Fe = 3.6 × 10⁻² N (0.036 N)", "value": 0.036, "unit": "N", "check": "Small charges, small force, about the weight of a few paper clips. Enough to push light balloons apart.", "mistakes": ["Forgetting to square r (you get 3.6 × 10⁻³ N)", "Typing 2E-7 as 2 × 10 ^ -7 without parentheses, which some calculators misread", "Writing a negative force: use sizes, then decide attract or repel"]}, {"n": 11, "type": "mc", "prompt": "Which describes the electric force between the balloons?", "options": ["They attract, because they have opposite charges", "They repel, because they have like charges", "They attract, because they have like charges", "There is no force, because balloons are neutral"], "correct": 2, "why": {"1": "Check the scenario: both balloons are −2.0 × 10⁻⁷ C. Their charges are the same, not opposite.", "2": "Correct. Both are negative. Like charges repel.", "3": "Like charges repel; they do not attract.", "4": "Rubbing on wool gave each balloon an extra negative charge, so they are no longer neutral."}, "tip": "Like charges repel, opposite charges attract."}, {"n": 12, "type": "mc", "prompt": "If the distance between the balloons' centers were tripled, the electric force would be", "options": ["three times as large", "one third as large", "nine times as large", "one ninth as large"], "correct": 4, "why": {"1": "Farther apart means a weaker force, not stronger.", "2": "That forgets the square. Coulomb's law has r², so 3² = 9.", "3": "The force gets weaker when the distance grows. Nine times smaller, not larger.", "4": "Correct. Inverse square: r × 3 means F ÷ 3² = F ÷ 9."}, "tip": "Inverse square: distance × n means force ÷ n²."}, {"n": 13, "type": "calc", "prompt": "Use your answer to question 10 to calculate the strength of the electric field that balloon 1 creates at the location of balloon 2.", "ask": "How much force per coulomb does balloon 1's field put on a charge at balloon 2's spot?", "given": ["Fe = 3.6 × 10⁻² N (the force on balloon 2, from question 10)", "q = 2.0 × 10⁻⁷ C (the charge that feels the force: balloon 2)"], "eq": "E = Fe / q", "src": "From Fe = qE on the Reference Tables, solved for E", "sub": "E = (3.6 × 10⁻² N) ÷ (2.0 × 10⁻⁷ C)", "calc": "Calculator: 3.6E-2 ÷ 2E-7", "ans": "E = 1.8 × 10⁵ N/C", "value": 180000.0, "unit": "N/C", "check": "Units: newtons per coulomb, force per charge. Check: E = kq/r² = (9.0 × 10⁹)(2.0 × 10⁻⁷) ÷ (0.10)² = 1.8 × 10⁵ N/C.", "mistakes": ["Multiplying F × q (you get 7.2 × 10⁻⁹)", "Dividing q ÷ F (upside down)", "Using k: the question says to use your answer to question 10"]}, {"n": 14, "type": "mc", "prompt": "Which describes the electric field lines around one of the negatively charged balloons?", "options": ["They point away from the balloon", "They point toward the balloon", "They form circles around the balloon", "There are no field lines, because the field is zero"], "correct": 2, "why": {"1": "That is the field around a POSITIVE charge. Field lines point the way a + test charge would be pushed.", "2": "Correct. A + test charge would be pulled toward the negative balloon, so the field lines point inward.", "3": "Field lines start on + charges and end on − charges; they point straight in or out around a single charge.", "4": "We just calculated a field of 1.8 × 10⁵ N/C near the balloon, so it is not zero."}, "tip": "Field lines: out of +, into −. They show the push on a + test charge."}]}, {"id": "D", "title": "Cluster D: Jupiter's moons", "scenario": "In 1610 Galileo discovered four large moons orbiting Jupiter. Jupiter's mass is 1.90 × 10²⁷ kg and Europa's mass is 4.80 × 10²² kg. Astronomers model each orbit with v = √(GM/r), where M is Jupiter's mass. Kepler's third law says that for objects orbiting the same body, T² is proportional to r³.", "table": [["Io", "4.22 × 10⁸ m", "1.77 days"], ["Europa", "6.71 × 10⁸ m", "3.55 days"], ["Ganymede", "1.07 × 10⁹ m", "7.15 days"], ["Callisto", "1.88 × 10⁹ m", "16.7 days"]], "qs": [{"n": 15, "type": "calc", "prompt": "Calculate the gravitational force Jupiter exerts on Europa.", "ask": "How hard does Jupiter pull on Europa?", "given": ["G = 6.67 × 10⁻¹¹ N·m²/kg²", "m₁ = 1.90 × 10²⁷ kg (Jupiter)", "m₂ = 4.80 × 10²² kg (Europa)", "r = 6.71 × 10⁸ m (Europa's orbit radius, from the table)"], "eq": "Fg = Gm₁m₂ / r²", "src": "On the Reference Tables", "sub": "Fg = (6.67 × 10⁻¹¹ N·m²/kg²)(1.90 × 10²⁷ kg)(4.80 × 10²² kg) ÷ (6.71 × 10⁸ m)²", "calc": "Calculator: 6.67E-11 × 1.9E27 × 4.8E22 ÷ (6.71E8)²", "ans": "Fg = 1.35 × 10²² N, toward Jupiter", "value": 1.35e+22, "unit": "N", "check": "Earth pulls our Moon with about 2 × 10²⁰ N. Jupiter is 318 times as massive as Earth, so a bigger force makes sense.", "mistakes": ["Using Io's or another moon's radius", "Forgetting to square r", "Using Europa's mass twice instead of Jupiter's and Europa's"]}, {"n": 16, "type": "calc", "prompt": "Calculate Io's orbital speed.", "ask": "How fast does Io move around Jupiter?", "given": ["G = 6.67 × 10⁻¹¹ N·m²/kg²", "M = 1.90 × 10²⁷ kg (Jupiter: the body being orbited)", "r = 4.22 × 10⁸ m (Io's orbit radius)"], "eq": "v = √(GM / r)", "src": "Given in the scenario (not on the Reference Tables). Io's own mass cancels out, so it is not needed", "sub": "v = √[(6.67 × 10⁻¹¹ N·m²/kg²)(1.90 × 10²⁷ kg) ÷ (4.22 × 10⁸ m)]", "calc": "Calculator: √(6.67E-11 × 1.9E27 ÷ 4.22E8). Put the whole fraction inside the square root", "ans": "v = 1.73 × 10⁴ m/s (about 17 km/s)", "value": 17300.0, "unit": "m/s", "check": "Check with the table: v = 2πr/T = 2π(4.22 × 10⁸ m) ÷ (1.77 × 86,400 s) = 1.73 × 10⁴ m/s. The model matches the data.", "mistakes": ["Forgetting the square root (you get 3.0 × 10⁸)", "Using Io's mass instead of Jupiter's for M", "Taking the square root of only the top of the fraction"]}, {"n": 17, "type": "mc", "prompt": "Compared with Io, Callisto moves", "options": ["faster, with a shorter period", "faster, with a longer period", "slower, with a longer period", "slower, with a shorter period"], "correct": 3, "why": {"1": "Callisto is farther out. In v = √(GM/r), a bigger r gives a smaller v, so it is slower.", "2": "The period is longer, but a farther moon is slower, not faster.", "3": "Correct. Bigger r: v = √(GM/r) gets smaller (Callisto is about 8.2 × 10³ m/s), and it has a longer path, so the period is longer (16.7 days vs 1.77 days).", "4": "Slower and a bigger orbit cannot give a shorter period. The table shows 16.7 days vs 1.77 days."}, "tip": "Farther out means slower AND a longer period. They always go together."}, {"n": 18, "type": "sr", "prompt": "A student claims the moons break Kepler's third law: Ganymede is only 1.6 times as far from Jupiter as Europa, but its period is 2 times as long. Support or refute, using the data.", "choice": "Refute.", "evidence": "Radius ratio: 1.07 × 10⁹ ÷ 6.71 × 10⁸ = 1.6. Kepler's third law predicts a period ratio of 1.6^1.5 = 2.0. The data give 7.15 days ÷ 3.55 days = 2.01.", "reasoning": "Kepler's third law says T² ∝ r³, so T ∝ r^1.5, not T ∝ r. A period that is 2 times as long for an orbit 1.6 times as big is exactly what the law predicts, so the moons follow Kepler's third law.", "weak": "\"Refute, because Kepler's law works.\" (A choice, but no evidence and no reasoning.)", "need": ["The choice: refute", "Evidence with numbers: 1.6^1.5 = 2.0 and 7.15 ÷ 3.55 = 2.01", "Reasoning: T ∝ r^1.5, so the student wrongly expected T ∝ r"]}]}]};
+const KEY = 'quiz12-selfcheck-v1';
+let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const Q = []; DATA.clusters.forEach(c => c.qs.forEach(q => Q.push(Object.assign({ cl: c }, q))));
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+function sci(x, sig = 2) {
+  if (x === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+  m = +m.toFixed(sig - 1); if (Math.abs(m) >= 10) { m /= 10; e += 1; m = +m.toFixed(sig - 1); }
+  const ms = m.toFixed(sig - 1);
+  if (e >= -2 && e <= 2) return (+(x.toPrecision(sig))).toLocaleString('en-US', { maximumSignificantDigits: sig });
+  return ms + ' × 10' + String(e).split('').map(c => SUP[c]).join('');
+}
+const sciE = (x, sig = 2) => { let e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); return (+m.toFixed(sig - 1)) + 'E' + e; };
+function round(x, sig) { return +x.toPrecision(sig); }
+function parseNum(s) {
+  if (!s) return NaN;
+  let t = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => ({ '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' }[c]));
+  t = t.replace(/,/g, '').replace(/\s+/g, '').replace(/[×xX*·]/g, 'x').replace(/[−–]/g, '-').replace(/[a-wyzA-WYZ/²³]+$/g, '');
+  let m = t.match(/^([-+]?\d*\.?\d+)(?:x10\^?\(?([-+]?\d+)\)?|[eE]([-+]?\d+))?$/);
+  if (!m) return NaN;
+  const ex = m[2] !== undefined ? +m[2] : m[3] !== undefined ? +m[3] : 0;
+  return parseFloat(m[1]) * Math.pow(10, ex);
+}
+const rnd = (a, b, d = 1) => +(a + Math.random() * (b - a)).toFixed(d);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const G = 6.67e-11, ME = 5.98e24, K = 9.0e9, MJ = 1.90e27, GM = G * ME;
+
+/* ---------- practice generators ---------- */
+const GEN = {
+ 1: () => { const m = rnd(1, 9.9, 1) * 1e10 / pick([1, 10]), r = rnd(1.5, 6.0, 1) * 1e7, F = G * ME * m / (r * r);
+   return { scen: `A space rock with a mass of ${sci(m)} kg passes ${sci(r)} m from Earth's center.`, prompt: 'Calculate the gravitational force Earth exerts on the rock.', value: F, unit: 'N',
+     steps: [['Given', `G = 6.67 × 10⁻¹¹ N·m²/kg²<br>m₁ = 5.98 × 10²⁴ kg (Earth)<br>m₂ = ${sci(m)} kg<br>r = ${sci(r)} m`], ['Equation', 'Fg = Gm₁m₂ / r²  (Reference Tables)'], ['Substitute', `Fg = (6.67 × 10⁻¹¹)(5.98 × 10²⁴ kg)(${sci(m)} kg) ÷ (${sci(r)} m)²<br><span class="small">Calculator: 6.67E-11 × 5.98E24 × ${sciE(m)} ÷ (${sciE(r)})²</span>`], ['Answer', `Fg = ${sci(F, 3)} N`]] }; },
+ 3: () => { const m = rnd(1, 9.9, 1) * 1e10, r = rnd(1.5, 6.0, 1) * 1e7, F = round(G * ME * m / (r * r), 2), g = F / m;
+   return { scen: `Earth pulls on a ${sci(m)} kg asteroid with a gravitational force of ${sci(F)} N.`, prompt: "Calculate Earth's gravitational field strength at the asteroid's location.", value: g, unit: 'N/kg',
+     steps: [['Given', `Fg = ${sci(F)} N<br>m = ${sci(m)} kg`], ['Equation', 'g = Fg / m  (from Fg = mg, solved for g)'], ['Substitute', `g = (${sci(F)} N) ÷ (${sci(m)} kg)`], ['Answer', `g = ${sci(g, 3)} N/kg`]] }; },
+ 5: () => { const r = rnd(0.8, 4.2, 2) * 1e7, T = round(2 * Math.PI * Math.sqrt(r ** 3 / GM), 3), v = 2 * Math.PI * r / T;
+   return { scen: `A satellite moves in a circular orbit with a radius of ${sci(r, 3)} m. One orbit takes ${sci(T, 3)} s (${(T / 3600).toFixed(2)} hours).`, prompt: "Calculate the satellite's orbital speed.", value: v, unit: 'm/s',
+     steps: [['Given', `r = ${sci(r, 3)} m<br>T = ${sci(T, 3)} s (already in seconds)`], ['Equation', 'v = 2πr / T  (C = 2πr and v = d/t)'], ['Substitute', `v = 2π(${sci(r, 3)} m) ÷ (${sci(T, 3)} s)<br><span class="small">Calculator: 2 × π × ${sciE(r, 3)} ÷ ${sciE(T, 3)}</span>`], ['Answer', `v = ${sci(v, 3)} m/s`]] }; },
+ 6: () => { const r = rnd(0.8, 4.2, 2) * 1e7, v = round(Math.sqrt(GM / r), 3), a = v * v / r;
+   return { scen: `A satellite moves at ${sci(v, 3)} m/s in a circular orbit with a radius of ${sci(r, 3)} m.`, prompt: "Calculate the satellite's centripetal acceleration.", value: a, unit: 'm/s²',
+     steps: [['Given', `v = ${sci(v, 3)} m/s<br>r = ${sci(r, 3)} m`], ['Equation', 'a = v² / r  (Reference Tables)'], ['Substitute', `a = (${sci(v, 3)} m/s)² ÷ (${sci(r, 3)} m)`], ['Answer', `a = ${sci(a, 3)} m/s², toward Earth's center`]] }; },
+ 10: () => { const q1 = rnd(1, 5, 1) * 1e-7, q2 = rnd(1, 5, 1) * 1e-7, r = rnd(0.05, 0.30, 2), F = K * q1 * q2 / (r * r);
+   return { scen: `Two small charged spheres carry charges of ${sci(q1)} C and ${sci(q2)} C. Their centers are ${r} m apart.`, prompt: 'Calculate the electric force between them.', value: F, unit: 'N',
+     steps: [['Given', `k = 9.0 × 10⁹ N·m²/C²<br>q₁ = ${sci(q1)} C, q₂ = ${sci(q2)} C<br>r = ${r} m`], ['Equation', 'Fe = kq₁q₂ / r²  (Reference Tables)'], ['Substitute', `Fe = (9.0 × 10⁹)(${sci(q1)} C)(${sci(q2)} C) ÷ (${r} m)²`], ['Answer', `Fe = ${sci(F, 3)} N`]] }; },
+ 13: () => { const q = rnd(1, 5, 1) * 1e-7, F = rnd(1, 9.9, 1) * 1e-2, E = F / q;
+   return { scen: `A charge of ${sci(q)} C feels an electric force of ${sci(F)} N.`, prompt: 'Calculate the electric field strength at its location.', value: E, unit: 'N/C',
+     steps: [['Given', `Fe = ${sci(F)} N<br>q = ${sci(q)} C`], ['Equation', 'E = Fe / q  (from Fe = qE, solved for E)'], ['Substitute', `E = (${sci(F)} N) ÷ (${sci(q)} C)`], ['Answer', `E = ${sci(E, 3)} N/C`]] }; },
+ 15: () => { const [n, m, r] = pick([['Io', 8.93e22, 4.22e8], ['Ganymede', 1.48e23, 1.07e9], ['Callisto', 1.08e23, 1.88e9]]), F = G * MJ * m / (r * r);
+   return { scen: `Jupiter's mass is 1.90 × 10²⁷ kg. ${n} has a mass of ${sci(m, 3)} kg and orbits ${sci(r, 3)} m from Jupiter's center.`, prompt: `Calculate the gravitational force Jupiter exerts on ${n}.`, value: F, unit: 'N',
+     steps: [['Given', `G = 6.67 × 10⁻¹¹ N·m²/kg²<br>m₁ = 1.90 × 10²⁷ kg (Jupiter)<br>m₂ = ${sci(m, 3)} kg (${n})<br>r = ${sci(r, 3)} m`], ['Equation', 'Fg = Gm₁m₂ / r²'], ['Substitute', `Fg = (6.67 × 10⁻¹¹)(1.90 × 10²⁷ kg)(${sci(m, 3)} kg) ÷ (${sci(r, 3)} m)²`], ['Answer', `Fg = ${sci(F, 3)} N`]] }; },
+ 16: () => { const [n, r] = pick([['Europa', 6.71e8], ['Ganymede', 1.07e9], ['Callisto', 1.88e9]]), v = Math.sqrt(G * MJ / r);
+   return { scen: `Jupiter's mass is 1.90 × 10²⁷ kg. ${n} orbits ${sci(r, 3)} m from Jupiter's center. Astronomers model the orbit with v = √(GM/r).`, prompt: `Calculate ${n}'s orbital speed.`, value: v, unit: 'm/s',
+     steps: [['Given', `G = 6.67 × 10⁻¹¹ N·m²/kg²<br>M = 1.90 × 10²⁷ kg (Jupiter)<br>r = ${sci(r, 3)} m`], ['Equation', 'v = √(GM / r)  (given in the scenario)'], ['Substitute', `v = √[(6.67 × 10⁻¹¹)(1.90 × 10²⁷ kg) ÷ (${sci(r, 3)} m)]`], ['Answer', `v = ${sci(v, 3)} m/s`]] }; },
+ 8: () => { const n = pick([9, 16, 25]); const opts = [Math.sqrt(n), n, n ** 1.5, n * n].map(x => +x.toFixed(0));
+   return { mc: true, prompt: `A satellite orbits at ${n} times the orbital radius of another satellite around the same planet. Its period is how many times as long?`, options: opts.map(x => x + ' times'), correct: 3, why: `T² ∝ r³, so T ∝ r^1.5. ${n}^1.5 = ${opts[2]}.` }; },
+ 12: () => { const n = pick([2, 4, 5]), up = Math.random() < .5; const f = up ? ['1/' + n, n, '1/' + n * n, n * n] : [n, '1/' + n, n * n, '1/' + n * n];
+   return { mc: true, prompt: `If the distance between two charges were ${up ? 'multiplied by ' + n : 'cut to 1/' + n + ' of what it was'}, the electric force would be how many times as large?`, options: f.map(x => x + ' times'), correct: 3, why: `Inverse square: distance × ${up ? n : '1/' + n} means force × ${up ? '1/' + n * n : n * n}.` }; },
+ 4: () => { const c = pick([['tripling the mass of the asteroid', '3 times'], ['halving the mass of the asteroid', '½ as large'], ['tripling the distance', '1/9 as large'], ['cutting the distance in half', '4 times']]);
+   return { mc: true, prompt: `What happens to the gravitational force when you make this change: ${c[0]}?`, options: ['3 times', '½ as large', '1/9 as large', '4 times'], correct: ['3 times', '½ as large', '1/9 as large', '4 times'].indexOf(c[1]) + 1, why: 'Mass is on top of Fg = Gm₁m₂/r² (direct). Distance is on the bottom and squared (inverse square).' }; }
+};
+
+/* ---------- picker ---------- */
+const picker = document.getElementById('picker'), main = document.getElementById('main');
+DATA.clusters.forEach(c => {
+  const d = document.createElement('div'); d.className = 'pc';
+  d.innerHTML = `<b>${esc(c.title)}</b>` + c.qs.map(q => `<button class="qb" data-q="${q.n}">${q.n}</button>`).join('');
+  picker.appendChild(d);
+});
+function paintPicker(cur) { document.querySelectorAll('.qb').forEach(b => { const n = +b.dataset.q; b.className = 'qb' + (n === cur ? ' on' : '') + (S['ok' + n] ? ' ok' : S['try' + n] ? ' tried' : ''); }); }
+picker.onclick = e => { const b = e.target.closest('.qb'); if (b) show(+b.dataset.q); };
+
+/* ---------- views ---------- */
+function stepRow(l, h, cls = '') { return `<div class="step ${cls}"><div class="l">${l}</div><div>${h}</div></div>`; }
+function scenHTML(c) {
+  let h = `<div class="scen"><b>Scenario.</b> ${esc(c.scenario)}`;
+  if (c.table) h += '<table><tr><th>Moon</th><th>Orbit radius</th><th>Period</th></tr>' + c.table.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('') + '</table>';
+  return h + `<div class="small">${esc(DATA.constants)}</div></div>`;
+}
+function show(n) {
+  const q = Q.find(x => x.n === n); S.cur = n; save(); paintPicker(n);
+  let h = `<div class="card"><div class="tag">Question ${n} · ${esc(q.cl.title)}</div>${scenHTML(q.cl)}<div class="prompt">${esc(q.prompt)}</div>`;
+  if (q.type === 'calc') {
+    h += `<div class="row"><input type="text" id="ans" placeholder="e.g. 7.8 x 10^9 or 7.8E9"><span>${esc(q.unit)}</span><button class="btn" id="chk">Check</button></div>
+      <div class="hint">Type numbers like 7.8E9 or 7.8 x 10^9.</div><div id="fb"></div>
+      <div class="steps" id="steps"></div><button class="btn alt" id="next">Show the first step</button>
+      <div id="pracwrap"></div>`;
+  } else if (q.type === 'mc') {
+    h += q.options.map((o, i) => `<label class="opt"><input type="radio" name="mc" value="${i + 1}"> (${i + 1}) ${esc(o)}</label>`).join('') + '<div id="fb"></div><div id="pracwrap"></div>';
+  } else {
+    h += `<label class="small" for="sr">Write your answer first: choice, evidence (a number), reasoning (the physics rule).</label><textarea id="sr"></textarea>
+      <button class="btn" id="srshow">Show a full-credit answer</button><div id="srout"></div>`;
+  }
+  main.innerHTML = h + '</div>';
+  if (q.type === 'calc') wireCalc(q); else if (q.type === 'mc') wireMC(q); else wireSR(q);
+}
+function close(v, target) { return isFinite(v) && Math.abs(v - target) / Math.abs(target) <= 0.05; }
+function wireCalc(q) {
+  const inp = document.getElementById('ans'), fb = document.getElementById('fb'), steps = document.getElementById('steps'), nx = document.getElementById('next');
+  const seq = [['Asking', esc(q.ask)], ['Given', q.given.map(esc).join('<br>')], ['Equation', `<b>${esc(q.eq)}</b><br><span class="small">${esc(q.src)}</span>`],
+    ['Substitute', esc(q.sub) + `<br><span class="small">${esc(q.calc)}</span>`], ['Answer', '<b>' + esc(q.ans) + '</b>', 'ans'],
+    ['Check', esc(q.check) + (q.alt ? '<br>' + esc(q.alt) : '')], ['Watch out', q.mistakes.map(m => '• ' + esc(m)).join('<br>'), 'warn']];
+  let k = 0;
+  nx.onclick = () => { if (k < seq.length) { steps.insertAdjacentHTML('beforeend', stepRow(...seq[k])); k++; } nx.textContent = k < seq.length ? 'Show the next step' : 'All steps shown'; nx.disabled = k >= seq.length; if (k >= 5) offerPractice(q); };
+  document.getElementById('chk').onclick = () => {
+    const v = parseNum(inp.value); S['try' + q.n] = 1;
+    if (close(v, q.value)) { S['ok' + q.n] = 1; fb.className = 'fb ok'; fb.innerHTML = `Correct! ${esc(q.ans)}. Reveal the steps to compare with your work, then try a new version.`; offerPractice(q); }
+    else if (!isFinite(v)) { fb.className = 'fb no'; fb.textContent = 'I could not read that number. Try a form like 7.8E9 or 7.8 x 10^9.'; }
+    else { fb.className = 'fb no'; fb.textContent = 'Not quite. Reveal the next step for a hint, check your work, and try again.'; }
+    save(); paintPicker(q.n);
+  };
+}
+function wireMC(q) {
+  const fb = document.getElementById('fb');
+  document.querySelectorAll('input[name=mc]').forEach(r => r.onchange = () => {
+    const v = +r.value, ok = v === q.correct; S['try' + q.n] = 1; if (ok) S['ok' + q.n] = 1; save(); paintPicker(q.n);
+    fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.innerHTML = esc(q.why[v]) + (ok ? `<br><b>Remember:</b> ${esc(q.tip)}` : '<br>Try another choice.');
+    if (ok) offerPractice(q);
+  });
+}
+function wireSR(q) {
+  const ta = document.getElementById('sr'); ta.value = S['sr' + q.n] || ''; ta.oninput = () => { S['sr' + q.n] = ta.value; S['try' + q.n] = 1; save(); paintPicker(q.n); };
+  document.getElementById('srshow').onclick = () => {
+    document.getElementById('srout').innerHTML = '<div class="steps">' + stepRow('Choice', '<b>' + esc(q.choice) + '</b>', 'ans') + stepRow('Evidence', esc(q.evidence)) + stepRow('Reasoning', esc(q.reasoning)) + stepRow('Weak answer', esc(q.weak), 'warn') + '</div>' +
+      '<div class="chk"><b>Does YOUR answer have all three? Check each one.</b>' + q.need.map((x, i) => `<label><input type="checkbox" class="need" data-i="${i}"> ${esc(x)}</label>`).join('') + '</div><div id="srfb"></div>';
+    const boxes = [...document.querySelectorAll('.need')];
+    boxes.forEach(b => { b.checked = !!S['need' + q.n + '_' + b.dataset.i]; b.onchange = () => { S['need' + q.n + '_' + b.dataset.i] = b.checked; if (boxes.every(x => x.checked)) S['ok' + q.n] = 1; save(); paintPicker(q.n);
+      const f = document.getElementById('srfb'); if (boxes.every(x => x.checked)) { f.className = 'fb ok'; f.textContent = 'Great. That is a full-credit answer.'; } else { f.className = ''; f.textContent = ''; } }; });
+  };
+}
+
+/* ---------- practice ---------- */
+function offerPractice(q) {
+  const w = document.getElementById('pracwrap'); if (!GEN[q.n] || w.dataset.on) return; w.dataset.on = 1;
+  w.innerHTML = '<button class="btn" id="newp">Try a new version with different numbers</button><div id="prac"></div>';
+  document.getElementById('newp').onclick = () => practice(q.n);
+}
+function practice(n) {
+  const p = GEN[n](), box = document.getElementById('prac');
+  if (p.mc) {
+    box.innerHTML = `<div class="card prac"><div class="tag">Practice</div><div class="prompt">${p.prompt}</div>` + p.options.map((o, i) => `<label class="opt"><input type="radio" name="pmc" value="${i + 1}"> (${i + 1}) ${o}</label>`).join('') + '<div id="pfb"></div></div>';
+    document.querySelectorAll('input[name=pmc]').forEach(r => r.onchange = () => { const ok = +r.value === p.correct, f = document.getElementById('pfb'); f.className = 'fb ' + (ok ? 'ok' : 'no'); f.textContent = (ok ? 'Correct. ' : 'Not quite. ') + p.why; });
+  } else {
+    box.innerHTML = `<div class="card prac"><div class="tag">Practice</div><div class="scen">${p.scen}</div><div class="prompt">${p.prompt}</div>
+      <div class="row"><input type="text" id="pans" placeholder="your answer"><span>${p.unit}</span><button class="btn" id="pchk">Check</button><button class="btn alt" id="pstep">Show a step</button></div>
+      <div id="pfb"></div><div class="steps" id="psteps"></div></div>`;
+    let k = 0;
+    document.getElementById('pstep').onclick = () => { if (k < p.steps.length) { document.getElementById('psteps').insertAdjacentHTML('beforeend', stepRow(p.steps[k][0], p.steps[k][1], p.steps[k][0] === 'Answer' ? 'ans' : '')); k++; } };
+    document.getElementById('pchk').onclick = () => { const v = parseNum(document.getElementById('pans').value), f = document.getElementById('pfb');
+      if (close(v, p.value)) { f.className = 'fb ok'; f.innerHTML = 'Correct! Press "Try a new version" again for another one.'; }
+      else { f.className = 'fb no'; f.textContent = isFinite(v) ? 'Not quite. Show a step and compare.' : 'I could not read that number. Try 7.8E9 or 7.8 x 10^9.'; } };
+  }
+}
+show(S.cur || 1);
+</script>
+</body>
+</html>
