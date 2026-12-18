@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ramp-to-Spring Energy Lab · Kenny's Coaster Co.: The Energy Audit</title>
+<style>
+:root{--ink:#0f172a;--muted:#475569;--line:#cbd5e1;--soft:#e2e8f0;--bg:#f1f5f9;--K:#2563eb;--Ug:#16a34a;--Us:#7c3aed;--Eth:#ea580c;--Em:#0f172a;--pink:#ec4899;--ok:#15803d;--bad:#b91c1c;--warn:#b45309}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:#0f172a;color:#fff;padding:9px 16px;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between}
+header h1{font-size:18px;margin:0;font-weight:750}
+header .sub{color:#cbd5e1;font-size:13px}
+.wrap{max-width:1380px;margin:0 auto;padding:10px}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:10px;align-items:start}
+.side,.main{display:grid;gap:10px;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:0 1px 3px #0f172a0d;min-width:0}
+h2{font-size:15px;margin:0 0 7px}
+h3{font-size:13px;margin:0 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pill,.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:7px 10px;font:inherit;font-weight:650;cursor:pointer;text-align:center}
+.pill{padding:7px 6px;font-size:13px;line-height:1.2}
+.pill:hover,.btn:hover{border-color:#94a3b8}
+.pill[aria-pressed="true"],.btn[aria-pressed="true"]{background:#0f172a;color:#fff;border-color:#0f172a}
+.btn.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.btn.primary:hover{background:#1e40af}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.pill:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #93c5fd;outline-offset:1px}
+.control{margin:8px 0}
+.control .lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:650;font-size:13px;gap:6px}
+.control .lab small{color:var(--muted);font-weight:500;white-space:nowrap}
+.pair{display:flex;align-items:center;gap:8px;margin-top:2px}
+.pair input[type=range]{flex:1;min-width:0;accent-color:#2563eb;height:22px}
+.pair input[type=number]{width:80px;padding:5px 6px;border:1px solid #94a3b8;border-radius:7px;font:inherit;text-align:right}
+.pair .unit{width:30px;color:var(--muted);font-size:12px}
+.toggle{display:flex;gap:8px;align-items:flex-start;margin:7px 0;font-size:13px;cursor:pointer}
+.toggle input{margin-top:3px;width:16px;height:16px;accent-color:#1d4ed8}
+.toggle b{font-weight:650}
+.info{font-size:13px;background:#f8fafc;border:1px solid var(--soft);border-radius:9px;padding:8px 9px}
+.mystery{background:#faf5ff;border-color:#ddd6fe}
+.mystery .row input{width:110px;padding:6px;border:1px solid #94a3b8;border-radius:7px;font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.small{font-size:12px;color:var(--muted)}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}.meh{color:var(--warn);font-weight:700}
+ol.how{margin:0;padding-left:18px;font-size:13px}
+ol.how li{margin:2px 0}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.toolbar .btn{padding:6px 10px}
+.status{font-size:13px;min-height:20px;margin:0 0 6px;color:var(--muted)}
+.status.alert{color:var(--warn);font-weight:650}
+canvas{display:block;width:100%;border-radius:9px}
+#scene{height:310px;background:#f8fafc;border:1px solid var(--soft)}
+#bars{height:230px}
+#graph{height:230px}
+.twocol{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:4px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.tile{background:#f8fafc;border:1px solid var(--soft);border-radius:9px;padding:6px 8px}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.predict{margin-top:8px}
+.tablewrap{overflow:auto;max-height:260px;margin-top:8px;border:1px solid var(--soft);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;border-bottom:1px solid var(--soft);text-align:right;white-space:nowrap}
+th{background:#f8fafc;position:sticky;top:0;font-weight:650}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+.q{border-top:1px solid var(--soft);padding:8px 0}
+.q:first-of-type{border-top:0}
+.q p{margin:0 0 6px;font-weight:650}
+.opts{display:grid;gap:5px}
+.opt{text-align:left;font-weight:500}
+.opt.right{background:#dcfce7;border-color:#16a34a}
+.opt.wrong{background:#fee2e2;border-color:#dc2626}
+.fb{font-size:13px;margin-top:5px;min-height:18px}
+details summary{cursor:pointer;font-weight:700}
+details ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+.hidden{display:none!important}
+sub{font-size:72%}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.twocol{grid-template-columns:1fr}}
+@media (max-width:560px){#scene{height:240px}#bars,#graph{height:210px}header h1{font-size:16px}.wrap{padding:6px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐷 Kenny's Coaster Co. · Ramp-to-Spring Energy Lab</h1>
+  <span class="sub">The Energy Audit: Penny slides, Sir Spring squishes, Fric skims off joules.</span>
+</header>
+
+<div class="wrap layout">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side">
+    <section class="card">
+      <h2>Scenario</h2>
+      <div class="pills" role="group" aria-label="Scenario mode">
+        <button class="pill" id="modeRamp" aria-pressed="true">2025 AP Q2<br><small>Spring on ramp</small></button>
+        <button class="pill" id="modeFlat" aria-pressed="false">Flat-bottom<br><small>launcher</small></button>
+      </div>
+      <p class="small" id="modeBlurb" style="margin:7px 0 0"></p>
+    </section>
+
+    <section class="card">
+      <h2>Controls</h2>
+      <div id="controls"></div>
+      <label class="toggle"><input type="checkbox" id="noise"><span><b>Measurement noise</b> (±2% lab scatter on reported v<sub>contact</sub> and Δx<sub>max</sub>)</span></label>
+      <label class="toggle"><input type="checkbox" id="mystery"><span><b>Mystery-k Lab Mode</b> (hides k; you find it!)</span></label>
+      <div id="mysteryPanel" class="info mystery hidden">
+        <div style="margin-bottom:6px">Sir Spring's k is <b>secret</b>. Run trials, record Δx<sub>max</sub>, and use energy to compute k.</div>
+        <div class="row">
+          <input type="number" id="guess" min="0" step="any" placeholder="your k (N/m)" aria-label="Your calculated k in N/m">
+          <button class="btn primary" id="checkK">Check My k</button>
+        </div>
+        <div class="fb" id="kFeedback" aria-live="polite"></div>
+        <div class="row" style="margin-top:4px">
+          <button class="btn" id="newK">New mystery k</button>
+          <button class="btn" id="revealK">Reveal (teacher)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>How to run a trial</h2>
+      <ol class="how">
+        <li>Pick a scenario. Set m, θ, d<sub>0</sub>, k, μ<sub>k</sub> (type exact values in the boxes).</li>
+        <li>Press <b>Play</b> (or Space). Watch the LOL bars and E vs. x graph.</li>
+        <li>When Penny hits max compression, press <b>Record Trial</b>.</li>
+        <li><b>Reset</b> and change one variable. <b>Export CSV</b> to graph it.</li>
+      </ol>
+    </section>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <section class="card">
+      <div class="toolbar">
+        <button class="btn primary" id="play">▶ Play</button>
+        <button class="btn" id="step" title="Advance 1/30 s">Step ⏭</button>
+        <button class="btn" id="slow" aria-pressed="false">🐢 Slow-Mo</button>
+        <button class="btn" id="reset">↺ Reset</button>
+        <button class="btn" id="fbd" aria-pressed="false">FBD</button>
+        <span class="small">Space = play/pause</span>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <canvas id="scene" aria-label="Animated ramp, block and spring"></canvas>
+    </section>
+
+    <div class="twocol">
+      <section class="card">
+        <h3>LOL energy bars</h3>
+        <canvas id="bars" aria-label="Live energy bar chart"></canvas>
+        <p class="small" id="ugNote" style="margin:4px 0 0"></p>
+      </section>
+      <section class="card">
+        <h3>Energy vs. position (first trip down)</h3>
+        <canvas id="graph" aria-label="Energy versus position graph"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--K)"></i>K</span>
+          <span><i style="background:var(--Ug)"></i>U<sub>g</sub></span>
+          <span><i style="background:var(--Us)"></i>U<sub>s</sub></span>
+          <span><i style="background:var(--Em)"></i>E<sub>mech</sub></span>
+          <span><i style="background:repeating-linear-gradient(90deg,#64748b 0 4px,transparent 4px 7px)"></i>E<sub>mech</sub> + E<sub>th</sub></span>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h3>Live readouts</h3>
+      <div class="tiles">
+        <div class="tile"><div class="k">time t</div><div class="v" id="o-t">0.00 s</div></div>
+        <div class="tile"><div class="k">position x (from release)</div><div class="v" id="o-x">0.000 m</div></div>
+        <div class="tile"><div class="k">speed |v|</div><div class="v" id="o-v">0.00 m/s</div></div>
+        <div class="tile"><div class="k">spring compression Δx</div><div class="v" id="o-c">0.000 m</div></div>
+        <div class="tile"><div class="k">measured v<sub>contact</sub></div><div class="v" id="o-vc">—</div></div>
+        <div class="tile"><div class="k">measured Δx<sub>max</sub></div><div class="v" id="o-dx">—</div></div>
+        <div class="tile"><div class="k">energy audit (E<sub>mech</sub>+E<sub>th</sub> vs. start)</div><div class="v" id="o-audit">—</div></div>
+      </div>
+      <div class="info predict" id="predict"></div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Trial data</h2>
+        <div class="row">
+          <button class="btn primary" id="record">📋 Record Trial</button>
+          <button class="btn" id="csv">⬇ Export CSV</button>
+          <button class="btn" id="clear">Clear</button>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>mode</th><th>m (kg)</th><th>θ (°)</th><th>d<sub>0</sub> (m)</th><th>L (m)</th><th>μ<sub>k</sub></th><th>k set (N/m)</th><th>v<sub>contact</sub> (m/s)</th><th>Δx<sub>max</sub> (m)</th><th>k<sub>calc</sub> (N/m)</th></tr></thead>
+          <tbody id="tbody"><tr><td colspan="11" class="small" style="text-align:left">No trials yet. Run Penny into Sir Spring, then press Record Trial.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="small" style="margin:6px 0 0">k<sub>calc</sub> comes from the energy equation using the <i>measured</i> Δx<sub>max</sub> (so noise shows up here). In Mystery-k mode, k<sub>calc</sub> is your job.</p>
+    </section>
+
+    <section class="card">
+      <h2>Check Your Understanding</h2>
+      <div id="quiz"></div>
+      <p class="small" id="quizScore" style="margin:4px 0 0"></p>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>Teacher notes for Ken</summary>
+        <ul>
+          <li><b>Default check (AP Q2 mode):</b> m = 2.0 kg, θ = 30°, d<sub>0</sub> = 4.0 m, k = 200 N/m, μ<sub>k</sub> = 0 → v<sub>contact</sub> = 6.26 m/s, Δx<sub>max</sub> = 0.677 m. Max speed 6.28 m/s at 0.049 m past contact.</li>
+          <li><b>Ramp equation used:</b> with A = mg(sinθ − μ<sub>k</sub>cosθ), ½k(Δx)² = A(d<sub>0</sub> + Δx) → Δx<sub>max</sub> = [A + √(A² + 2kAd<sub>0</sub>)]/k. Flat mode: ½k(Δx)² = mgh − E<sub>th</sub>, with Fric working on the ramp, the flat (length L), and during compression.</li>
+          <li><b>Linearization for Mystery-k:</b> plot y = (Δx<sub>max</sub>)² vs. x = 2A(d<sub>0</sub> + Δx<sub>max</sub>) (ramp mode). Slope = 1/k. Have groups vary d<sub>0</sub> with noise on.</li>
+          <li>The sim assumes static μ = kinetic μ<sub>k</sub> and a smooth (lossless) ramp-to-flat corner. If tanθ ≤ μ<sub>k</sub>, Penny never starts sliding — good discussion prompt.</li>
+          <li>Energy is integrated with RK4 plus exact event detection (contact, turnarounds, corner); the "energy audit" tile shows drift (it should read 0.000 J).</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+</div>
+
+<script>
+"use strict";
+/* ===================== PHYSICS-CORE-START (no DOM in this block) ===================== */
+const G = 9.8; // m/s^2 (AP Physics 1 equation sheet)
+
+// Build every constant for one scenario. Positions s are measured ALONG THE TRACK from the
+// release point, positive in the direction of the first trip (down the ramp, toward the spring).
+function makeScenario(p) {
+  const flat = p.mode === 'flat';
+  const th = p.thetaDeg * Math.PI / 180, sin = Math.sin(th), cos = Math.cos(th);
+  const m = p.m, d0 = p.d0, k = p.k, mu = p.mu, L = flat ? p.L : 0;
+  const sc = d0 + L;                         // spring contact point
+  const A = m * G * (sin - mu * cos);        // net force down the ramp while sliding down (N)
+  const slides = (sin - mu * cos) > 1e-9;    // static mu taken equal to mu_k
+  let reaches = false, vc = 0, dxMax = 0, sStop = 0, sVmax = 0, vmax = 0;
+  if (!flat) {
+    if (slides) {
+      // 1/2 k dx^2 = A (d0 + dx)  ->  k dx^2 - 2A dx - 2A d0 = 0  ->  dx = (A + sqrt(A^2 + 2kA d0))/k
+      reaches = true;
+      vc = Math.sqrt(2 * A * d0 / m);
+      dxMax = (A + Math.sqrt(A * A + 2 * k * A * d0)) / k;
+      sVmax = sc + A / k;                   // net force zero: k dx = mg sin(th) - mu mg cos(th)
+      vmax = Math.sqrt((2 / m) * (A * d0 + A * A / (2 * k)));
+      sStop = sc + dxMax;
+    }
+  } else if (slides) {
+    const Kbottom = A * d0;                  // K at bottom of ramp = mgh - mu mg cos(th) d0
+    const fFlat = mu * m * G;                // Fric on the flat
+    const Kc = Kbottom - fFlat * L;          // K at contact
+    if (Kc > 1e-12) {
+      // 1/2 k dx^2 + fFlat dx = Kc
+      reaches = true;
+      vc = Math.sqrt(2 * Kc / m);
+      dxMax = (-fFlat + Math.sqrt(fFlat * fFlat + 2 * k * Kc)) / k;
+      sStop = sc + dxMax;
+    } else {
+      sStop = d0 + Kbottom / fFlat;          // fFlat > 0 here (Kc <= 0 needs friction)
+    }
+    sVmax = d0; vmax = Math.sqrt(2 * Kbottom / m);
+  }
+  const sRef = flat ? 0 : sc + dxMax;        // ramp mode: U_g = 0 at max compression
+  const L0 = Math.max(0.8, dxMax / 0.72);    // spring natural length (drawing only)
+  return { flat, m, th, sin, cos, d0, L, k, mu, sc, A, slides, reaches, vc, dxMax, sStop, sVmax, vmax, sRef, L0, sEnd: sc + L0 };
+}
+
+function onRampPart(S, s) { return !S.flat || s < S.d0; }
+function gravF(S, s) { return onRampPart(S, s) ? S.m * G * S.sin : 0; }   // along-track component of Fg
+function normF(S, s) { return onRampPart(S, s) ? S.m * G * S.cos : S.m * G; } // Fn
+function comp(S, s) { return s > S.sc ? s - S.sc : 0; }
+function height(S, s) {
+  if (!S.flat) return (S.sRef - s) * S.sin;
+  return s < S.d0 ? (S.d0 - s) * S.sin : 0;
+}
+function netNoFric(S, s) { return gravF(S, s) - S.k * comp(S, s); }
+function ethFirstPass(S, s) {
+  if (!S.flat) return S.mu * S.m * G * S.cos * s;
+  return S.mu * S.m * G * (S.cos * Math.min(s, S.d0) + Math.max(0, s - S.d0));
+}
+function energies(S, st) {
+  const K = 0.5 * S.m * st.v * st.v, Ug = S.m * G * height(S, st.s), c = comp(S, st.s), Us = 0.5 * S.k * c * c;
+  return { K, Ug, Us, Eth: st.eth, Em: K + Ug + Us, Etot: K + Ug + Us + st.eth };
+}
+function startEnergy(S) { return S.m * G * height(S, 0); }
+
+// y = [s, v, Eth]; dir = direction of motion (+1/-1) for the whole step (friction opposes it).
+// The track region (ramp vs. flat, touching spring or not) is LOCKED for the whole step from the
+// step's start, so RK4 stages never sample the wrong side of a corner/contact. Steps are cut
+// exactly at those boundaries by event detection in advance().
+function regionAt(S, s, dir) {
+  const ahead = s + dir * 1e-12;
+  return { ramp: !S.flat || ahead < S.d0, contact: ahead > S.sc };
+}
+function deriv(S, y, dir, reg) {
+  const v = y[1];
+  const fg = reg.ramp ? S.m * G * S.sin : 0, fn = reg.ramp ? S.m * G * S.cos : S.m * G;
+  const fs = reg.contact ? S.k * (y[0] - S.sc) : 0;
+  return [v, (fg - fs - S.mu * fn * dir) / S.m, S.mu * fn * v * dir];
+}
+function rk4(S, y, h, dir) {
+  const reg = regionAt(S, y[0], dir);
+  const a = deriv(S, y, dir, reg);
+  const b = deriv(S, [y[0] + h / 2 * a[0], y[1] + h / 2 * a[1], y[2] + h / 2 * a[2]], dir, reg);
+  const c = deriv(S, [y[0] + h / 2 * b[0], y[1] + h / 2 * b[1], y[2] + h / 2 * b[2]], dir, reg);
+  const d = deriv(S, [y[0] + h * c[0], y[1] + h * c[1], y[2] + h * c[2]], dir, reg);
+  return [0, 1, 2].map(i => y[i] + h / 6 * (a[i] + 2 * b[i] + 2 * c[i] + d[i]));
+}
+function boundaries(S) { return S.flat ? [S.d0, S.sc] : [S.sc]; }
+function eventBetween(S, y0, y1, dir) {
+  if (dir !== 0 && y1[1] * dir < 0) return true;           // velocity reverses
+  for (const B of boundaries(S)) if ((y0[0] - B) * (y1[0] - B) < 0) return true; // crosses corner/contact
+  return false;
+}
+function decideFromRest(S, st) {
+  const F0 = netNoFric(S, st.s), fsMax = S.mu * normF(S, st.s);
+  if (Math.abs(F0) <= fsMax + 1e-9 * S.m * G) { st.dir = 0; st.stopped = true; }
+  else { st.dir = F0 > 0 ? 1 : -1; st.stopped = false; }
+}
+function newSim(S) {
+  const st = { t: 0, s: 0, v: 0, eth: 0, dir: 0, stopped: false, contactV: null, contactT: null, maxDx: null, maxT: null, turns: 0 };
+  decideFromRest(S, st);
+  return st;
+}
+const H_STEP = 1e-3;
+function handleEvents(S, st, y0, y1) {
+  if (st.contactV === null && y0[0] < S.sc && y1[0] >= S.sc) { st.contactV = Math.abs(y1[1]); st.contactT = st.t; }
+  if (st.dir !== 0 && y1[1] * st.dir <= 0) {
+    st.v = 0;
+    const c = comp(S, st.s);
+    if (st.dir > 0 && c > 0 && st.maxDx === null) { st.maxDx = c; st.maxT = st.t; }
+    st.turns++;
+    decideFromRest(S, st);
+  }
+}
+function advance(S, st, T) {
+  let rem = T, guard = 0;
+  while (rem > 1e-12 && !st.stopped && guard++ < 200000) {
+    const h = Math.min(H_STEP, rem);
+    const y0 = [st.s, st.v, st.eth];
+    let y1 = rk4(S, y0, h, st.dir);
+    if (!eventBetween(S, y0, y1, st.dir)) {
+      st.s = y1[0]; st.v = y1[1]; st.eth = y1[2]; st.t += h; rem -= h;
+      continue;
+    }
+    let lo = 0, hi = h;
+    for (let i = 0; i < 60 && hi - lo > 1e-14; i++) {
+      const mid = 0.5 * (lo + hi);
+      if (eventBetween(S, y0, rk4(S, y0, mid, st.dir), st.dir)) hi = mid; else lo = mid;
+    }
+    y1 = rk4(S, y0, hi, st.dir);
+    st.s = y1[0]; st.v = y1[1]; st.eth = y1[2]; st.t += hi; rem -= hi;
+    handleEvents(S, st, y0, y1);
+  }
+}
+/* ===================== PHYSICS-CORE-END ===================== */
+
+/* ===================== UI ===================== */
+const $ = id => document.getElementById(id);
+const COL = { K: '#2563eb', Ug: '#16a34a', Us: '#7c3aed', Eth: '#ea580c', Em: '#0f172a' };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const PARAMS = [
+  { id: 'm', label: 'Block mass m', unit: 'kg', min: 0.2, max: 10, step: 0.1, val: 2.0 },
+  { id: 'theta', label: 'Ramp angle θ', unit: '°', min: 10, max: 60, step: 1, val: 30 },
+  { id: 'd0', label: 'Release distance d₀ (along ramp)', unit: 'm', min: 0.5, max: 8, step: 0.1, val: 4.0 },
+  { id: 'L', label: 'Flat track length L', unit: 'm', min: 0, max: 3, step: 0.1, val: 1.0, flatOnly: true },
+  { id: 'k', label: 'Spring constant k', unit: 'N/m', min: 20, max: 1000, step: 1, val: 200 },
+  { id: 'mu', label: 'Kinetic friction μₖ', unit: '', min: 0, max: 0.35, step: 0.01, val: 0 }
+];
+const P = {}; PARAMS.forEach(p => { P[p.id] = p.val; });
+const state = {
+  mode: 'ramp', playing: false, slow: false, fbd: false, noise: false, mystery: false,
+  secretK: 0, S: null, sim: null, E0: 1, trail: [], trials: [], lastFrame: 0, dirty: true,
+  epsV: 0, epsX: 0, recorded: false, statusMsg: '', statusAlert: false
+};
+const fmtNum = v => String(+v.toFixed(4));
+
+function kEff() { return state.mystery ? state.secretK : P.k; }
+function rebuild() {
+  state.S = makeScenario({ mode: state.mode, m: P.m, thetaDeg: P.theta, d0: P.d0, L: P.L, k: kEff(), mu: P.mu });
+  state.E0 = startEnergy(state.S);
+  resetSim();
+  updatePredict();
+}
+function rollNoise() {
+  state.epsV = state.noise ? (Math.random() * 2 - 1) * 0.02 : 0;
+  state.epsX = state.noise ? (Math.random() * 2 - 1) * 0.02 : 0;
+}
+function resetSim() {
+  state.sim = newSim(state.S);
+  state.trail = [[0, 0]];
+  state.recorded = false;
+  rollNoise();
+  setPlaying(false);
+  const S = state.S;
+  if (!S.slides) setStatus(`Fric wins! tanθ = ${Math.tan(S.th).toFixed(3)} ≤ μₖ = ${S.mu.toFixed(2)}, so Penny never starts sliding. Steepen the ramp or lower μₖ.`, true);
+  else if (!S.reaches) setStatus('Heads up: with this much Fric, Penny stops on the flat before reaching Sir Spring.', true);
+  else setStatus('Ready. Press Play to release Penny from rest.');
+  state.dirty = true;
+}
+function setStatus(msg, alert) { state.statusMsg = msg; state.statusAlert = !!alert; const el = $('status'); el.textContent = msg; el.classList.toggle('alert', !!alert); }
+
+/* ---------- controls ---------- */
+function buildControls() {
+  const box = $('controls');
+  PARAMS.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'control'; row.id = 'row-' + p.id;
+    row.innerHTML = `<div class="lab"><label for="r-${p.id}">${p.label}</label><small>${p.min}–${p.max} ${p.unit}</small></div>
+      <div class="pair"><input type="range" id="r-${p.id}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.val}">
+      <input type="number" id="n-${p.id}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.val}" aria-label="${p.label} exact value">
+      <span class="unit">${p.unit}</span></div>`;
+    box.appendChild(row);
+    const r = $('r-' + p.id), n = $('n-' + p.id);
+    r.addEventListener('input', () => setParam(p, parseFloat(r.value), 'range'));
+    n.addEventListener('input', () => { const v = parseFloat(n.value); if (Number.isFinite(v)) setParam(p, v, 'typing'); });
+    n.addEventListener('change', () => { let v = parseFloat(n.value); if (!Number.isFinite(v)) v = P[p.id]; setParam(p, v, 'commit'); });
+  });
+}
+function setParam(p, v, src) {
+  const c = clamp(v, p.min, p.max);
+  const changed = c !== P[p.id];
+  P[p.id] = c;
+  if (src !== 'range') $('r-' + p.id).value = c;
+  if (src !== 'typing') $('n-' + p.id).value = fmtNum(c);
+  if (changed) rebuild();
+}
+function setMode(mode) {
+  state.mode = mode;
+  $('modeRamp').setAttribute('aria-pressed', mode === 'ramp');
+  $('modeFlat').setAttribute('aria-pressed', mode === 'flat');
+  $('row-L').classList.toggle('hidden', mode !== 'flat');
+  $('modeBlurb').innerHTML = mode === 'ramp'
+    ? 'Spring sits <b>on the ramp</b>. Gravity keeps doing work during compression: ½k(Δx)² = mg(d₀+Δx)sinθ − μₖmg cosθ(d₀+Δx).'
+    : 'Ramp of height h = d₀ sinθ feeds a flat track and a <b>horizontal</b> spring: ½k(Δx)² = mgh − E<sub>th</sub>.';
+  $('ugNote').innerHTML = mode === 'ramp'
+    ? 'U<sub>g</sub> = 0 at the max-compression point (lowest point). Dashed line = E<sub>mech</sub> + E<sub>th</sub> (total).'
+    : 'U<sub>g</sub> = 0 at the flat track (bottom). Dashed line = E<sub>mech</sub> + E<sub>th</sub> (total).';
+  rebuild();
+}
+function setPlaying(on) {
+  state.playing = on;
+  const b = $('play');
+  b.textContent = on ? '❚❚ Pause' : '▶ Play';
+  b.setAttribute('aria-pressed', on);
+}
+function togglePlay() {
+  if (!state.playing && state.sim.stopped) {
+    if (!state.S.slides) { setStatus(state.statusMsg, true); return; }
+    resetSim();
+  }
+  setPlaying(!state.playing);
+  if (state.playing) setStatus('Rolling… ' + (state.S.mu > 0 ? 'Fric is converting K into E_th.' : 'No Fric: E_mech should stay constant.'));
+}
+function doStep() {
+  setPlaying(false);
+  if (state.sim.stopped) { if (!state.S.slides) return; resetSim(); }
+  stepSim(1 / 30);
+}
+function stepSim(T) {
+  const st = state.sim, hadMax = st.maxDx !== null;
+  advance(state.S, st, T);
+  if (st.s >= state.trail[state.trail.length - 1][0] && st.maxDx === null) state.trail.push([st.s, energies(state.S, st).K]);
+  if (!hadMax && st.maxDx !== null) setStatus('Max compression! Penny is momentarily at rest. Press Record Trial to log it.');
+  if (st.stopped) {
+    setPlaying(false);
+    if (st.maxDx !== null || state.S.reaches) setStatus(`Penny has come to rest for good at t = ${st.t.toFixed(2)} s. Fric turned ${st.eth.toFixed(2)} J into E_th.` + (st.maxDx !== null && !state.recorded ? ' (You can still Record Trial.)' : ''));
+    else setStatus(`Penny stopped ${(state.S.sc - st.s).toFixed(2)} m short of Sir Spring. Fric took all ${st.eth.toFixed(2)} J.`, true);
+  }
+  state.dirty = true;
+}
+
+/* ---------- mystery k ---------- */
+function newSecretK() { state.secretK = Math.round(50 + Math.random() * 700); }
+function setMystery(on) {
+  state.mystery = on;
+  $('mystery').checked = on;
+  $('row-k').classList.toggle('hidden', on);
+  $('mysteryPanel').classList.toggle('hidden', !on);
+  $('kFeedback').textContent = '';
+  if (on) newSecretK();
+  rebuild();
+  if (on) setStatus('Mystery-k mode: Sir Spring has a secret k. Energy numbers are hidden — your data has to do the talking.');
+}
+function checkK() {
+  const g = parseFloat($('guess').value), fb = $('kFeedback');
+  if (!Number.isFinite(g) || g <= 0) { fb.innerHTML = '<span class="meh">Type your k (in N/m) first.</span>'; return; }
+  const err = Math.abs(g - state.secretK) / state.secretK;
+  if (err <= 0.03) fb.innerHTML = `<span class="good">🎉 Sir Spring bows! Within ${(err * 100).toFixed(1)}% of the true k.</span>`;
+  else if (err <= 0.10) fb.innerHTML = `<span class="meh">Close (within 10%). Average more trials or check your Δx and Fric terms.</span>`;
+  else fb.innerHTML = `<span class="bad">Not yet — your k is too ${g > state.secretK ? 'high' : 'low'}. Did you include gravity's work during compression (d₀ + Δx) and Fric's E_th?</span>`;
+}
+
+/* ---------- trials / CSV ---------- */
+function recordTrial() {
+  const S = state.S, st = state.sim;
+  if (!S.reaches) { setStatus('Nothing to record: Penny never reaches Sir Spring with these settings.', true); return; }
+  if (st.maxDx === null) { setStatus('Run the trial until Penny reaches max compression (◆ marker), then press Record Trial.', true); return; }
+  if (state.recorded) { setStatus('This run is already logged. Reset and run again for a new trial (new measurement scatter if noise is on).', true); return; }
+  const v = st.contactV * (1 + state.epsV), dx = st.maxDx * (1 + state.epsX);
+  const work = S.flat ? (S.A * S.d0 - S.mu * S.m * G * (S.L + dx)) : S.A * (S.d0 + dx);
+  const kcalc = 2 * work / (dx * dx);
+  state.trials.push({
+    n: state.trials.length + 1, mode: S.flat ? 'flat launcher' : 'AP Q2 ramp', m: P.m, theta: P.theta, d0: P.d0,
+    L: S.flat ? P.L : null, mu: P.mu, k: state.mystery ? null : S.k, v, dx, kcalc: state.mystery ? null : kcalc, noise: state.noise
+  });
+  state.recorded = true;
+  renderTable();
+  setStatus(`Trial ${state.trials.length} recorded. Reset, change one variable, and go again!`);
+}
+function renderTable() {
+  const tb = $('tbody');
+  if (!state.trials.length) { tb.innerHTML = '<tr><td colspan="11" class="small" style="text-align:left">No trials yet. Run Penny into Sir Spring, then press Record Trial.</td></tr>'; return; }
+  tb.innerHTML = state.trials.map(r => `<tr><td>${r.n}</td><td>${r.mode}</td><td>${fmtNum(r.m)}</td><td>${fmtNum(r.theta)}</td><td>${fmtNum(r.d0)}</td><td>${r.L === null ? '—' : fmtNum(r.L)}</td><td>${fmtNum(r.mu)}</td><td>${r.k === null ? '?' : fmtNum(r.k)}</td><td>${r.v.toFixed(3)}</td><td>${r.dx.toFixed(4)}</td><td>${r.kcalc === null ? '?' : r.kcalc.toFixed(1)}</td></tr>`).join('');
+}
+function exportCSV() {
+  if (!state.trials.length) { setStatus('No trials to export yet. Record at least one trial first.', true); return; }
+  const head = ['trial', 'mode', 'm (kg)', 'theta (deg)', 'd0 (m)', 'L flat (m)', 'mu_k', 'k set (N/m)', 'v_contact (m/s)', 'dx_max (m)', 'k_calc (N/m)', 'noise'];
+  const rows = state.trials.map(r => [r.n, r.mode, r.m, r.theta, r.d0, r.L === null ? '' : r.L, r.mu, r.k === null ? 'mystery' : r.k,
+    r.v.toFixed(4), r.dx.toFixed(5), r.kcalc === null ? '' : r.kcalc.toFixed(2), r.noise ? 'on' : 'off'].join(','));
+  const blob = new Blob([[head.join(',')].concat(rows).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = 'ramp-to-spring-trials.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  setStatus(`Exported ${state.trials.length} trial(s) to ramp-to-spring-trials.csv.`);
+}
+
+/* ---------- readouts ---------- */
+function updatePredict() {
+  const S = state.S, el = $('predict');
+  if (state.mystery) { el.innerHTML = '🔒 Predictions hidden in Mystery-k mode. Use your measured Δx<sub>max</sub> and energy conservation to find k.'; return; }
+  if (!S.slides) { el.innerHTML = `<b>Prediction:</b> no motion — mg sinθ ≤ μₖ mg cosθ (Fric holds Penny in place).`; return; }
+  const h = (S.d0 * S.sin).toFixed(3);
+  if (!S.flat) {
+    el.innerHTML = `<b>Energy-equation prediction:</b> A = mg(sinθ − μₖcosθ) = ${S.A.toFixed(3)} N · v<sub>contact</sub> = ${S.vc.toFixed(3)} m/s · `
+      + `Δx<sub>max</sub> = [A + √(A² + 2kAd₀)]/k = <b>${S.dxMax.toFixed(4)} m</b> · max speed ${S.vmax.toFixed(3)} m/s at ${(S.sVmax - S.sc).toFixed(4)} m <i>past</i> contact (where kΔx = mg sinθ − μₖmg cosθ).`;
+  } else if (S.reaches) {
+    el.innerHTML = `<b>Energy-equation prediction:</b> h = ${h} m · v<sub>contact</sub> = ${S.vc.toFixed(3)} m/s · Δx<sub>max</sub> = <b>${S.dxMax.toFixed(4)} m</b> · `
+      + `max speed ${S.vmax.toFixed(3)} m/s at the bottom of the ramp${S.mu > 0 ? ' (Fric slows Penny on the flat)' : ' (constant along the flat)'}.`;
+  } else {
+    el.innerHTML = `<b>Energy-equation prediction:</b> h = ${h} m, but Fric eats all the K on the flat: Penny stops ${(S.sStop - S.d0).toFixed(3)} m along the flat, ${(S.sc - S.sStop).toFixed(3)} m short of the spring.`;
+  }
+}
+function updateReadouts() {
+  const S = state.S, st = state.sim, E = energies(S, st);
+  $('o-t').textContent = st.t.toFixed(2) + ' s';
+  $('o-x').textContent = st.s.toFixed(3) + ' m';
+  $('o-v').textContent = Math.abs(st.v).toFixed(2) + ' m/s';
+  $('o-c').textContent = comp(S, st.s).toFixed(3) + ' m';
+  $('o-vc').textContent = st.contactV === null ? '—' : (st.contactV * (1 + state.epsV)).toFixed(3) + ' m/s';
+  $('o-dx').textContent = st.maxDx === null ? '—' : (st.maxDx * (1 + state.epsX)).toFixed(4) + ' m';
+  $('o-audit').textContent = state.mystery ? '🔒 hidden' : `${E.Etot.toFixed(2)} / ${state.E0.toFixed(2)} J (Δ ${Math.abs(E.Etot - state.E0) < 5e-4 ? '0.000' : (E.Etot - state.E0).toFixed(3)})`;
+}
+
+/* ---------- canvas helpers ---------- */
+function fit(c) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(10, c.clientWidth), h = Math.max(10, c.clientHeight);
+  const W = Math.round(w * dpr), Hh = Math.round(h * dpr);
+  if (c.width !== W || c.height !== Hh) { c.width = W; c.height = Hh; }
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+// draws "U_g" as U with subscript g; align: 'left' | 'center' | 'right'
+function subText(ctx, txt, x, y, align, size) {
+  size = size || 12;
+  const parts = txt.split('_'), base = parts[0];
+  const rest = parts[1] || '', sp = rest.indexOf(' ');
+  const sub = sp < 0 ? rest : rest.slice(0, sp), tail = sp < 0 ? '' : rest.slice(sp);
+  ctx.font = `600 ${size}px system-ui,sans-serif`;
+  const wb = ctx.measureText(base).width;
+  ctx.font = `600 ${Math.round(size * 0.75)}px system-ui,sans-serif`;
+  const ws = sub ? ctx.measureText(sub).width : 0;
+  ctx.font = `600 ${size}px system-ui,sans-serif`;
+  const wt = tail ? ctx.measureText(tail).width : 0;
+  const total = wb + ws + wt;
+  let x0 = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+  ctx.textAlign = 'left';
+  ctx.font = `600 ${size}px system-ui,sans-serif`;
+  ctx.fillText(base, x0, y);
+  if (sub) { ctx.font = `600 ${Math.round(size * 0.75)}px system-ui,sans-serif`; ctx.fillText(sub, x0 + wb, y + size * 0.3); }
+  if (tail) { ctx.font = `600 ${size}px system-ui,sans-serif`; ctx.fillText(tail, x0 + wb + ws, y); }
+}
+function arrow(ctx, x, y, dx, dy, len, color, label) {
+  const ex = x + dx * len, ey = y + dy * len, hd = Math.min(9, len * 0.45);
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex - dx * hd * 0.6, ey - dy * hd * 0.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ex, ey);
+  ctx.lineTo(ex - dx * hd - dy * hd * 0.5, ey - dy * hd + dx * hd * 0.5);
+  ctx.lineTo(ex - dx * hd + dy * hd * 0.5, ey - dy * hd - dx * hd * 0.5);
+  ctx.closePath(); ctx.fill();
+  ctx.textBaseline = 'middle';
+  subText(ctx, label, ex + dx * 13, ey + dy * 13, 'center', 13);
+  ctx.textBaseline = 'alphabetic';
+}
+function niceStep(range, n) {
+  const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+
+/* ---------- scene ---------- */
+function worldPt(S, s) { // world coords (x right, y up), origin at release point; (ux,uy) = unit tangent in +s direction
+  if (!S.flat || s <= S.d0) return { x: s * S.cos, y: -s * S.sin, ux: S.cos, uy: -S.sin };
+  return { x: S.d0 * S.cos + (s - S.d0), y: -S.d0 * S.sin, ux: 1, uy: 0 };
+}
+function drawScene() {
+  const { ctx, w, h } = fit($('scene'));
+  const S = state.S, st = state.sim;
+  const sTop = -Math.max(0.25, 0.05 * S.sEnd);
+  const corners = [worldPt(S, sTop), worldPt(S, S.d0), worldPt(S, S.sEnd)];
+  const xs = corners.map(q => q.x), ys = corners.map(q => q.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const padL = 30, padR = 30, padT = 72, padB = 52;
+  const spanX = Math.max(maxX - minX, 1e-6), spanY = Math.max(maxY - minY, 1e-6);
+  const sc = Math.min((w - padL - padR) / spanX, (h - padT - padB) / spanY);
+  const ox = padL + ((w - padL - padR) - spanX * sc) / 2, oy = padT + ((h - padT - padB) - spanY * sc) / 2;
+  const Pp = s => { const q = worldPt(S, s); return { x: ox + (q.x - minX) * sc, y: oy + (maxY - q.y) * sc, tx: q.ux, ty: -q.uy, nx: -q.uy, ny: -q.ux }; };
+
+  // ground / track
+  const pTop = Pp(sTop), pCorner = Pp(S.d0), pEnd = Pp(S.sEnd);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y);
+  if (S.flat) ctx.lineTo(pCorner.x, pCorner.y);
+  ctx.lineTo(pEnd.x + 40, pEnd.y); ctx.lineTo(pEnd.x + 40, h); ctx.lineTo(pTop.x, h); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); if (S.flat) ctx.lineTo(pCorner.x, pCorner.y); ctx.lineTo(pEnd.x, pEnd.y); ctx.stroke();
+  if (S.mu > 0) { // Fric texture
+    ctx.strokeStyle = '#ea580c88'; ctx.lineWidth = 1.5;
+    const n = 40;
+    for (let i = 0; i <= n; i++) {
+      const s = sTop + (S.sEnd - sTop) * i / n, p = Pp(s);
+      ctx.beginPath(); ctx.moveTo(p.x - p.nx * 2, p.y - p.ny * 2); ctx.lineTo(p.x - p.nx * 6 - p.tx * 4, p.y - p.ny * 6 - p.ty * 4); ctx.stroke();
+    }
+  }
+
+  // U_g = 0 reference line
+  const yRef = S.flat ? pCorner.y : Pp(S.sRef).y;
+  ctx.setLineDash([6, 5]); ctx.strokeStyle = COL.Ug; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(6, yRef); ctx.lineTo(w - 6, yRef); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = COL.Ug; ctx.textBaseline = 'alphabetic'; subText(ctx, 'U_g = 0', 8, yRef - 5, 'left', 12);
+
+  // height marker (flat mode: h = d0 sin(theta))
+  if (S.flat) {
+    const p0 = Pp(0);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(p0.x - 14, p0.y); ctx.lineTo(p0.x - 14, pCorner.y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#334155'; ctx.font = '600 12px system-ui,sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(`h = ${(S.d0 * S.sin).toFixed(2)} m`, p0.x - 18, (p0.y + pCorner.y) / 2 + 4);
+  }
+
+  // wall
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(pEnd.x, pEnd.y); ctx.lineTo(pEnd.x + pEnd.nx * 38, pEnd.y + pEnd.ny * 38); ctx.stroke();
+
+  // markers
+  const marks = [{ s: 0, t: 'Release', c: '#334155' }, { s: S.sc, t: 'Contact', c: COL.Us }];
+  if (S.reaches && (!state.mystery || st.maxDx !== null)) marks.push({ s: S.sc + S.dxMax, t: '◆ Max Δx', c: '#be185d' });
+  marks.forEach((mk, i) => {
+    const p = Pp(mk.s);
+    ctx.strokeStyle = mk.c; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(p.x + p.nx * 4, p.y + p.ny * 4); ctx.lineTo(p.x - p.nx * 10, p.y - p.ny * 10); ctx.stroke();
+    ctx.fillStyle = mk.c; ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'center';
+    const off = 20 + 13 * i;
+    ctx.fillText(mk.t, p.x - p.nx * off, p.y - p.ny * off + 4);
+  });
+
+  // spring (axis 12 px above surface)
+  const ax = 12, b = 18 + 6 * Math.sqrt(S.m);
+  const sLeft = Math.max(st.s, S.sc), pL = Pp(sLeft), pR = Pp(S.sEnd);
+  const x1 = pL.x + pL.nx * ax, y1 = pL.y + pL.ny * ax, x2 = pR.x + pR.nx * ax, y2 = pR.y + pR.ny * ax;
+  const len = Math.hypot(x2 - x1, y2 - y1), tx = pR.tx, ty = pR.ty, nx = pR.nx, ny = pR.ny;
+  ctx.strokeStyle = COL.Us; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1);
+  const coils = 14, lead = Math.min(6, len * 0.1), body = len - 2 * lead;
+  ctx.lineTo(x1 + tx * lead, y1 + ty * lead);
+  for (let i = 0; i < coils * 2; i++) {
+    const f = (i + 0.5) / (coils * 2), sgn = i % 2 ? -1 : 1;
+    ctx.lineTo(x1 + tx * (lead + body * f) + nx * 8 * sgn, y1 + ty * (lead + body * f) + ny * 8 * sgn);
+  }
+  ctx.lineTo(x2 - tx * lead, y2 - ty * lead); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x1 - nx * 10, y1 - ny * 10); ctx.lineTo(x1 + nx * 10, y1 + ny * 10); ctx.stroke();
+  ctx.fillStyle = COL.Us; ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Sir Spring', (x1 + x2) / 2 + nx * 22, (y1 + y2) / 2 + ny * 22);
+
+  // block (Penny): front face at s
+  const pb = Pp(st.s);
+  ctx.save(); ctx.translate(pb.x, pb.y); ctx.rotate(Math.atan2(pb.ty, pb.tx));
+  ctx.fillStyle = '#f9a8d4'; ctx.strokeStyle = '#be185d'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.rect(-b, -b, b, b); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.moveTo(-b * 0.75, -b); ctx.lineTo(-b * 0.6, -b * 1.25); ctx.lineTo(-b * 0.45, -b); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-b * 0.38, -b * 0.66, Math.max(1.5, b * 0.06), 0, 7); ctx.fill();
+  ctx.fillStyle = '#ec4899'; ctx.beginPath(); ctx.ellipse(-b * 0.16, -b * 0.42, b * 0.13, b * 0.11, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#831843'; ctx.beginPath(); ctx.arc(-b * 0.19, -b * 0.42, 1.3, 0, 7); ctx.arc(-b * 0.12, -b * 0.42, 1.3, 0, 7); ctx.fill();
+  ctx.restore();
+
+  // FBD (Fg, Fn, Ff, Fs only)
+  if (state.fbd) {
+    const cx = pb.x + pb.nx * b / 2 - pb.tx * b / 2, cy = pb.y + pb.ny * b / 2 - pb.ty * b / 2;
+    const mg = S.m * G, scaleL = F => clamp(46 * F / mg, 12, 120);
+    const fn = normF(S, st.s), c = comp(S, st.s), fs = S.k * c;
+    let ffMag = 0, ffDir = 0;
+    if (!st.stopped && st.dir !== 0) { ffMag = S.mu * fn; ffDir = -st.dir; }
+    else { const F0 = netNoFric(S, st.s); ffMag = Math.abs(F0); ffDir = F0 > 0 ? -1 : 1; } // static friction holds it
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.fill();
+    arrow(ctx, cx, cy, 0, 1, scaleL(mg), '#0f172a', 'F_g');
+    arrow(ctx, cx, cy, pb.nx, pb.ny, scaleL(fn), '#0f172a', 'F_n');
+    if (ffMag > 1e-6) arrow(ctx, cx, cy, pb.tx * ffDir, pb.ty * ffDir, scaleL(ffMag), COL.Eth, 'F_f');
+    if (fs > 1e-6) arrow(ctx, cx, cy, -pb.tx, -pb.ty, scaleL(fs), COL.Us, 'F_s');
+    ctx.fillStyle = '#475569'; ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('FBD: arrow length ∝ force (capped)', w - 8, h - 8);
+  }
+
+  // HUD
+  ctx.textAlign = 'left'; ctx.fillStyle = '#0f172a'; ctx.font = '600 12px system-ui,sans-serif';
+  ctx.fillText(`t = ${st.t.toFixed(2)} s   |v| = ${Math.abs(st.v).toFixed(2)} m/s`, 8, 16);
+  if (state.slow) { ctx.fillStyle = '#b45309'; ctx.fillText('🐢 SLOW-MO 0.25×', 8, 32); }
+  ctx.textAlign = 'right'; ctx.fillStyle = '#475569';
+  ctx.fillText(state.mystery ? 'k = ??? N/m' : `k = ${fmtNum(S.k)} N/m`, w - 8, 16);
+}
+
+/* ---------- bars ---------- */
+function drawBars() {
+  const { ctx, w, h } = fit($('bars'));
+  const S = state.S, E = energies(S, state.sim), E0 = state.E0;
+  const items = [['K', E.K, COL.K], ['U_g', E.Ug, COL.Ug], ['U_s', E.Us, COL.Us], ['E_th', E.Eth, COL.Eth], ['E_mech', E.Em, COL.Em]];
+  const top = 26, bottom = h - 26, left = 8, right = w - 8, chartH = bottom - top;
+  const yOf = v => bottom - chartH * v / (E0 * 1.1);
+  const slot = (right - left) / items.length, bw = Math.min(48, slot * 0.62);
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left, bottom); ctx.lineTo(right, bottom); ctx.stroke();
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(left, yOf(E0)); ctx.lineTo(right, yOf(E0)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#475569'; ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(state.mystery ? 'total (start)' : `total ${E0.toFixed(1)} J`, left, yOf(E0) - 4);
+  items.forEach(([name, val, col], i) => {
+    const cx = left + slot * (i + 0.5), y = yOf(Math.max(0, val));
+    ctx.fillStyle = col; ctx.fillRect(cx - bw / 2, y, bw, bottom - y);
+    ctx.fillStyle = '#0f172a'; ctx.font = '600 11px system-ui,sans-serif'; ctx.textAlign = 'center';
+    if (!state.mystery) ctx.fillText(val.toFixed(1) + ' J', cx, Math.max(12, y - 4));
+    ctx.fillStyle = col; ctx.textBaseline = 'alphabetic'; subText(ctx, name, cx, bottom + 15, 'center', 13);
+  });
+  if (state.mystery) { ctx.fillStyle = '#7c3aed'; ctx.font = '600 11px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillText('🔒 values hidden', left, 12); }
+}
+
+/* ---------- graph ---------- */
+function drawGraph() {
+  const { ctx, w, h } = fit($('graph'));
+  const S = state.S, st = state.sim, E0 = state.E0;
+  const L = state.mystery ? 14 : 46, R = 12, T = 12, B = 34;
+  const xMax = Math.max(S.sStop, S.sc, 0.1) * 1.03, yMax = E0 * 1.1;
+  const X = s => L + (w - L - R) * s / xMax, Y = e => T + (h - T - B) * (1 - e / yMax);
+  // grid + ticks
+  ctx.font = '11px system-ui,sans-serif'; ctx.lineWidth = 1;
+  const xs = niceStep(xMax, 6), ys = niceStep(yMax, 5);
+  ctx.strokeStyle = '#e2e8f0'; ctx.fillStyle = '#475569';
+  for (let x = 0; x <= xMax + 1e-9; x += xs) {
+    ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), h - B); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillText(fmtNum(x), X(x), h - B + 13);
+  }
+  for (let e = 0; e <= yMax + 1e-9; e += ys) {
+    ctx.beginPath(); ctx.moveTo(L, Y(e)); ctx.lineTo(w - R, Y(e)); ctx.stroke();
+    if (!state.mystery) { ctx.textAlign = 'right'; ctx.fillText(fmtNum(e), L - 4, Y(e) + 4); }
+  }
+  ctx.strokeStyle = '#475569'; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, h - B); ctx.lineTo(w - R, h - B); ctx.stroke();
+  ctx.fillStyle = '#334155'; ctx.textAlign = 'center';
+  ctx.fillText('x along track from release (m)', (L + w - R) / 2, h - 6);
+  if (!state.mystery) { ctx.save(); ctx.translate(11, (T + h - B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('energy (J)', 0, 0); ctx.restore(); }
+
+  if (!S.slides) { ctx.fillStyle = COL.Eth; ctx.font = '600 13px system-ui,sans-serif'; ctx.fillText('No motion: Fric holds Penny at rest.', (L + w) / 2, (T + h - B) / 2); return; }
+  // vertical markers
+  const vline = (s, label, col, row) => {
+    if (s < 0 || s > xMax) return;
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(X(s), T); ctx.lineTo(X(s), h - B); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = col; ctx.font = '600 10px system-ui,sans-serif'; ctx.textAlign = row ? 'left' : 'right'; ctx.fillText(label, X(s) + (row ? 3 : -3), T + 9 + 11 * (row || 0));
+  };
+  vline(S.sc, 'contact', COL.Us);
+  if (!S.flat && S.reaches && !state.mystery) vline(S.sVmax, 'max v', COL.K, 1);
+  // total line
+  ctx.setLineDash([6, 4]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(E0)); ctx.lineTo(X(xMax), Y(E0)); ctx.stroke(); ctx.setLineDash([]);
+  // curves for the first trip down (0 -> sStop)
+  const N = 300, curves = [
+    [COL.Ug, s => S.m * G * height(S, s)],
+    [COL.Us, s => { const c = comp(S, s); return 0.5 * S.k * c * c; }],
+    [COL.K, s => { const c = comp(S, s); return Math.max(0, E0 - S.m * G * height(S, s) - 0.5 * S.k * c * c - ethFirstPass(S, s)); }],
+    [COL.Em, s => E0 - ethFirstPass(S, s)]
+  ];
+  curves.forEach(([col, f]) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (let i = 0; i <= N; i++) { const s = S.sStop * i / N; i ? ctx.lineTo(X(s), Y(f(s))) : ctx.moveTo(X(s), Y(f(s))); }
+    ctx.stroke();
+  });
+  // live K trail + dots
+  ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 5; ctx.globalAlpha = 0.5; ctx.beginPath();
+  state.trail.forEach(([s, K], i) => { i ? ctx.lineTo(X(s), Y(K)) : ctx.moveTo(X(s), Y(K)); });
+  ctx.stroke(); ctx.globalAlpha = 1;
+  const E = energies(S, st);
+  if (st.s >= -1e-9 && st.s <= xMax) {
+    [[E.Ug, COL.Ug], [E.Us, COL.Us], [E.K, COL.K], [E.Em, COL.Em]].forEach(([v, col]) => {
+      ctx.fillStyle = col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(X(st.s), Y(v), 4.5, 0, 7); ctx.fill(); ctx.stroke();
+    });
+  }
+}
+
+/* ---------- self-check ---------- */
+const QUIZ = [
+  { q: '1. AP Q2 mode, no Fric (μₖ = 0). Where is Penny\'s speed greatest?',
+    opts: ['At the instant she first touches Sir Spring', 'Slightly AFTER contact, where kΔx = mg sinθ', 'At maximum compression', 'Halfway down the ramp'],
+    ans: 1,
+    fb: ['Not quite. Right at contact, Fs = 0, so the net force is still mg sinθ down the ramp — she is still speeding up.',
+      'Yes! Penny keeps speeding up until the spring force balances mg sinθ (net force = 0). That spot is just past contact (2025 Q2 Part D). Check the "max v" line on the graph.',
+      'At max compression she is momentarily at rest, so K = 0 — the minimum, not the maximum.',
+      'On the ramp she accelerates the whole way down, so she is faster lower down.'] },
+  { q: '2. AP Q2 mode, μₖ = 0. You double the release distance d₀. Δx_max…',
+    opts: ['doubles', 'increases by exactly a factor of √2', 'increases by LESS than a factor of √2', 'stays the same'],
+    ans: 2,
+    fb: ['Not quite. U_s grows like (Δx)², so Δx can\'t grow as fast as d₀.',
+      'Close, but ½k(Δx)² = mg(d₀ + Δx)sinθ. Gravity also does work during compression, and that extra Δx term doesn\'t double, so the ratio is a bit less than √2.',
+      'Yes! With ½k(Δx)² = mg(d₀ + Δx)sinθ, the ratio is between 1 and √2. Try it: d₀ = 4 m → 0.677 m; d₀ = 8 m → 0.936 m (ratio 1.38).',
+      'More drop height means more energy for Sir Spring to store, so Δx must grow.'] },
+  { q: '3. Fric is ON along the ramp. Which energy equation finds Δx_max for the spring on the ramp?',
+    opts: ['½k(Δx)² = mg d₀ sinθ', '½k(Δx)² = mg(d₀ + Δx)sinθ', '½k(Δx)² = mg(d₀ + Δx)sinθ − μₖmg cosθ(d₀ + Δx)', '½k(Δx)² = mg(d₀ + Δx)sinθ − μₖmg(d₀ + Δx)'],
+    ans: 2,
+    fb: ['This forgets two things: gravity keeps working during compression, and Fric takes E_th.',
+      'Gravity\'s work during compression is in there, but Fric\'s E_th is missing.',
+      'Yes! On an incline Fn = mg cosθ, so Fric removes E_th = μₖmg cosθ over the whole sliding distance d₀ + Δx.',
+      'Close — but on the ramp Fn = mg cosθ, not mg. Fric is μₖFn.'] }
+];
+const quizState = QUIZ.map(() => null);
+function buildQuiz() {
+  const box = $('quiz');
+  QUIZ.forEach((item, qi) => {
+    const div = document.createElement('div'); div.className = 'q';
+    div.innerHTML = `<p>${item.q.replace('Δx_max', 'Δx<sub>max</sub>')}</p><div class="opts"></div><div class="fb" aria-live="polite"></div>`;
+    const opts = div.querySelector('.opts'), fb = div.querySelector('.fb');
+    item.opts.forEach((o, oi) => {
+      const b = document.createElement('button'); b.className = 'btn opt'; b.textContent = String.fromCharCode(65 + oi) + ') ' + o;
+      b.addEventListener('click', () => {
+        opts.querySelectorAll('.opt').forEach(x => x.classList.remove('right', 'wrong'));
+        const ok = oi === item.ans;
+        b.classList.add(ok ? 'right' : 'wrong');
+        fb.innerHTML = `<span class="${ok ? 'good' : 'bad'}">${ok ? '✔ ' : '✘ '}</span>` + item.fb[oi].replace(/U_s/g, 'U<sub>s</sub>').replace(/E_th/g, 'E<sub>th</sub>');
+        if (quizState[qi] === null || ok) quizState[qi] = ok;
+        const done = quizState.filter(x => x !== null).length, right = quizState.filter(x => x === true).length;
+        $('quizScore').textContent = `Answered ${done}/3 · correct ${right}/3` + (right === 3 ? ' — Sir Spring salutes you! 🐷🎢' : '');
+      });
+      opts.appendChild(b);
+    });
+    box.appendChild(div);
+  });
+}
+
+/* ---------- loop ---------- */
+function render() {
+  drawScene(); drawBars(); drawGraph(); updateReadouts();
+  state.dirty = false;
+}
+function frame(now) {
+  const dt = state.lastFrame ? Math.min(0.05, (now - state.lastFrame) / 1000) : 0;
+  state.lastFrame = now;
+  if (state.playing && dt > 0) stepSim(dt * (state.slow ? 0.25 : 1));
+  if (state.dirty) render();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- wiring ---------- */
+function init() {
+  buildControls();
+  buildQuiz();
+  $('modeRamp').addEventListener('click', () => setMode('ramp'));
+  $('modeFlat').addEventListener('click', () => setMode('flat'));
+  $('play').addEventListener('click', togglePlay);
+  $('step').addEventListener('click', doStep);
+  $('reset').addEventListener('click', resetSim);
+  $('slow').addEventListener('click', () => { state.slow = !state.slow; $('slow').setAttribute('aria-pressed', state.slow); state.dirty = true; });
+  $('fbd').addEventListener('click', () => { state.fbd = !state.fbd; $('fbd').setAttribute('aria-pressed', state.fbd); state.dirty = true; });
+  $('noise').addEventListener('change', () => { state.noise = $('noise').checked; rollNoise(); state.dirty = true; });
+  $('mystery').addEventListener('change', () => {
+    const on = $('mystery').checked;
+    if (!on && state.mystery) { const was = state.secretK; setMystery(false); setStatus(`Mystery-k mode off. Sir Spring's secret k was ${was} N/m.`); }
+    else setMystery(on);
+  });
+  $('checkK').addEventListener('click', checkK);
+  $('guess').addEventListener('keydown', e => { if (e.key === 'Enter') checkK(); });
+  $('newK').addEventListener('click', () => { newSecretK(); rebuild(); $('kFeedback').textContent = ''; setStatus('New secret k picked. Previous trials used a different spring!'); });
+  $('revealK').addEventListener('click', () => { $('kFeedback').innerHTML = `<span class="meh">Secret k = ${state.secretK} N/m</span>`; });
+  $('record').addEventListener('click', recordTrial);
+  $('csv').addEventListener('click', exportCSV);
+  $('clear').addEventListener('click', () => {
+    if (state.trials.length && !window.confirm('Clear all recorded trials?')) return;
+    state.trials = []; renderTable(); setStatus('Trial table cleared.');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.code !== 'Space') return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (/^(INPUT|BUTTON|SELECT|TEXTAREA|SUMMARY)$/.test(tag)) return;
+    e.preventDefault(); togglePlay();
+  });
+  window.addEventListener('resize', () => { state.dirty = true; });
+  setMode('ramp');
+  requestAnimationFrame(frame);
+}
+init();
+</script>
+</body>
+</html>

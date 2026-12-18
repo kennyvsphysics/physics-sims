@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coaster Auditor · Kenny's Coaster Co.: The Energy Audit</title>
+<style>
+:root{--ink:#0f172a;--muted:#475569;--line:#cbd5e1;--soft:#e2e8f0;--bg:#f1f5f9;--K:#2563eb;--Ug:#16a34a;--Us:#7c3aed;--Eth:#ea580c;--Em:#0f172a;--pink:#ec4899;--ok:#15803d;--bad:#b91c1c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:#0f172a;color:#fff;padding:9px 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+header h1{font-size:18px;margin:0;font-weight:750}
+header .sub{color:#cbd5e1;font-size:13px}
+.wrap{max-width:1380px;margin:0 auto;padding:10px}
+.layout{display:grid;grid-template-columns:292px minmax(0,1fr);gap:10px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:0 1px 3px #0f172a0d}
+h2{font-size:15px;margin:0 0 7px}
+h3{font-size:13px;margin:10px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.side{display:grid;gap:10px}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pill{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:7px 6px;font:inherit;font-weight:650;cursor:pointer;text-align:center}
+.pill:hover{border-color:#94a3b8}
+.pill[aria-pressed="true"],.pill[aria-checked="true"]{background:#0f172a;color:#fff;border-color:#0f172a}
+.control{margin:8px 0}
+.control .lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:650;font-size:13px}
+.control .lab small{color:var(--muted);font-weight:500}
+.pair{display:flex;align-items:center;gap:8px;margin-top:2px}
+.pair input[type=range]{flex:1;min-width:0;accent-color:#2563eb;height:22px}
+.pair input[type=number]{width:78px;padding:5px 6px;border:1px solid #94a3b8;border-radius:7px;font:inherit;text-align:right}
+.pair .unit{width:34px;color:var(--muted);font-size:12px}
+.info{font-size:13px;background:#f8fafc;border:1px solid var(--soft);border-radius:9px;padding:8px 9px}
+.info b{font-weight:700}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+ol.how{margin:0;padding-left:18px;font-size:13px}
+ol.how li{margin:2px 0}
+.main{display:grid;gap:10px;min-width:0}
+.sysbar{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
+.sysbar .lbl{font-weight:750}
+.syspills{display:flex;flex-wrap:wrap;gap:6px}
+.syspills .pill{padding:7px 12px}
+.sysdesc{grid-column:1/-1;font-size:13px;color:var(--muted);min-height:2.6em}
+.sysdesc b{color:var(--ink)}
+.stage{position:relative}
+canvas{display:block;width:100%;background:#fff;border:1px solid var(--soft);border-radius:10px}
+#track{height:clamp(220px,44vh,390px);touch-action:pan-y}
+#lol,#graph{height:270px}
+.status{font-size:13.5px;font-weight:650;padding:6px 10px;border-radius:8px;background:#eff6ff;color:#1e3a8a;margin-bottom:6px;min-height:2.2em}
+.status.warn{background:#fff7ed;color:#9a3412}
+.status.win{background:#f0fdf4;color:#166534}
+.status.bad{background:#fef2f2;color:#991b1b}
+.playbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.btn{border:1px solid #94a3b8;background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px;font:inherit;font-weight:650;cursor:pointer}
+.btn:hover{background:#f8fafc}
+.btn.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff;min-width:92px}
+.btn.primary:hover{background:#1e40af}
+.btn[aria-pressed="true"]{background:#0f172a;color:#fff;border-color:#0f172a}
+.btn:focus-visible,.pill:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
+.hint{font-size:12px;color:var(--muted);margin-left:auto}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eq{font-size:13px;margin-top:6px;padding:7px 9px;border-radius:8px;background:#f8fafc;border:1px solid var(--soft);font-variant-numeric:tabular-nums}
+.eq .ln{font-weight:700}
+.readouts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.metric{background:#f8fafc;border:1px solid var(--soft);border-radius:8px;padding:5px 8px;border-left:4px solid #94a3b8}
+.metric small{display:block;color:var(--muted);font-size:11.5px}
+.metric strong{font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mK{border-left-color:var(--K)}.mUg{border-left-color:var(--Ug)}.mEth{border-left-color:var(--Eth)}.mEm{border-left-color:var(--Em)}
+.quiz .q{border-top:1px solid var(--soft);padding:8px 0}
+.quiz .q:first-of-type{border-top:0}
+.quiz .qt{font-weight:650;margin-bottom:5px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer;text-align:left}
+.opt.right{border-color:var(--ok);background:#f0fdf4}
+.opt.wrong{border-color:var(--bad);background:#fef2f2}
+.fb{font-size:13px;margin-top:5px;min-height:1em}
+.try{font-size:12.5px;padding:4px 9px;margin-top:5px}
+details.teacher{font-size:13px}
+details.teacher summary{cursor:pointer;font-weight:700}
+details.teacher ul{margin:6px 0 0;padding-left:18px}
+.key{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-right:3px}
+@media (max-width:1100px){.readouts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.twocol{grid-template-columns:1fr}.side{order:2}.main{order:1}}
+@media (max-width:640px){#track{height:auto;aspect-ratio:1.45}}
+@media (max-width:520px){.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.sysbar{grid-template-columns:1fr}#lol,#graph{height:240px}header h1{font-size:16px}.hint{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐷 Coaster Auditor</h1>
+  <span class="sub">Kenny's Coaster Co.: The Energy Audit · AP Physics 1 · CED 3.3.A, 3.4.A–C</span>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+  <!-- ===================== SIDE CONTROLS ===================== -->
+  <aside class="side">
+    <section class="card">
+      <h2>1 · Pick a track</h2>
+      <div class="pills" role="radiogroup" aria-label="Track preset" id="presetPills">
+        <button class="pill" role="radio" data-preset="halfpipe">Half-Pipe</button>
+        <button class="pill" role="radio" data-preset="doublehill">Double Hill</button>
+        <button class="pill" role="radio" data-preset="loop">Loop-the-Loop</button>
+        <button class="pill" role="radio" data-preset="skijump">Ski Jump</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2 · Set up the ride</h2>
+      <div class="control">
+        <div class="lab"><label for="mN">Rider mass <i>m</i></label><small>10–200 kg</small></div>
+        <div class="pair"><input type="range" id="mR" min="10" max="200" step="1" aria-label="Rider mass slider"><input type="number" id="mN" min="10" max="200" step="1"><span class="unit">kg</span></div>
+      </div>
+      <div class="control">
+        <div class="lab"><label for="gN">Gravity <i>g</i></label><small>1.6–25 m/s²</small></div>
+        <div class="pair"><input type="range" id="gR" min="1.6" max="25" step="0.1" aria-label="Gravity slider"><input type="number" id="gN" min="1.6" max="25" step="0.1"><span class="unit">m/s²</span></div>
+      </div>
+      <div class="control">
+        <div class="lab"><label for="hN">Release height <i>h</i>₀</label><small id="hRange">m</small></div>
+        <div class="pair"><input type="range" id="hR" min="1" max="25" step="0.1" aria-label="Release height slider"><input type="number" id="hN" min="1" max="25" step="0.1"><span class="unit">m</span></div>
+      </div>
+      <div class="control">
+        <div class="lab"><label for="muN">Kinetic friction <i>μ</i><sub>k</sub> (Fric)</label><small>0–0.40</small></div>
+        <div class="pair"><input type="range" id="muR" min="0" max="0.4" step="0.01" aria-label="Kinetic friction slider"><input type="number" id="muN" min="0" max="0.4" step="0.01"><span class="unit"></span></div>
+      </div>
+      <div class="control">
+        <div class="lab"><label for="y0N">Zero-height reference <i>y</i>₀</label><small>−5–26 m</small></div>
+        <div class="pair"><input type="range" id="y0R" min="-5" max="26" step="0.1" aria-label="Zero-height reference slider"><input type="number" id="y0N" min="-5" max="26" step="0.1"><span class="unit">m</span></div>
+      </div>
+      <div class="info" id="trackInfo"></div>
+    </section>
+
+    <section class="card">
+      <h2>How to audit</h2>
+      <ol class="how">
+        <li>Pick a track and a <b>system</b>.</li>
+        <li>Press <b>▶ Play</b>. Watch the Energy Receipt.</li>
+        <li>Switch systems mid-ride: the physics never changes, only the bookkeeping does.</li>
+        <li>Drag the dashed <b>y = 0</b> line. Does Penny's speed care?</li>
+      </ol>
+    </section>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+    <section class="card sysbar">
+      <span class="lbl">3 · Choose the system ⭕</span>
+      <div class="syspills" role="radiogroup" aria-label="System choice" id="sysPills">
+        <button class="pill" role="radio" data-sys="rider">🐷 Rider only</button>
+        <button class="pill" role="radio" data-sys="re">🐷 + 🌎 Rider + Earth</button>
+        <button class="pill" role="radio" data-sys="ret">🐷 + 🌎 + 🛤️ Rider + Earth + Track</button>
+      </div>
+      <div class="sysdesc" id="sysDesc"></div>
+    </section>
+
+    <section class="card">
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="stage"><canvas id="track" aria-label="Animated roller coaster track with Penny the Pig"></canvas></div>
+      <div class="playbar">
+        <button class="btn primary" id="playBtn">▶ Play</button>
+        <button class="btn" id="stepBtn" title="Advance 1/30 s">⏭ Step</button>
+        <button class="btn" id="slowBtn" aria-pressed="false">🐢 Slow-Mo</button>
+        <button class="btn" id="resetBtn">↺ Reset</button>
+        <button class="btn" id="fbdBtn" aria-pressed="true">FBD: on</button>
+        <span class="hint">Drag the dashed y = 0 line ↕ · Space = play/pause</span>
+      </div>
+    </section>
+
+    <section class="readouts" id="readouts" aria-live="off">
+      <div class="metric"><small>Position <i>x</i></small><strong id="rx">0</strong></div>
+      <div class="metric"><small>Height <i>y</i></small><strong id="ry">0</strong></div>
+      <div class="metric"><small>Speed <i>v</i></small><strong id="rv">0</strong></div>
+      <div class="metric mK"><small><i>K</i></small><strong id="rK">0</strong></div>
+      <div class="metric mUg"><small><i>U</i><sub>g</sub> (rel. to <i>y</i>₀)</small><strong id="rUg">0</strong></div>
+      <div class="metric mEth"><small><i>E</i><sub>th</sub> (Fric)</small><strong id="rEth">0</strong></div>
+      <div class="metric mEm"><small><i>E</i><sub>mech</sub> = <i>K</i> + <i>U</i><sub>g</sub></small><strong id="rEm">0</strong></div>
+      <div class="metric mEm"><small><i>E</i><sub>sys</sub> (chosen system)</small><strong id="rEs">0</strong></div>
+      <div class="metric"><small><i>W</i><sub>ext</sub> (on system)</small><strong id="rW">0</strong></div>
+      <div class="metric"><small>Normal force <i>F</i><sub>n</sub></small><strong id="rFn">0</strong></div>
+    </section>
+
+    <div class="twocol">
+      <section class="card">
+        <h2>🧾 Energy Receipt (LOL bar chart)</h2>
+        <canvas id="lol" aria-label="LOL energy bar chart"></canvas>
+        <div class="eq" id="eq"></div>
+      </section>
+      <section class="card">
+        <h2>📈 Energy vs. position</h2>
+        <canvas id="graph" aria-label="Energy versus position graph"></canvas>
+        <div class="eq" style="font-size:12.5px">
+          <span class="key" style="background:#2563eb"></span><i>K</i> &nbsp;
+          <span class="key" style="background:#16a34a"></span><i>U</i><sub>g</sub> &nbsp;
+          <span class="key" style="background:#ea580c"></span><i>E</i><sub>th</sub> &nbsp;
+          <span class="key" style="background:#0f172a"></span><i>E</i><sub>mech</sub> &nbsp;·&nbsp; Penny's path traced as she rides. Look for the mirror image of <i>K</i> and <i>U</i><sub>g</sub>.
+        </div>
+      </section>
+    </div>
+
+    <section class="card quiz">
+      <h2>✅ Check Your Understanding</h2>
+      <div id="quiz"></div>
+    </section>
+
+    <section class="card">
+      <details class="teacher">
+        <summary>Teacher notes for Ken</summary>
+        <ul>
+          <li><b>Model:</b> Penny is a point mass on the track. Energy is the master variable: each step uses <i>K</i> = <i>K</i>₀ − <i>mg</i>Δ<i>y</i> − <i>μ</i><sub>k</sub><i>F</i><sub>n</sub>|Δ<i>s</i>|, so <i>K</i> + <i>U</i><sub>g</sub> + <i>E</i><sub>th</sub> holds exactly (to rounding) for every run.</li>
+          <li><b>Fn</b> = <i>m</i>(<i>g</i> cos θ + <i>v</i>²/<i>r</i>) toward the rider's side of the track. When Fn would go below 0, Penny leaves the track and becomes a projectile (only Fg acts). No Fc anywhere: the inward net force is just Fg + Fn.</li>
+          <li><b>Landings</b> (ski jump, airtime, or falling inside the loop): the track stops the velocity component perpendicular to it. That lost <i>K</i> goes into <i>E</i><sub>th</sub> (a "landing thump"), so the audit still balances.</li>
+          <li><b>Stopping rule:</b> at a turning point Penny stays put only if |tan θ| ≤ <i>μ</i><sub>k</sub> (we use <i>μ</i><sub>s</sub> = <i>μ</i><sub>k</sub> for simplicity).</li>
+          <li><b>Discussion hook:</b> freeze mid-ride and click all three systems. Same Penny, same speed, three different (correct) energy equations. Then drag <i>y</i>₀ to show <i>U</i><sub>g</sub> &lt; 0 while <i>v</i> doesn't budge.</li>
+          <li>Loop check: try <i>h</i>₀ = 14.9 m vs 15.0 m with <i>μ</i><sub>k</sub> = 0, then add a little Fric and show 15 m no longer works.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+</div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* =========================================================
+   Constants & colors
+   ========================================================= */
+var COL = { K: '#2563eb', Ug: '#16a34a', Us: '#7c3aed', Eth: '#ea580c', Em: '#0f172a',
+            W: '#0f172a', v: '#0891b2', Fg: '#111827', Fn: '#0369a1', Ff: '#c2410c',
+            track: '#334155', out: '#94a3b8' };
+var DS = 0.05;          // track resample spacing (m)
+var DT = 0.001;         // physics substep (s)
+var LOOP_R = 6;         // loop radius (m)
+var TAU = Math.PI * 2;
+var RES = 10;          // source-sampling multiplier (dense source → clean curvature after resampling)
+
+/* =========================================================
+   Track geometry
+   ========================================================= */
+function cosBlend(xa, ya, xb, yb, n) {
+  n *= RES; var a = [];
+  for (var i = 0; i <= n; i++) {
+    var t = i / n;
+    a.push([xa + (xb - xa) * t, ya + (yb - ya) * (1 - Math.cos(Math.PI * t)) / 2]);
+  }
+  return a;
+}
+function lineSeg(xa, ya, xb, yb, n) {
+  var a = [];
+  for (var i = 0; i <= n; i++) { var t = i / n; a.push([xa + (xb - xa) * t, ya + (yb - ya) * t]); }
+  return a;
+}
+// points (cx + R sin φ, cy − R cos φ) for φ from a0 to a1 (counter-clockwise starting at the bottom)
+function arcPts(cx, cy, R, a0, a1, n) {
+  n *= RES; var a = [];
+  for (var i = 0; i <= n; i++) { var p = a0 + (a1 - a0) * i / n; a.push([cx + R * Math.sin(p), cy - R * Math.cos(p)]); }
+  return a;
+}
+function concat() {
+  var out = [];
+  for (var k = 0; k < arguments.length; k++) {
+    var arr = arguments[k];
+    for (var i = (k === 0 ? 0 : 1); i < arr.length; i++) out.push(arr[i]);
+  }
+  return out;
+}
+
+// Build a uniformly arc-length–sampled track piece with tangent angle θ(s) and signed curvature κ(s).
+// The rider rides on the LEFT side of the direction of travel (+s): on top of a left→right track,
+// inside a counter-clockwise loop.
+function buildPiece(pts, startType, endType) {
+  var n = pts.length, cum = new Float64Array(n), i;
+  for (i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  var L = cum[n - 1], N = Math.max(3, Math.round(L / DS) + 1), ds = L / (N - 1);
+  var x = new Float64Array(N), y = new Float64Array(N), th = new Float64Array(N), k = new Float64Array(N);
+  var j = 0;
+  for (i = 0; i < N; i++) {
+    var s = Math.min(L, i * ds);
+    while (j < n - 2 && cum[j + 1] < s) j++;
+    var seg = cum[j + 1] - cum[j], f = seg > 0 ? (s - cum[j]) / seg : 0;
+    if (f < 0) f = 0; if (f > 1) f = 1;
+    x[i] = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f;
+    y[i] = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f;
+  }
+  for (i = 0; i < N; i++) {
+    var a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1);
+    var t = Math.atan2(y[b] - y[a], x[b] - x[a]);
+    if (i > 0) { while (t - th[i - 1] > Math.PI) t -= TAU; while (t - th[i - 1] < -Math.PI) t += TAU; }
+    th[i] = t;
+  }
+  for (i = 0; i < N; i++) {
+    var a2 = Math.max(0, i - 1), b2 = Math.min(N - 1, i + 1);
+    k[i] = (th[b2] - th[a2]) / ((b2 - a2) * ds);
+  }
+  var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (i = 0; i < N; i++) {
+    if (x[i] < minX) minX = x[i]; if (x[i] > maxX) maxX = x[i];
+    if (y[i] < minY) minY = y[i]; if (y[i] > maxY) maxY = y[i];
+  }
+  return { x: x, y: y, th: th, k: k, N: N, ds: ds, L: L, startType: startType, endType: endType,
+           minX: minX, maxX: maxX, minY: minY, maxY: maxY };
+}
+
+function at(p, s) {
+  var u = s / p.ds, i = Math.floor(u);
+  if (i < 0) i = 0; if (i > p.N - 2) i = p.N - 2;
+  var f = u - i; if (f < 0) f = 0; if (f > 1) f = 1;
+  return { x: p.x[i] + (p.x[i + 1] - p.x[i]) * f, y: p.y[i] + (p.y[i + 1] - p.y[i]) * f,
+           th: p.th[i] + (p.th[i + 1] - p.th[i]) * f, k: p.k[i] + (p.k[i + 1] - p.k[i]) * f };
+}
+function yAt(p, s) {
+  var u = s / p.ds, i = Math.floor(u);
+  if (i < 0) i = 0; if (i > p.N - 2) i = p.N - 2;
+  var f = u - i; if (f < 0) f = 0; if (f > 1) f = 1;
+  return p.y[i] + (p.y[i + 1] - p.y[i]) * f;
+}
+
+var PRESETS = {
+  halfpipe: {
+    name: 'Half-Pipe', hMin: 1, hMax: 25, hDef: 15, view: [-22, 22, -6, 28],
+    intro: 'Half-Pipe: release Penny and watch K and U_g trade back and forth. Turn up Fric (μ_k) and watch E_th grow.',
+    build: function () {
+      var pts = [];
+      for (var i = 0; i <= 80000; i++) { var x = -20 + 40 * i / 80000; pts.push([x, 26 * (x / 20) * (x / 20)]); }
+      return [buildPiece(pts, 'wall', 'wall')];
+    }
+  },
+  doublehill: {
+    name: 'Double Hill', hMin: 2, hMax: 25, hDef: 20, view: [-37, 87, -6, 28],
+    intro: 'Double Hill: Hill 2 is 15 m tall. Can Penny get over it? Predict first, then press Play.',
+    build: function () {
+      return [buildPiece(concat(cosBlend(-35, 26, 0, 0, 3500), cosBlend(0, 0, 30, 15, 3000),
+                                cosBlend(30, 15, 60, 0, 3000), lineSeg(60, 0, 85, 0, 500)), 'wall', 'station')];
+    }
+  },
+  loop: {
+    name: 'Loop-the-Loop', hMin: 1, hMax: 25, hDef: 18, view: [-42, 32, -6, 28],
+    intro: 'Loop-the-Loop (R = 6 m): to keep Fn ≥ 0 at the top, Penny needs v² ≥ gR there. Frictionless, that means h₀ ≥ 2.5R = 15 m.',
+    build: function () {
+      var R = LOOP_R;
+      return [buildPiece(concat(cosBlend(-40, 26, -10, 0, 3000), lineSeg(-10, 0, 0, 0, 200),
+                                arcPts(0, R, R, 0, TAU, 4000), lineSeg(0, 0, 30, 0, 600)), 'wall', 'station')];
+    }
+  },
+  skijump: {
+    name: 'Ski Jump / Drop-to-Flat', hMin: 10.5, hMax: 25, hDef: 22, view: [-42, 77, -6, 28],
+    intro: 'Ski Jump: in the air only gravity does work (K ↔ U_g). The landing thump turns some K into E_th.',
+    build: function () {
+      var A = buildPiece(concat(cosBlend(-40, 26, -6, 10, 3500), arcPts(-6, 18, 8, 0, Math.PI / 6, 400)), 'wall', 'free');
+      var B = buildPiece(concat(cosBlend(-3, 8.6, 30, 0, 3000), lineSeg(28, 0, 75, 0, 900)), 'free', 'station');
+      return [A, B];
+    }
+  }
+};
+var trackCache = {};
+function getPieces(key) { if (!trackCache[key]) trackCache[key] = PRESETS[key].build(); return trackCache[key]; }
+
+/* =========================================================
+   State
+   ========================================================= */
+var P = { m: 50, g: 9.8, h0: 18, mu: 0, y0: 0, preset: 'loop', sys: 'ret' };
+var pieces = [], S = null, hist = [];
+var running = false, slow = false, showFBD = true, dirty = true;
+var statusBase = { text: '', kind: '' };
+
+function reset() {
+  pieces = getPieces(P.preset);
+  var p = pieces[0], sRel = 0;
+  for (var i = 1; i < p.N; i++) {
+    if (p.y[i] <= P.h0) {
+      var f = (p.y[i - 1] - P.h0) / (p.y[i - 1] - p.y[i]);
+      sRel = (i - 1 + f) * p.ds;
+      break;
+    }
+  }
+  var yi = yAt(p, sRel);
+  S = {
+    mode: 'track', p: 0, s: sRel, d: 0, K: 0, Eth: 0, EthLand: 0,
+    xi: at(p, sRel).x, yi: yi,
+    x: 0, y: 0, vx: 0, vy: 0, Ef: 0, fang: 0, ft: 0, launchP: -1, launchS: 0,
+    t: 0, recT: 0, done: false, Fn: P.m * P.g * Math.cos(at(p, sRel).th), stuck: false,
+    loop: { state: 'pending', vtop2: 0, yFall: 0 }, lastTh: at(p, sRel).th
+  };
+  hist = [];
+  record();
+  setRunning(false);
+  setStatus(PRESETS[P.preset].intro, '');
+  updateTrackInfo();
+  dirty = true;
+}
+
+/* =========================================================
+   Physics
+   ========================================================= */
+function staticHold(q) {
+  // At rest: can friction hold Penny? (μs taken equal to μ_k.) Requires the track to push (cos θ > 0).
+  var sn = Math.sin(q.th), cs = Math.cos(q.th);
+  return cs > 0 && Math.abs(sn) <= P.mu * cs + 1e-12;
+}
+
+function stepTrack(dt) {
+  var m = P.m, g = P.g, mu = P.mu;
+  var p = pieces[S.p], q = at(p, S.s);
+  var sn = Math.sin(q.th), cs = Math.cos(q.th);
+
+  if (S.K <= 0) {                 // at rest
+    S.K = 0;
+    if (cs < 0) { launch(0, 'fall'); return; }
+    if (staticHold(q)) { settle(); return; }
+    S.d = sn > 0 ? -1 : 1;         // start downhill
+  }
+  var v = S.d * Math.sqrt(2 * S.K / m);
+  var Fn = m * (g * cs + v * v * q.k);
+  // detach when Fn < 0 (tiny tolerance absorbs discretization error so h₀ = 2.5R exactly just clears)
+  if (Fn < -1e-3 * m * g) { S.Fn = 0; launch(v, 'detach'); return; }
+  if (Fn < 0) Fn = 0;
+  S.Fn = Fn;
+
+  var a = -g * sn - S.d * mu * Fn / m;
+  var tt = dt, turning = false;
+  if (a * S.d < 0) { var ts = Math.abs(v / a); if (ts < dt) { tt = ts; turning = true; } }
+  var dsx = v * tt + 0.5 * a * tt * tt;
+  if (dsx * S.d < 0) dsx = 0;
+
+  var s0 = S.s, yStart = q.y, K0 = S.K, s1 = s0 + dsx, hitEnd = 0;
+  if (s1 > p.L) { s1 = p.L; hitEnd = 1; } else if (s1 < 0) { s1 = 0; hitEnd = -1; }
+
+  function Kat(s) { return K0 - m * g * (yAt(p, s) - yStart) - mu * Fn * Math.abs(s - s0); }
+  var K1 = Kat(s1);
+  if (K1 < 0) {                    // energy says Penny can't get that far: find the turning point
+    var lo = s0, hi = s1;
+    for (var it = 0; it < 48; it++) { var mid = 0.5 * (lo + hi); if (Kat(mid) >= 0) lo = mid; else hi = mid; }
+    s1 = lo; K1 = Math.max(0, Kat(lo)); turning = true; hitEnd = 0;
+  }
+  S.Eth += mu * Fn * Math.abs(s1 - s0);
+  S.s = s1; S.K = K1;
+
+  // loop-the-loop: detect passing the top (θ crosses π on the loop)
+  var q1 = at(p, s1);
+  if (P.preset === 'loop' && S.loop.state === 'pending' && S.lastTh < Math.PI && q1.th >= Math.PI) {
+    S.loop.state = 'cleared'; S.loop.vtop2 = 2 * S.K / m;
+    setStatus('✔ Penny is over the top! v² = ' + fmt(S.loop.vtop2, 1) + ' m²/s² ≥ gR = ' + fmt(g * LOOP_R, 1) + ' m²/s², so Fn ≥ 0 the whole way.', 'win');
+  }
+  S.lastTh = q1.th;
+
+  if (hitEnd !== 0) {
+    var type = hitEnd > 0 ? p.endType : p.startType;
+    if (type === 'station') {
+      finish('🎉 Penny reached the station at v = ' + fmt(Math.sqrt(2 * S.K / m), 2) + ' m/s. Audit complete!', 'win');
+    } else {
+      launch(S.d * Math.sqrt(2 * S.K / m), type === 'free' ? 'lip' : 'detach');
+    }
+    return;
+  }
+  if (turning) {
+    if (staticHold(q1)) { settle(); return; }
+    S.d = Math.sin(q1.th) > 0 ? -1 : 1;
+  }
+}
+
+function settle() {
+  S.Eth += S.K; S.K = 0; S.stuck = true;
+  S.Fn = P.m * P.g * Math.cos(at(pieces[S.p], S.s).th);
+  if (S.t === 0) finish('🧲 Friction holds Penny at the release point: the slope there is too gentle (|tan θ| ≤ μ_k). Lower μ_k or change h₀.', 'warn');
+  else if (P.mu > 0) finish('🔥 Fric wins! Penny comes to rest. All the "missing" mechanical energy is now E_th.', 'warn');
+  else finish('Penny is at rest on flat track.', 'warn');
+}
+
+function finish(msg, kind) {
+  S.done = true; record(); setRunning(false); setStatus(msg, kind);
+}
+
+function launch(v, why) {
+  var p = pieces[S.p], q = at(p, S.s);
+  S.mode = 'flight';
+  S.x = q.x; S.y = q.y;
+  S.vx = v * Math.cos(q.th); S.vy = v * Math.sin(q.th);
+  S.Ef = S.K + P.m * P.g * S.y;           // mechanical energy during flight (absolute height)
+  S.fang = q.th; S.ft = 0; S.launchP = S.p; S.launchS = S.s;
+  S.Fn = 0;
+  if (P.preset === 'loop' && S.loop.state === 'pending' && q.th > 0.2 && q.th < TAU - 0.2 && why !== 'lip') {
+    S.loop.state = 'fell'; S.loop.yFall = q.y;
+    setStatus('✖ Fn hit 0 at y = ' + fmt(q.y, 1) + ' m. Penny lost contact and fell inside the loop! She needs v² ≥ gR at the top (h₀ ≥ 2.5R frictionless).', 'bad');
+  } else if (why === 'lip') {
+    setStatus('🚀 Liftoff! In the air only Fg acts: K ↔ U_g, E_th frozen.', '');
+  } else {
+    setStatus('🎢 Airtime! Fn dropped to 0, so Penny leaves the track. Now only Fg acts.', 'warn');
+  }
+}
+
+function findCrossing(x0, y0, x1, y1) {
+  var best = null;
+  var bx0 = Math.min(x0, x1) - 1e-9, bx1 = Math.max(x0, x1) + 1e-9, by0 = Math.min(y0, y1) - 1e-9, by1 = Math.max(y0, y1) + 1e-9;
+  var rx = x1 - x0, ry = y1 - y0;
+  for (var pi = 0; pi < pieces.length; pi++) {
+    var p = pieces[pi];
+    if (bx1 < p.minX || bx0 > p.maxX || by1 < p.minY || by0 > p.maxY) continue;
+    for (var i = 0; i < p.N - 1; i++) {
+      var ax = p.x[i], ay = p.y[i], cx = p.x[i + 1], cy = p.y[i + 1];
+      if (Math.max(ax, cx) < bx0 || Math.min(ax, cx) > bx1 || Math.max(ay, cy) < by0 || Math.min(ay, cy) > by1) continue;
+      var sx = cx - ax, sy = cy - ay;
+      var crossSR = sx * ry - sy * rx;        // < 0 → moving from the rider side to the back side
+      if (crossSR >= 0) continue;
+      var denom = rx * sy - ry * sx;
+      if (Math.abs(denom) < 1e-15) continue;
+      var qx = ax - x0, qy = ay - y0;
+      var t = (qx * sy - qy * sx) / denom, u = (qx * ry - qy * rx) / denom;
+      if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+      var sHit = (i + u) * p.ds;
+      if (pi === S.launchP && S.ft < 0.05 && Math.abs(sHit - S.launchS) < 0.6) continue;
+      if (!best || t < best.t) best = { t: t, p: pi, s: sHit };
+    }
+  }
+  return best;
+}
+
+function stepFlight(dt) {
+  var g = P.g, m = P.m;
+  var x0 = S.x, y0 = S.y, vy0 = S.vy;
+  var x1 = x0 + S.vx * dt, y1 = y0 + vy0 * dt - 0.5 * g * dt * dt, vy1 = vy0 - g * dt;
+  S.ft += dt;
+  var hit = findCrossing(x0, y0, x1, y1);
+  if (hit) { land(hit, S.vx, vy0 + (vy1 - vy0) * hit.t); return; }
+  S.x = x1; S.y = y1; S.vy = vy1;
+  S.K = Math.max(0, S.Ef - m * g * S.y);
+  var v = PRESETS[P.preset].view;
+  if (S.x < v[0] - 8 || S.x > v[1] + 8 || S.y < v[2] - 15) {
+    finish('🐷💨 Penny flew off the map! (Try a lower h₀.)', 'bad');
+  }
+}
+
+function land(hit, vx, vy) {
+  var m = P.m, g = P.g, p = pieces[hit.p], q = at(p, hit.s);
+  var Ktot = S.Ef - m * g * q.y;           // energy master: K just before impact
+  if (Ktot < 0) Ktot = 0;
+  var sp = Math.hypot(vx, vy), c = sp > 0 ? (vx * Math.cos(q.th) + vy * Math.sin(q.th)) / sp : 0;
+  var Kt = Ktot * c * c, loss = Ktot - Kt;
+  S.Eth += loss; S.EthLand += loss;
+  S.mode = 'track'; S.p = hit.p; S.s = hit.s; S.K = Kt; S.d = c >= 0 ? 1 : -1;
+  S.lastTh = q.th;
+  var w = '💥 Landing thump! ' + fmt(loss, 0) + ' J of K → E_th (the track stops Penny\'s motion into it).';
+  if (S.loop.state === 'fell') w = '✖ Penny fell and slammed back onto the loop. ' + fmt(loss, 0) + ' J of K → E_th. Try h₀ ≥ 2.5R.';
+  setStatus(w, S.loop.state === 'fell' ? 'bad' : 'warn');
+}
+
+function stepOnce(dt) {
+  if (S.done) return;
+  if (S.mode === 'track') stepTrack(dt); else stepFlight(dt);
+  S.t += dt;
+}
+
+function advance(T) {
+  var n = Math.max(1, Math.ceil(T / DT)), h = T / n;
+  for (var i = 0; i < n && !S.done; i++) {
+    stepOnce(h);
+    if (S.t - S.recT >= 0.02) record();
+  }
+  dirty = true;
+}
+
+function getPos() {
+  if (S.mode === 'track') {
+    var q = at(pieces[S.p], S.s);
+    var v = (S.K > 0 ? S.d : 0) * Math.sqrt(2 * S.K / P.m);
+    return { x: q.x, y: q.y, th: q.th, v: Math.abs(v), vx: v * Math.cos(q.th), vy: v * Math.sin(q.th), track: true };
+  }
+  return { x: S.x, y: S.y, th: S.fang, v: Math.sqrt(2 * S.K / P.m), vx: S.vx, vy: S.vy, track: false };
+}
+
+function record() {
+  var pos = getPos();
+  hist.push({ x: pos.x, y: pos.y, K: S.K, Eth: S.Eth });
+  if (hist.length > 8000) hist.splice(0, hist.length - 8000);
+  S.recT = S.t;
+}
+
+/* =========================================================
+   Energy bookkeeping for the chosen system
+   ========================================================= */
+function stats() {
+  var m = P.m, g = P.g, pos = getPos();
+  var Ug = m * g * (pos.y - P.y0), Ugi = m * g * (S.yi - P.y0);
+  var K = S.K, Eth = S.Eth, r = { pos: pos, K: K, Ug: Ug, Eth: Eth, Ki: 0, Ugi: Ugi, Em: K + Ug };
+  var Wg = -m * g * (pos.y - S.yi), Wtrack = -Eth;
+  if (P.sys === 'rider') {
+    r.inUg = false; r.inEth = false; r.Es = K; r.Esi = 0; r.W = Wg + Wtrack; r.Wg = Wg; r.Wt = Wtrack;
+  } else if (P.sys === 're') {
+    r.inUg = true; r.inEth = false; r.Es = K + Ug; r.Esi = Ugi; r.W = Wtrack; r.Wg = 0; r.Wt = Wtrack;
+  } else {
+    r.inUg = true; r.inEth = true; r.Es = K + Ug + Eth; r.Esi = Ugi; r.W = 0; r.Wg = 0; r.Wt = 0;
+  }
+  return r;
+}
+function eRange() {
+  var m = P.m, g = P.g, ymin = Infinity;
+  for (var i = 0; i < pieces.length; i++) ymin = Math.min(ymin, pieces[i].minY);
+  var top = S ? S.yi : P.h0;
+  var lo = Math.min(0, m * g * (ymin - P.y0)), hi = Math.max(m * g * (top - ymin), m * g * (top - P.y0), 1);
+  var pad = 0.08 * (hi - lo);
+  return { lo: lo < 0 ? lo - pad : 0, hi: hi + pad };
+}
+
+/* =========================================================
+   Formatting helpers
+   ========================================================= */
+function fmt(v, d) {
+  if (!isFinite(v)) return '—';
+  var s = v.toFixed(d);
+  if (/^-0(\.0+)?$/.test(s)) s = s.slice(1);
+  return s.replace('-', '−');
+}
+function fmtJ(v) {
+  var a = Math.abs(v), s;
+  if (a < 0.05) return '0 J';
+  if (a >= 1000) s = Math.round(v).toLocaleString('en-US');
+  else if (a >= 100) s = v.toFixed(0);
+  else s = v.toFixed(1);
+  return s.replace('-', '−') + ' J';
+}
+function fmtJs(v) { // signed, for equations
+  return (v < -0.05 ? '(' + fmtJ(v).replace(' J', '') + ')' : fmtJ(v).replace(' J', ''));
+}
+// internal strings only: turn "U_g" / "E_th" / "μ_k" into proper subscripts
+function subify(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/_([a-z]+(?:,[a-z]+)?)/g, '<sub>$1</sub>'); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+// draw text where "_xyz" renders as a subscript, e.g. "U_g,i", "E_th", "W_ext"
+function subText(ctx, str, x, y, align, size, weight) {
+  size = size || 12; weight = weight || '600';
+  var k = str.indexOf('_'), main = k < 0 ? str : str.slice(0, k), sub = k < 0 ? '' : str.slice(k + 1);
+  ctx.font = weight + ' ' + size + 'px system-ui,-apple-system,Segoe UI,sans-serif';
+  var w1 = ctx.measureText(main).width;
+  ctx.font = weight + ' ' + Math.round(size * 0.72) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
+  var w2 = sub ? ctx.measureText(sub).width : 0;
+  var total = w1 + w2, x0 = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+  var oldAlign = ctx.textAlign; ctx.textAlign = 'left';
+  ctx.font = weight + ' ' + size + 'px system-ui,-apple-system,Segoe UI,sans-serif';
+  ctx.fillText(main, x0, y);
+  if (sub) { ctx.font = weight + ' ' + Math.round(size * 0.72) + 'px system-ui,-apple-system,Segoe UI,sans-serif'; ctx.fillText(sub, x0 + w1, y + size * 0.28); }
+  ctx.textAlign = oldAlign;
+  return total;
+}
+
+/* =========================================================
+   Canvas plumbing
+   ========================================================= */
+function prep(cv) {
+  var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  var W = cv.clientWidth || 300, H = cv.clientHeight || 200;
+  var bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic';
+  return { ctx: ctx, W: W, H: H };
+}
+function arrow(ctx, x0, y0, x1, y1, color, width) {
+  var dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
+  if (L < 2) return;
+  var ux = dx / L, uy = dy / L, hl = Math.min(10, L * 0.45), hw = hl * 0.55;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width || 2.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * hl * 0.8, y1 - uy * hl * 0.8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * hl - uy * hw, y1 - uy * hl + ux * hw);
+  ctx.lineTo(x1 - ux * hl + uy * hw, y1 - uy * hl - ux * hw); ctx.closePath(); ctx.fill();
+}
+
+var cvT = document.getElementById('track'), cvL = document.getElementById('lol'), cvG = document.getElementById('graph');
+
+function viewTf(W, H) {
+  var v = PRESETS[P.preset].view, padL = 30, padR = 10, padT = 8, padB = 8;
+  var s = Math.min((W - padL - padR) / (v[1] - v[0]), (H - padT - padB) / (v[3] - v[2]));
+  var ox = padL + ((W - padL - padR) - s * (v[1] - v[0])) / 2;
+  var oy = padT + ((H - padT - padB) - s * (v[3] - v[2])) / 2;
+  return {
+    s: s, v: v,
+    X: function (x) { return ox + (x - v[0]) * s; },
+    Y: function (y) { return oy + (v[3] - y) * s; },
+    invY: function (py) { return v[3] - (py - oy) / s; },
+    left: ox, right: ox + s * (v[1] - v[0]), top: oy, bottom: oy + s * (v[3] - v[2])
+  };
+}
+
+/* ---------------- Track canvas ---------------- */
+function drawTrack() {
+  var c = prep(cvT), ctx = c.ctx, W = c.W, H = c.H, T = viewTf(W, H);
+  // sky
+  var gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#f0f9ff'); gr.addColorStop(1, '#ffffff');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  // ground (y < 0)
+  ctx.fillStyle = '#ece8e1'; ctx.fillRect(0, T.Y(0), W, H - T.Y(0));
+  ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, T.Y(0)); ctx.lineTo(W, T.Y(0)); ctx.stroke();
+  // height scale
+  ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#cbd5e1'; ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'right';
+  for (var yy = -5; yy <= 25; yy += 5) {
+    var py = T.Y(yy); ctx.beginPath(); ctx.moveTo(T.left - 4, py); ctx.lineTo(T.left, py); ctx.stroke();
+    ctx.fillText(yy + ' m', T.left - 6 < 26 ? 27 : T.left - 6, py + 4);
+  }
+  // supports
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+  pieces.forEach(function (p) {
+    var step = Math.max(1, Math.round(3 / p.ds));
+    for (var i = 0; i < p.N; i += step) {
+      if (p.y[i] > 0.6 && Math.cos(p.th[i]) > 0.5 && Math.sin(p.th[i]) > -0.95) {
+        ctx.beginPath(); ctx.moveTo(T.X(p.x[i]), T.Y(p.y[i]) + 3); ctx.lineTo(T.X(p.x[i]), T.Y(Math.max(0, T.v[2]))); ctx.stroke();
+      }
+    }
+  });
+  // track
+  pieces.forEach(function (p) {
+    ctx.strokeStyle = COL.track; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (var i = 0; i < p.N; i += 2) { var X = T.X(p.x[i]), Y = T.Y(p.y[i]); if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); }
+    ctx.lineTo(T.X(p.x[p.N - 1]), T.Y(p.y[p.N - 1]));
+    ctx.stroke();
+    if (p.endType === 'station') {
+      var ex = T.X(p.x[p.N - 1]), ey = T.Y(p.y[p.N - 1]);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(ex - 2, ey - 26, 3, 26);
+      ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.moveTo(ex + 1, ey - 26); ctx.lineTo(ex + 16, ey - 21); ctx.lineTo(ex + 1, ey - 16); ctx.fill();
+      ctx.fillStyle = '#334155'; ctx.font = '600 11px system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.fillText('station', ex - 6, ey - 8);
+    }
+  });
+  // loop guide
+  if (P.preset === 'loop') {
+    var hmin = 2.5 * LOOP_R;
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(T.X(-42), T.Y(hmin)); ctx.lineTo(T.X(-14), T.Y(hmin)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#6d28d9'; ctx.textAlign = 'left'; ctx.font = '600 11px system-ui,sans-serif';
+    ctx.fillText('2.5R = 15 m (frictionless minimum)', T.X(-13.5), T.Y(hmin) + 4);
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(T.X(0), T.Y(LOOP_R)); ctx.lineTo(T.X(LOOP_R), T.Y(LOOP_R)); ctx.stroke();
+    ctx.fillStyle = '#475569'; ctx.textAlign = 'center'; ctx.fillText('R = 6 m', T.X(LOOP_R / 2), T.Y(LOOP_R) - 4);
+  }
+  if (P.preset === 'doublehill') {
+    ctx.fillStyle = '#475569'; ctx.textAlign = 'center'; ctx.font = '600 11px system-ui,sans-serif';
+    ctx.fillText('Hill 2: 15 m', T.X(30), T.Y(15) - 8);
+  }
+  // release height marker
+  var rx = T.X(S.xi), ry = T.Y(S.yi);
+  ctx.setLineDash([3, 3]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, T.Y(0)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#334155'; ctx.font = '600 11px system-ui,sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('h₀ = ' + fmt(S.yi, 1) + ' m', rx + 5, ry - 12);
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(rx, ry, 3.5, 0, TAU); ctx.fill(); ctx.stroke();
+
+  // y0 reference line
+  var y0clamped = clamp(P.y0, T.v[2], T.v[3]), py0 = T.Y(y0clamped);
+  ctx.setLineDash([9, 6]); ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(T.left, py0); ctx.lineTo(W - 4, py0); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font = '700 11px system-ui,sans-serif';
+  var y0txt = '↕ y = 0 line (y₀ = ' + fmt(P.y0, 1) + ' m)', y0w = ctx.measureText(y0txt).width + 14;
+  var y0by = py0 + 26 > H ? py0 - 24 : py0 + 4;
+  ctx.fillStyle = '#16a34a'; ctx.fillRect(W - y0w - 6, y0by, y0w, 19);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+  ctx.fillText(y0txt, W - 6 - y0w / 2, y0by + 13.5);
+
+  // trail
+  if (hist.length > 1) {
+    ctx.strokeStyle = 'rgba(236,72,153,0.35)'; ctx.lineWidth = 2; ctx.beginPath();
+    var start = Math.max(0, hist.length - 400);
+    for (var i = start; i < hist.length; i++) { var hx = T.X(hist[i].x), hy = T.Y(hist[i].y); if (i === start) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy); }
+    ctx.stroke();
+  }
+
+  // Penny
+  var pos = getPos(), st = stats();
+  var sx = T.X(pos.x), sy = T.Y(pos.y), ang = pos.th;
+  ctx.save(); ctx.translate(sx, sy); ctx.rotate(-ang);
+  // cart
+  ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(-8, -3, 3, 0, TAU); ctx.arc(8, -3, 3, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.rect(-14, -14, 28, 9); ctx.fill(); ctx.stroke();
+  // pig
+  ctx.fillStyle = '#f9a8d4'; ctx.strokeStyle = '#db2777'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(-5, -27); ctx.lineTo(-8, -34); ctx.lineTo(-1, -29); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(4, -28); ctx.lineTo(6, -35); ctx.lineTo(9, -27); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(1, -20, 9, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.ellipse(8, -18, 4, 3, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#831843'; ctx.beginPath(); ctx.arc(7, -18, 0.8, 0, TAU); ctx.arc(9.2, -18, 0.8, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(3, -23, 1.3, 0, TAU); ctx.fill();
+  ctx.restore();
+  // centre of mass on screen
+  // local (0,-16) rotated by -ang → screen offset (−16 sin ang, −16 cos ang)
+  var cmx = sx - 16 * Math.sin(ang), cmy = sy - 16 * Math.cos(ang);
+
+  // velocity vector
+  if (pos.v > 0.01) {
+    var vl = Math.min(130, 5 * pos.v), sp = Math.hypot(pos.vx, pos.vy) || 1;
+    var vex = cmx + vl * pos.vx / sp, vey = cmy - vl * pos.vy / sp;
+    arrow(ctx, cmx, cmy, vex, vey, COL.v, 3);
+    ctx.fillStyle = COL.v; ctx.font = '700 12px system-ui,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('v = ' + fmt(pos.v, 1) + ' m/s', vex + 10 * pos.vx / sp, vey - 10 * pos.vy / sp - 4);
+  }
+  // FBD
+  if (showFBD) {
+    var mg = P.m * P.g, sc = 42 / mg;
+    arrow(ctx, cmx, cmy, cmx, cmy + 42, COL.Fg, 2.5);
+    ctx.fillStyle = COL.Fg; ctx.font = '700 12px system-ui,sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('Fg', cmx + 5, cmy + 44);
+    if (pos.track) {
+      var nx = -Math.sin(ang), ny = Math.cos(ang);       // world normal (toward rider side)
+      var Fn = S.Fn, Ln = Math.min(140, Fn * sc);
+      if (Ln > 1) {
+        arrow(ctx, cmx, cmy, cmx + nx * Ln, cmy - ny * Ln, COL.Fn, 2.5);
+        ctx.fillStyle = COL.Fn; ctx.fillText('Fn', cmx + nx * Ln + 4, cmy - ny * Ln - 2);
+      }
+      var Ff = 0, fdir = 0;
+      if (S.stuck) { Ff = mg * Math.sin(ang); fdir = Ff > 0 ? 1 : -1; Ff = Math.abs(Ff); }
+      else if (P.mu > 0 && pos.v > 1e-6) { Ff = P.mu * Fn; fdir = -S.d; }
+      var Lf = Math.min(140, Ff * sc);
+      if (Lf > 1 && fdir !== 0) {
+        var tx = Math.cos(ang) * fdir, ty = Math.sin(ang) * fdir;
+        arrow(ctx, cmx, cmy, cmx + tx * Lf, cmy - ty * Lf, COL.Ff, 2.5);
+        ctx.fillStyle = COL.Ff; ctx.fillText('Ff', cmx + tx * Lf + 4, cmy - ty * Lf + 12);
+      }
+    }
+  }
+  // system badge
+  var sysName = P.sys === 'rider' ? 'System: Rider only' : P.sys === 're' ? 'System: Rider + Earth' : 'System: Rider + Earth + Track';
+  ctx.font = '700 12px system-ui,sans-serif'; var bw = ctx.measureText(sysName).width + 16;
+  ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.fillRect(T.left + 6, 6, bw, 22);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(sysName, T.left + 14, 21);
+  ctx.fillStyle = '#334155'; ctx.font = '600 11px system-ui,sans-serif';
+  ctx.fillText('t = ' + fmt(S.t, 2) + ' s' + (slow ? '  (slow-mo ×¼)' : ''), T.left + 8, 42);
+  if (P.y0 < T.v[2] || P.y0 > T.v[3]) {
+    ctx.fillStyle = '#16a34a'; ctx.fillText('(y₀ is off-screen)', T.left + 8, 56);
+  }
+}
+
+/* ---------------- LOL bar chart ---------------- */
+function drawLOL() {
+  var c = prep(cvL), ctx = c.ctx, W = c.W, H = c.H, st = stats(), R = eRange();
+  var top = 34, bot = H - 30;
+  var Y = function (E) { return top + (R.hi - E) / (R.hi - R.lo) * (bot - top); };
+  var y0 = Y(0);
+  var leftW = W * 0.33, midW = W * 0.27, rightX = leftW + midW, rightW = W - rightX;
+
+  function group(x0, w, title, bars) {
+    ctx.fillStyle = '#0f172a'; subText(ctx, title, x0 + w / 2, 16, 'center', 12, '700');
+    var n = bars.length, slot = (w - 8) / n, bwid = Math.min(36, slot * 0.62);
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + 2, y0); ctx.lineTo(x0 + w - 4, y0); ctx.stroke();
+    bars.forEach(function (b, i) {
+      var cx = x0 + 4 + slot * (i + 0.5), yv = Y(b.v), yTop = Math.min(y0, yv), h = Math.abs(yv - y0);
+      if (b.inside) {
+        ctx.fillStyle = b.c; ctx.fillRect(cx - bwid / 2, yTop, bwid, Math.max(h, 0.5));
+      } else {
+        ctx.fillStyle = '#f1f5f9'; ctx.fillRect(cx - bwid / 2, yTop, bwid, h);
+        ctx.setLineDash([3, 3]); ctx.strokeStyle = COL.out; ctx.strokeRect(cx - bwid / 2, yTop, bwid, h); ctx.setLineDash([]);
+      }
+      ctx.fillStyle = b.inside ? '#0f172a' : COL.out;
+      var lblY = b.v >= 0 ? yTop - 4 : yTop + h + 12;
+      ctx.font = '600 10.5px system-ui,sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(b.inside ? fmtJ(b.v).replace(' J', '') : 'outside', cx, lblY);
+      ctx.fillStyle = b.inside ? b.c : COL.out;
+      subText(ctx, b.lab, cx, H - 12, 'center', 12, '700');
+    });
+  }
+  group(0, leftW, 'Initial (release)', [
+    { lab: 'K_i', v: st.Ki, c: COL.K, inside: true },
+    { lab: 'U_g,i', v: st.Ugi, c: COL.Ug, inside: st.inUg },
+    { lab: 'E_sys,i', v: st.Esi, c: COL.Em, inside: true }
+  ]);
+  group(rightX, rightW, 'Now', [
+    { lab: 'K', v: st.K, c: COL.K, inside: true },
+    { lab: 'U_g', v: st.Ug, c: COL.Ug, inside: st.inUg },
+    { lab: 'E_th', v: st.Eth, c: COL.Eth, inside: st.inEth },
+    { lab: 'E_sys', v: st.Es, c: COL.Em, inside: true }
+  ]);
+  // system circle
+  var cx = leftW + midW / 2, cy = top + (bot - top) * 0.42, r = Math.max(26, Math.min(midW / 2 - 6, (bot - top) * 0.36));
+  ctx.setLineDash([6, 4]); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.8;
+  ctx.fillStyle = 'rgba(248,250,252,0.95)';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center';
+  ctx.font = '700 10.5px system-ui,sans-serif'; ctx.fillText('SYSTEM', cx, cy - r * 0.5);
+  var who = P.sys === 'rider' ? ['🐷 Penny'] : P.sys === 're' ? ['🐷 Penny', '🌎 Earth'] : ['🐷 Penny', '🌎 Earth', '🛤️ Track'];
+  if (r < 48) who = [P.sys === 'rider' ? '🐷' : P.sys === 're' ? '🐷🌎' : '🐷🌎🛤️'];
+  ctx.font = '600 11px system-ui,sans-serif';
+  who.forEach(function (w, i) { ctx.fillText(w, cx, cy - r * 0.18 + i * 13); });
+  var stores = P.sys === 'rider' ? 'K' : P.sys === 're' ? 'K, U_g' : 'K, U_g, E_th';
+  ctx.fillStyle = '#475569'; subStores(ctx, stores, cx, cy - r * 0.18 + who.length * 13 + 2);
+  // W_ext arrow (black arrows cross the system boundary)
+  var ay0 = cy + r + 4, Wv = st.W;
+  if (Math.abs(Wv) >= 0.05) {
+    if (Wv > 0) arrow(ctx, cx, ay0 + 26, cx, ay0 - 2, COL.W, 3);
+    else arrow(ctx, cx, ay0 - 8, cx, ay0 + 24, COL.W, 3);
+    ctx.fillStyle = '#0f172a';
+    var wlabel = 'W_ext';
+    subText(ctx, wlabel, cx - 4, ay0 + 40, 'right', 12, '700');
+    ctx.font = '700 12px system-ui,sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(' = ' + fmtJ(Wv), cx - 4, ay0 + 40);
+    ctx.font = '600 10px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#475569';
+    ctx.fillText(Wv > 0 ? 'energy IN' : 'energy OUT', cx + 30, ay0 + 14);
+  } else {
+    ctx.fillStyle = '#0f172a'; subText(ctx, 'W_ext', cx - 4, ay0 + 22, 'right', 12, '700');
+    ctx.font = '700 12px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillText(' = 0', cx - 4, ay0 + 22);
+    ctx.font = '600 10px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#475569';
+    ctx.fillText('nothing crosses', cx, ay0 + 36);
+  }
+}
+function subStores(ctx, list, cx, y) {
+  // render "K, U_g, E_th" with subscripts, centered
+  var parts = list.split(', '), widths = [], total = 0, sep = 8;
+  ctx.font = '600 11px system-ui,sans-serif';
+  parts.forEach(function (p) { var w = measureSub(ctx, p, 11); widths.push(w); total += w; });
+  total += sep * (parts.length - 1);
+  var x = cx - total / 2;
+  parts.forEach(function (p, i) { subText(ctx, p + (i < parts.length - 1 ? ',' : ''), x, y, 'left', 11, '600'); x += widths[i] + sep; });
+}
+function measureSub(ctx, str, size) {
+  var k = str.indexOf('_'), main = k < 0 ? str : str.slice(0, k), sub = k < 0 ? '' : str.slice(k + 1);
+  ctx.font = '600 ' + size + 'px system-ui,sans-serif'; var w = ctx.measureText(main).width;
+  ctx.font = '600 ' + Math.round(size * 0.72) + 'px system-ui,sans-serif'; if (sub) w += ctx.measureText(sub).width;
+  return w;
+}
+
+/* ---------------- Energy vs position graph ---------------- */
+function drawGraph() {
+  var c = prep(cvG), ctx = c.ctx, W = c.W, H = c.H, R = eRange(), v = PRESETS[P.preset].view;
+  var L = 58, Rr = 10, Tp = 10, B = 34;
+  var X = function (x) { return L + (x - v[0]) / (v[1] - v[0]) * (W - L - Rr); };
+  var Y = function (E) { return Tp + (R.hi - E) / (R.hi - R.lo) * (H - Tp - B); };
+  // grid & ticks
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '11px system-ui,sans-serif';
+  var span = R.hi - R.lo, stepE = niceStep(span / 5);
+  ctx.textAlign = 'right';
+  for (var e = Math.ceil(R.lo / stepE) * stepE; e <= R.hi; e += stepE) {
+    var py = Y(e); ctx.beginPath(); ctx.moveTo(L, py); ctx.lineTo(W - Rr, py); ctx.stroke();
+    ctx.fillText(shortJ(e), L - 5, py + 4);
+  }
+  ctx.textAlign = 'center';
+  var stepX = niceStep((v[1] - v[0]) / 6);
+  for (var x = Math.ceil(v[0] / stepX) * stepX; x <= v[1]; x += stepX) {
+    var px = X(x); ctx.beginPath(); ctx.moveTo(px, Tp); ctx.lineTo(px, H - B); ctx.stroke();
+    ctx.fillText(fmt(x, 0), px, H - B + 14);
+  }
+  ctx.fillStyle = '#334155'; ctx.font = '600 11.5px system-ui,sans-serif';
+  ctx.fillText('x (m)', (L + W - Rr) / 2, H - 5);
+  ctx.save(); ctx.translate(12, (Tp + H - B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('Energy (J)', 0, 0); ctx.restore();
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - Rr, Y(0)); ctx.stroke();
+
+  var mg = P.m * P.g, y0 = P.y0;
+  var series = [
+    { c: COL.Eth, f: function (h) { return h.Eth; }, w: 2.2 },
+    { c: COL.Ug, f: function (h) { return mg * (h.y - y0); }, w: 2.2 },
+    { c: COL.K, f: function (h) { return h.K; }, w: 2.2 },
+    { c: COL.Em, f: function (h) { return h.K + mg * (h.y - y0); }, w: 2.2, dash: [6, 4] }
+  ];
+  ctx.save(); ctx.beginPath(); ctx.rect(L, Tp - 2, W - L - Rr, H - B - Tp + 4); ctx.clip();
+  series.forEach(function (sr) {
+    ctx.strokeStyle = sr.c; ctx.lineWidth = sr.w; ctx.setLineDash(sr.dash || []); ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (var i = 0; i < hist.length; i++) {
+      var hx = X(hist[i].x), hy = Y(sr.f(hist[i]));
+      if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+    }
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  var st = stats(), px2 = X(st.pos.x);
+  [[st.Eth, COL.Eth], [st.Ug, COL.Ug], [st.K, COL.K], [st.Em, COL.Em]].forEach(function (d) {
+    ctx.fillStyle = d[1]; ctx.beginPath(); ctx.arc(px2, Y(d[0]), 4, 0, TAU); ctx.fill();
+  });
+  ctx.restore();
+}
+function niceStep(raw) {
+  if (!(raw > 0)) return 1;
+  var p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+}
+function shortJ(e) {
+  var a = Math.abs(e), s;
+  if (a >= 1000) s = (e / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k';
+  else s = String(Math.round(e));
+  return s.replace('-', '−');
+}
+
+/* ---------------- DOM readouts ---------------- */
+var el = function (id) { return document.getElementById(id); };
+function updateReadouts() {
+  var st = stats(), pos = st.pos;
+  el('rx').textContent = fmt(pos.x, 2) + ' m';
+  el('ry').textContent = fmt(pos.y, 2) + ' m';
+  el('rv').textContent = fmt(pos.v, 2) + ' m/s';
+  el('rK').textContent = fmtJ(st.K);
+  el('rUg').textContent = fmtJ(st.Ug);
+  el('rEth').textContent = fmtJ(st.Eth);
+  el('rEm').textContent = fmtJ(st.Em);
+  el('rEs').textContent = fmtJ(st.Es);
+  el('rW').textContent = fmtJ(st.W);
+  el('rFn').textContent = pos.track ? fmt(S.Fn, 0) + ' N' : '0 N (airborne)';
+
+  var eq;
+  if (P.sys === 'rider') {
+    eq = '<div class="ln"><i>K</i><sub>i</sub> + <i>W</i><sub>ext</sub> = <i>K</i> &nbsp;&nbsp;(<i>W</i><sub>ext</sub> = <i>W</i><sub>g</sub> + <i>W</i><sub>track</sub>)</div>' +
+      fmtJs(st.Ki) + ' + [' + fmtJs(st.Wg) + ' + ' + fmtJs(st.Wt) + '] = ' + fmtJs(st.K) + ' J';
+  } else if (P.sys === 're') {
+    eq = '<div class="ln"><i>K</i><sub>i</sub> + <i>U</i><sub>g,i</sub> + <i>W</i><sub>ext</sub> = <i>K</i> + <i>U</i><sub>g</sub></div>' +
+      fmtJs(st.Ki) + ' + ' + fmtJs(st.Ugi) + ' + ' + fmtJs(st.W) + ' = ' + fmtJs(st.K) + ' + ' + fmtJs(st.Ug) + ' J';
+  } else {
+    eq = '<div class="ln"><i>K</i><sub>i</sub> + <i>U</i><sub>g,i</sub> = <i>K</i> + <i>U</i><sub>g</sub> + <i>E</i><sub>th</sub> &nbsp;&nbsp;(<i>W</i><sub>ext</sub> = 0)</div>' +
+      fmtJs(st.Ki) + ' + ' + fmtJs(st.Ugi) + ' = ' + fmtJs(st.K) + ' + ' + fmtJs(st.Ug) + ' + ' + fmtJs(st.Eth) + ' J';
+  }
+  var lhs = st.Esi + st.W, rhs = st.Es, scale = Math.max(1, Math.abs(st.Ugi), P.m * P.g * 30);
+  var ok = Math.abs(lhs - rhs) <= 1e-6 * scale + 0.01;
+  eq += ' &nbsp;<span class="' + (ok ? 'good' : 'bad') + '">' + (ok ? '✔ balanced' : '✖ off by ' + fmtJ(lhs - rhs)) + '</span>';
+  if (S.EthLand > 0.05) eq += '<div style="font-size:12px;color:#9a3412">Includes ' + fmtJ(S.EthLand) + ' of landing-thump E<sub>th</sub>.</div>';
+  el('eq').innerHTML = eq;
+
+  // loop info live
+  if (P.preset === 'loop') updateTrackInfo();
+}
+
+var SYS_DESC = {
+  rider: '<b>Rider only:</b> only <i>K</i> lives inside. Earth and the track are <b>outside</b>, so gravity and friction do external work: <i>W</i><sub>ext</sub> = <i>W</i><sub>g</sub> + <i>W</i><sub>track</sub> = Δ<i>K</i>. (Fn is ⊥ to the motion, so it does no work while Penny rolls.)',
+  re: '<b>Rider + Earth:</b> <i>K</i> and <i>U</i><sub>g</sub> are inside. Gravity is now internal, but the track is outside: Fric (friction) does negative <i>W</i><sub>ext</sub> and drains <i>E</i><sub>mech</sub>.',
+  ret: '<b>Rider + Earth + Track:</b> <i>K</i>, <i>U</i><sub>g</sub>, and <i>E</i><sub>th</sub> are all inside. Nothing outside does work, so <i>W</i><sub>ext</sub> = 0 and <i>E</i><sub>sys</sub> stays constant. Fric just moves energy into <i>E</i><sub>th</sub>.'
+};
+
+function updateTrackInfo() {
+  var box = el('trackInfo'), g = P.g;
+  if (P.preset === 'loop') {
+    var need = 2.5 * LOOP_R, pred = P.h0 >= need - 1e-9;
+    var html = '<b>Loop check (R = 6 m)</b><br>Top of loop: Fn ≥ 0 requires <i>v</i>² ≥ <i>gR</i> = ' + fmt(g * LOOP_R, 1) + ' m²/s².<br>' +
+      'Frictionless: <i>h</i>₀ ≥ 2.5<i>R</i> = 15 m. Yours: ' + fmt(P.h0, 1) + ' m → ' +
+      (pred ? '<span class="good">should clear' + (P.mu > 0 ? ' (if Fric doesn\'t steal too much!)' : '') + '</span>' : '<span class="bad">won\'t clear</span>');
+    if (S && S.loop.state === 'cleared') html += '<br>Result: <span class="good">✔ cleared, v²<sub>top</sub> = ' + fmt(S.loop.vtop2, 1) + ' m²/s²</span>';
+    else if (S && S.loop.state === 'fell') html += '<br>Result: <span class="bad">✖ lost contact at y = ' + fmt(S.loop.yFall, 1) + ' m</span>';
+    box.innerHTML = html;
+  } else if (P.preset === 'doublehill') {
+    box.innerHTML = '<b>Double Hill</b><br>Hill 2 crest: 15 m. Frictionless, Penny clears it if <i>h</i>₀ &gt; 15 m. Too fast over a sharp crest and Fn hits 0: airtime!';
+  } else if (P.preset === 'halfpipe') {
+    box.innerHTML = '<b>Half-Pipe</b><br>Frictionless, Penny returns to exactly <i>h</i>₀ every swing. With Fric, each swing is lower until friction can hold her.';
+  } else {
+    box.innerHTML = '<b>Ski Jump</b><br>Lip height ≈ 11.1 m. Below that Penny rolls back. In flight <i>E</i><sub>mech</sub> is constant; the landing turns some <i>K</i> into <i>E</i><sub>th</sub>.';
+  }
+}
+
+/* =========================================================
+   Status, playback
+   ========================================================= */
+function setStatus(text, kind) {
+  var s = el('status');
+  s.innerHTML = subify(text); s.className = 'status' + (kind ? ' ' + kind : '');
+}
+function setRunning(r) {
+  running = r && !(S && S.done);
+  var b = el('playBtn');
+  b.textContent = running ? '⏸ Pause' : (S && S.done ? '↺ Replay' : '▶ Play');
+}
+function togglePlay() {
+  if (S.done) { reset(); setRunning(true); return; }
+  setRunning(!running);
+}
+
+/* =========================================================
+   Controls wiring
+   ========================================================= */
+function numStr(v) { return String(Number(v.toFixed(3))); }
+function bindPair(key, onChange) {
+  var r = el(key === 'h0' ? 'hR' : key + 'R'), n = el(key === 'h0' ? 'hN' : key + 'N');
+  r.value = P[key]; n.value = numStr(P[key]);
+  r.addEventListener('input', function () {
+    var v = parseFloat(r.value); if (!isFinite(v)) return;
+    n.value = numStr(v); P[key] = v; onChange();
+  });
+  n.addEventListener('input', function () {
+    var v = parseFloat(n.value);
+    if (isFinite(v) && v >= parseFloat(r.min) && v <= parseFloat(r.max)) { r.value = v; P[key] = v; onChange(); }
+  });
+  n.addEventListener('change', function () {
+    var v = parseFloat(n.value);
+    if (!isFinite(v)) v = P[key];
+    v = clamp(v, parseFloat(r.min), parseFloat(r.max));
+    n.value = numStr(v); r.value = v;
+    if (v !== P[key]) { P[key] = v; onChange(); }
+  });
+  return { set: function (v) { P[key] = v; r.value = v; n.value = numStr(v); } };
+}
+var physChange = function () { reset(); };
+var ctl = {
+  m: bindPair('m', physChange),
+  g: bindPair('g', physChange),
+  h0: bindPair('h0', physChange),
+  mu: bindPair('mu', physChange),
+  y0: bindPair('y0', function () { dirty = true; })
+};
+
+function setPreset(key) {
+  P.preset = key;
+  var pr = PRESETS[key], r = el('hR'), n = el('hN');
+  r.min = n.min = pr.hMin; r.max = n.max = pr.hMax;
+  el('hRange').textContent = pr.hMin + '–' + pr.hMax + ' m';
+  ctl.h0.set(pr.hDef);
+  document.querySelectorAll('#presetPills .pill').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.preset === key ? 'true' : 'false'); });
+  reset();
+}
+function setSystem(key) {
+  P.sys = key;
+  document.querySelectorAll('#sysPills .pill').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.sys === key ? 'true' : 'false'); });
+  el('sysDesc').innerHTML = SYS_DESC[key];
+  dirty = true;
+}
+document.querySelectorAll('#presetPills .pill').forEach(function (b) { b.addEventListener('click', function () { setPreset(b.dataset.preset); }); });
+document.querySelectorAll('#sysPills .pill').forEach(function (b) { b.addEventListener('click', function () { setSystem(b.dataset.sys); }); });
+
+el('playBtn').addEventListener('click', togglePlay);
+el('stepBtn').addEventListener('click', function () { if (S.done) return; setRunning(false); advance(1 / 30); record(); });
+el('slowBtn').addEventListener('click', function () { slow = !slow; this.setAttribute('aria-pressed', String(slow)); dirty = true; });
+el('resetBtn').addEventListener('click', function () { reset(); });
+el('fbdBtn').addEventListener('click', function () { showFBD = !showFBD; this.setAttribute('aria-pressed', String(showFBD)); this.textContent = 'FBD: ' + (showFBD ? 'on' : 'off'); dirty = true; });
+document.addEventListener('keydown', function (e) {
+  if (e.code !== 'Space') return;
+  var t = e.target && e.target.tagName;
+  if (t === 'INPUT' || t === 'BUTTON' || t === 'SELECT' || t === 'TEXTAREA') return;
+  e.preventDefault(); togglePlay();
+});
+
+// drag the y0 line on the track canvas
+var dragging = false;
+function canvasY(e) { var b = cvT.getBoundingClientRect(); return e.clientY - b.top; }
+function nearLine(py) { var T = viewTf(cvT.clientWidth, cvT.clientHeight); return Math.abs(py - T.Y(clamp(P.y0, T.v[2], T.v[3]))) < 14; }
+function dragTo(py) {
+  var T = viewTf(cvT.clientWidth, cvT.clientHeight);
+  var v = Math.round(T.invY(py) * 10) / 10;
+  ctl.y0.set(clamp(v, -5, 26)); dirty = true;
+}
+cvT.addEventListener('pointerdown', function (e) {
+  var py = canvasY(e);
+  if (nearLine(py)) { dragging = true; try { cvT.setPointerCapture(e.pointerId); } catch (err) {} dragTo(py); }
+});
+cvT.addEventListener('pointermove', function (e) {
+  var py = canvasY(e);
+  if (dragging) dragTo(py);
+  else cvT.style.cursor = nearLine(py) ? 'ns-resize' : 'default';
+});
+['pointerup', 'pointercancel'].forEach(function (ev) { cvT.addEventListener(ev, function () { dragging = false; }); });
+cvT.addEventListener('touchstart', function (e) {
+  if (e.touches.length === 1) { var b = cvT.getBoundingClientRect(); if (nearLine(e.touches[0].clientY - b.top)) e.preventDefault(); }
+}, { passive: false });
+cvT.addEventListener('touchmove', function (e) { if (dragging) e.preventDefault(); }, { passive: false });
+
+/* =========================================================
+   Quiz
+   ========================================================= */
+var QUIZ = [
+  { q: '1. Fric is ON (μ_k > 0). Which system choice gives W_ext = 0, so the system\'s total energy never changes?',
+    opts: [
+      ['Rider only', false, 'Not quite. With only Penny inside, gravity AND friction are outside forces, so W_ext ≠ 0. Only K lives in this system.'],
+      ['Rider + Earth', false, 'Close! Earth is inside (so U_g counts), but the track is outside, so friction does negative W_ext and E_mech drops.'],
+      ['Rider + Earth + Track', true, 'Yes! With the track inside, friction is an internal interaction. The "lost" energy shows up as an E_th bar instead of leaving as W_ext.']
+    ],
+    tryIt: { label: 'Try it: Double Hill, μ_k = 0.10, all three systems', run: function () { setPreset('doublehill'); ctl.mu.set(0.1); setSystem('ret'); reset(); setRunning(true); } } },
+  { q: '2. Ken drags the y = 0 line from the ground up to the release height. What happens at the bottom of the first drop?',
+    opts: [
+      ['Penny moves faster because U_g got bigger', false, 'Nope. Moving the zero line doesn\'t change any height differences, so ΔU_g and the speed are unchanged.'],
+      ['U_g values become negative, but ΔU_g and v are unchanged', true, 'Exactly! The zero is your choice. Only changes in U_g matter physically, so Penny\'s speed doesn\'t care.'],
+      ['E_th increases', false, 'No. E_th comes from friction acting along the path. Where you put y = 0 can\'t heat the track.']
+    ],
+    tryIt: { label: 'Try it: set y₀ = h₀', run: function () { ctl.y0.set(clamp(Math.round(S.yi * 10) / 10, -5, 26)); dirty = true; } } },
+  { q: '3. Frictionless loop with R = 6 m. What is the lowest release height h₀ that keeps Penny on the track at the top?',
+    opts: [
+      ['12 m (2R)', false, 'At 2R Penny would reach the top with v = 0 (if she even got there). She needs v² ≥ gR at the top so Fn ≥ 0. Fg + Fn together supply the net inward force (no Fc on the FBD!).'],
+      ['15 m (2.5R)', true, 'Yes! At the top: v² ≥ gR. Energy: mgh₀ = mg(2R) + ½m(gR), so h₀ = 2.5R = 15 m. Mass and g cancel!'],
+      ['18 m (3R)', false, '18 m works, but it isn\'t the minimum. Solve mgh₀ = mg(2R) + ½mv² with v² = gR.']
+    ],
+    tryIt: { label: 'Try it: loop, μ_k = 0, h₀ = 15 m', run: function () { setPreset('loop'); ctl.mu.set(0); ctl.h0.set(15); reset(); setRunning(true); } } }
+];
+(function buildQuiz() {
+  var root = el('quiz');
+  QUIZ.forEach(function (item) {
+    var d = document.createElement('div'); d.className = 'q';
+    var qt = document.createElement('div'); qt.className = 'qt'; qt.innerHTML = subify(item.q); d.appendChild(qt);
+    var opts = document.createElement('div'); opts.className = 'opts'; d.appendChild(opts);
+    var fb = document.createElement('div'); fb.className = 'fb'; fb.setAttribute('aria-live', 'polite'); d.appendChild(fb);
+    item.opts.forEach(function (o) {
+      var b = document.createElement('button'); b.className = 'opt'; b.type = 'button'; b.innerHTML = subify(o[0]);
+      b.addEventListener('click', function () {
+        opts.querySelectorAll('.opt').forEach(function (x) { x.classList.remove('right', 'wrong'); });
+        b.classList.add(o[1] ? 'right' : 'wrong');
+        fb.innerHTML = '<span class="' + (o[1] ? 'good' : 'bad') + '">' + (o[1] ? '✔ ' : '✖ ') + '</span>';
+        fb.insertAdjacentHTML('beforeend', subify(o[2]));
+      });
+      opts.appendChild(b);
+    });
+    var t = document.createElement('button'); t.className = 'btn try'; t.type = 'button'; t.innerHTML = '🧪 ' + subify(item.tryIt.label);
+    t.addEventListener('click', item.tryIt.run); d.appendChild(t);
+    root.appendChild(d);
+  });
+})();
+
+/* =========================================================
+   Main loop
+   ========================================================= */
+var lastTs = null;
+function frame(ts) {
+  if (lastTs === null) lastTs = ts;
+  var dtReal = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000)); lastTs = ts;
+  if (running && !S.done) advance(dtReal * (slow ? 0.25 : 1));
+  if (dirty) {
+    drawTrack(); drawLOL(); drawGraph(); updateReadouts();
+    dirty = false;
+  }
+  requestAnimationFrame(frame);
+}
+window.addEventListener('resize', function () { dirty = true; });
+
+// init
+setSystem('ret');
+setPreset('loop');
+requestAnimationFrame(frame);
+
+// tiny hook for automated checks
+window.__coaster = { P: P, get S() { return S; }, reset: reset, advance: advance, stats: stats, setPreset: setPreset, setSystem: setSystem, ctl: ctl };
+})();
+</script>
+</body>
+</html>

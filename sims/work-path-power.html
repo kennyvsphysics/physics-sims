@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kenny's Coaster Co. — Work, Path &amp; Power Workbench</title>
+<style>
+:root{--ink:#0f172a;--muted:#475569;--line:#cbd5e1;--bg:#f1f5f9;--card:#fff;
+--K:#2563eb;--Ug:#16a34a;--Us:#7c3aed;--Eth:#ea580c;--E:#0f172a;
+--Fn:#0d9488;--Fg:#334155;--Ff:#ea580c;--Fapp:#db2777}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#0f172a;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}
+header h1 span{font-weight:500;color:#cbd5e1}
+header .tagline{color:#fcd34d;font-weight:650;font-size:14px}
+.wrap{max-width:1320px;margin:auto;padding:12px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;border:2px solid #94a3b8;background:#fff;color:var(--ink);padding:9px 16px;border-radius:10px;cursor:pointer}
+.tab[aria-selected="true"]{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;box-shadow:0 2px 6px #0f172a0d}
+.card h2{font-size:16px;margin:0 0 8px}
+.card h3{font-size:14px;margin:10px 0 6px}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.two>.card,.layout>aside{min-width:0}
+.control{margin:8px 0}
+.control label{display:flex;justify-content:space-between;font-weight:650;font-size:13px}
+.control label small{font-weight:500;color:var(--muted)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 78px 34px;gap:6px;align-items:center}
+.pair input[type=range]{width:100%;accent-color:#1d4ed8;margin:0}
+.pair .unit{font-size:12px;color:var(--muted)}
+input[type=number]{width:78px;padding:5px 6px;border:1px solid #94a3b8;border-radius:7px;font:inherit;font-size:14px}
+input[type=number].clamped{border-color:#ea580c;background:#fff7ed}
+.control.disabled{opacity:.45}
+select,button{font:inherit;border-radius:8px;padding:7px 10px;border:1px solid #94a3b8;background:#fff;color:var(--ink)}
+button{cursor:pointer;font-weight:650}
+button.primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.seg{display:grid;gap:5px;margin:4px 0 8px}
+.seg button{text-align:left;font-weight:600;font-size:14px}
+.seg button[aria-pressed="true"]{background:#eff6ff;border-color:#1d4ed8;box-shadow:inset 4px 0 0 #1d4ed8}
+.seg button small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.small{font-size:12px;color:var(--muted)}
+.tip{background:#fef3c7;border-radius:8px;padding:8px 10px;font-size:13px;margin-top:8px}
+.warn{background:#fee2e2;color:#991b1b;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:650}
+canvas{display:block;width:100%;border-radius:9px}
+#scene1{height:330px;background:linear-gradient(#e0f2fe,#f8fafc)}
+#scene2{height:240px;background:linear-gradient(#e0f2fe,#f8fafc)}
+#graphFx,#graphPt{height:250px;background:#f8fafc;border:1px solid var(--line)}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.metric{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;min-width:0}
+.metric small{display:block;color:var(--muted);font-size:11.5px}
+.metric strong{font-size:15px;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid #e2e8f0;padding:6px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{background:#f8fafc;font-size:13px}
+th.active,td.active{background:#eff6ff}
+.cg{color:var(--Ug);font-weight:700}.cf{color:var(--Eth);font-weight:700}.ck{color:var(--K);font-weight:700}.ce{color:var(--E);font-weight:800}.ca{color:var(--Fapp);font-weight:700}.cn{color:var(--Fn);font-weight:700}
+.verdicts{display:grid;gap:5px;margin-top:8px;font-size:13.5px}
+.verdicts div{padding:6px 9px;border-radius:8px;background:#f8fafc;border-left:4px solid #94a3b8}
+.verdicts .good{border-left-color:var(--Ug);background:#f0fdf4}
+.verdicts .bad{border-left-color:var(--Eth);background:#fff7ed}
+.status{font-size:13px;margin-top:6px;min-height:20px}
+.meters{display:grid;gap:7px;margin-top:8px}
+.meter{display:grid;grid-template-columns:120px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px}
+.track{position:relative;height:16px;background:#e2e8f0;border-radius:8px;overflow:hidden}
+.track .zero{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#64748b}
+.track .fill{position:absolute;top:0;bottom:0}
+.meter b{text-align:right;white-space:nowrap}
+.formula{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#f1f5f9;border-radius:6px;padding:5px 7px;margin-top:6px;overflow-x:auto;white-space:nowrap}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:5px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.quiz .q{border-top:1px solid #e2e8f0;padding:10px 0}
+.quiz .q p{margin:0 0 6px;font-weight:650}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:6px}
+.quiz .opts button{font-weight:550;font-size:14px}
+.quiz .opts button.right{background:#dcfce7;border-color:#16a34a}
+.quiz .opts button.wrong{background:#ffedd5;border-color:#ea580c}
+.fb{font-size:13.5px;margin-top:6px;min-height:18px}
+.fb.ok{color:#166534}.fb.no{color:#9a3412}
+details.teacher{margin-top:12px}
+details.teacher summary{cursor:pointer;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
+[hidden]{display:none!important}
+@media (max-width:1100px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}#scene1{height:280px}}
+@media (max-width:520px){header h1{font-size:17px}.meter{grid-template-columns:92px minmax(0,1fr) 80px;font-size:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#scene1{height:240px}th,td{padding:5px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐷 Kenny's Coaster Co. <span>Work, Path &amp; Power Workbench</span></h1>
+  <div class="tagline">The Energy Audit: every joule gets a receipt.</div>
+</header>
+<main class="wrap">
+  <div class="tabs" role="tablist" aria-label="Workbench tabs">
+    <button class="tab" role="tab" id="tabbtn1" aria-selected="true" aria-controls="tab1">1 · Path Detective</button>
+    <button class="tab" role="tab" id="tabbtn2" aria-selected="false" aria-controls="tab2">2 · Force–Distance Area &amp; Power Lab</button>
+  </div>
+
+  <!-- ================= TAB 1 ================= -->
+  <section id="tab1" role="tabpanel" aria-labelledby="tabbtn1">
+    <div class="layout">
+      <aside class="card">
+        <h2>Move Penny's crate from A to B</h2>
+        <div class="seg" id="pathBtns" role="group" aria-label="Choose a path">
+          <button data-path="direct" aria-pressed="true">Direct Ramp<small>Straight ramp: run L, rise H</small></button>
+          <button data-path="detour" aria-pressed="false">Tall Detour<small>Up to the lookout (H + 4 m), then down to B</small></button>
+          <button data-path="loop" aria-pressed="false">Closed Loop<small>A → B, crane down, drag back to A (Δr = 0)</small></button>
+        </div>
+        <div id="c1"></div>
+        <div class="row" style="margin-top:6px">
+          <button id="play1" class="primary">▶ Play</button>
+          <button id="reset1">↺ Reset</button>
+          <label class="small"><input type="checkbox" id="fbd1" checked> Show FBD</label>
+        </div>
+        <div class="tip">Kenny pushes at <b>constant speed</b>, so ΔK = 0 and ΣW = 0. Watch which work <b>cares about the path</b> and which doesn't.</div>
+      </aside>
+      <div class="main">
+        <div class="card">
+          <h2 id="sceneTitle1">Direct Ramp</h2>
+          <canvas id="scene1" aria-label="Animated crate moving along the selected path"></canvas>
+          <div class="legend">
+            <span><i style="background:var(--Fg)"></i>Fg</span><span><i style="background:var(--Fn)"></i>Fn</span><span><i style="background:var(--Ff)"></i>Ff (Fric)</span><span><i style="background:var(--Fapp)"></i>Fapp (Kenny / crane)</span>
+          </div>
+          <div class="metrics" id="live1"></div>
+        </div>
+        <div class="card">
+          <h2>Side-by-Side Work Ledger <span class="small">(whole trip, all three paths)</span></h2>
+          <div class="tablewrap"><table id="ledger1"></table></div>
+          <div class="verdicts" id="verdict1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2 ================= -->
+  <section id="tab2" role="tabpanel" aria-labelledby="tabbtn2" hidden>
+    <div class="layout">
+      <aside class="card">
+        <h2>Push the crate across the floor</h2>
+        <div class="seg" id="profBtns" role="group" aria-label="Choose a force profile">
+          <button data-prof="angled" aria-pressed="true">Constant Angled Force<small>F at θ above horizontal: F∥ = F cos θ</small></button>
+          <button data-prof="linear" aria-pressed="false">Linear / Spring-Like<small>Sir Spring unloads: F∥ = F(1 − x/d)</small></button>
+          <button data-prof="brake" aria-pressed="false">Two-Stage Push + Brake<small>+F for first half, then −F/2 brake</small></button>
+        </div>
+        <div id="c2"></div>
+        <div class="row" style="margin:6px 0">
+          <label class="small">Graph:
+            <select id="gmode"><option value="applied">Applied F∥ (area = W_app)</option><option value="net">Net F∥ (area = ΣW)</option></select>
+          </label>
+        </div>
+        <div class="row">
+          <button id="play2" class="primary">▶ Play</button>
+          <button id="reset2">↺ Reset</button>
+          <label class="small">Speed
+            <select id="speed2"><option value="0.5">0.5×</option><option value="1" selected>1× (real)</option><option value="2">2×</option><option value="fit">Fit to 5 s</option></select>
+          </label>
+          <label class="small"><input type="checkbox" id="fbd2" checked> FBD</label>
+        </div>
+        <div class="tip">Area under F∥ vs. x <b>is</b> work. Above the axis = + work, below = − work.</div>
+      </aside>
+      <div class="main">
+        <div class="card">
+          <h2>Floor view</h2>
+          <canvas id="scene2" aria-label="Crate pushed across the floor"></canvas>
+          <div class="status" id="status2"></div>
+          <div class="metrics" id="live2"></div>
+        </div>
+        <div class="two">
+          <div class="card">
+            <h2 id="fxTitle">F∥ vs. x <span class="small">signed area = work</span></h2>
+            <canvas id="graphFx" aria-label="Force parallel versus position graph"></canvas>
+            <div class="legend"><span><i style="background:#2563eb"></i>+ area: + work</span><span><i style="background:#ea580c"></i>− area: − work</span></div>
+            <div class="formula" id="areaRead"></div>
+          </div>
+          <div class="card">
+            <h2>Power Meters <span class="small">P_inst vs. P_avg</span></h2>
+            <canvas id="graphPt" aria-label="Instantaneous power versus time graph"></canvas>
+            <div class="meters" id="meters2"></div>
+            <div class="formula" id="pinstRead"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Work–Energy Theorem Check <span class="small">ΣW = ΔK</span></h2>
+          <div class="tablewrap"><table id="ledger2"></table></div>
+          <h3>Energy bar chart (whole push): K<sub>i</sub> + W<sub>app</sub> + W<sub>f</sub> = K<sub>f</sub></h3>
+          <div class="meters" id="bars2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= QUICK CHECK ================= -->
+  <section class="card quiz" style="margin-top:12px" aria-labelledby="qtitle">
+    <h2 id="qtitle">✅ Check Your Understanding <span class="small" id="qscore"></span></h2>
+    <div id="quiz"></div>
+  </section>
+
+  <details class="teacher card">
+    <summary>Teacher notes for Ken</summary>
+    <ul class="small" style="font-size:13.5px;color:var(--ink)">
+      <li><b>CED 3.2.A.1–5:</b> Tab 1 shows W<sub>g</sub> = −mgΔy is identical on Direct &amp; Detour and 0 J on the Closed Loop (conservative), while W<sub>f</sub> grows with path and is never 0 on the loop (nonconservative). W<sub>Fn</sub> = 0 J everywhere because Fn ⊥ displacement.</li>
+      <li><b>Nice hidden gem:</b> on any straight incline, W<sub>f</sub> = −μ<sub>k</sub>mg·(horizontal run), because Fn = mg cos θ and s cos θ = run. The detour's lookout sits 4 m past B (horizontally), so its friction bill is −μ<sub>k</sub>mg(L + 8 m). Ask students why a steeper ramp to the same B doesn't change Fric's tax.</li>
+      <li>On the detour's way down, Fapp points <i>backward</i> (Kenny holds the crate back) when μ<sub>k</sub> &lt; 1 — negative applied work on that leg. Great FBD discussion.</li>
+      <li><b>CED 3.5.A.1–4:</b> Tab 2 contrasts P<sub>avg</sub> = W/Δt with P<sub>inst</sub> = F∥v = Fv cos θ. With v<sub>0</sub> = 0 and a constant force, P<sub>inst</sub> climbs while P<sub>avg</sub> sits below its final value.</li>
+      <li>Model choices: the brake only acts while the crate moves (like friction); if the crate stops, it stays stopped (assumes μ<sub>s</sub> ≥ μ<sub>k</sub>). If F sin θ &gt; mg the sim refuses to run (Fn can't be negative — the crate would lift off). Kinematics come from K(x) = K<sub>i</sub> + ∫F<sub>net</sub>dx, so ΣW = ΔK holds to rounding.</li>
+      <li>No Fc anywhere, by design. Fn is always Fn; N only ever means newtons.</li>
+    </ul>
+  </details>
+</main>
+<footer>Kenny's Coaster Co. · AP Physics 1 Unit 3 · g = 9.8 m/s² · Works offline</footer>
+
+<script>
+(function(){
+'use strict';
+var g = 9.8;
+var COL = {K:'#2563eb', Ug:'#16a34a', Us:'#7c3aed', Eth:'#ea580c', E:'#0f172a',
+           Fn:'#0d9488', Fg:'#334155', Ff:'#ea580c', Fapp:'#db2777', pos:'#2563eb', neg:'#ea580c'};
+var MINUS = '−';
+
+function $(id){ return document.getElementById(id); }
+function num(v, d){
+  if (!Number.isFinite(v)) return '—';
+  if (Math.abs(v) < 0.5 * Math.pow(10, -d)) v = 0;
+  return v.toFixed(d).replace('-', MINUS);
+}
+function J(v){ return num(v, 1) + ' J'; }
+function clean(v){ return String(Math.round(v * 1e6) / 1e6); }
+function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
+
+/* ---------- slider + exact number box ---------- */
+function addControl(parent, cfg, state, onChange){
+  var id = parent.id + '_' + cfg.key;
+  var el = document.createElement('div');
+  el.className = 'control';
+  el.innerHTML = '<label for="' + id + '_n"><span>' + cfg.label + '</span><small>' + (cfg.hint || '') + '</small></label>' +
+    '<div class="pair"><input type="range" id="' + id + '_r" min="' + cfg.min + '" max="' + cfg.max + '" step="' + cfg.step + '" aria-label="' + cfg.aria + ' slider">' +
+    '<input type="number" id="' + id + '_n" min="' + cfg.min + '" max="' + cfg.max + '" step="any" inputmode="decimal" aria-label="' + cfg.aria + ' exact value">' +
+    '<span class="unit">' + cfg.unit + '</span></div>';
+  parent.appendChild(el);
+  var r = el.querySelector('input[type=range]'), n = el.querySelector('input[type=number]');
+  r.value = state[cfg.key]; n.value = clean(state[cfg.key]);
+  r.addEventListener('input', function(){
+    var v = clamp(parseFloat(r.value), cfg.min, cfg.max);
+    state[cfg.key] = v; n.value = clean(v); n.classList.remove('clamped'); onChange();
+  });
+  n.addEventListener('input', function(){
+    var v = parseFloat(n.value);
+    if (!Number.isFinite(v)) return;
+    var c = clamp(v, cfg.min, cfg.max);
+    state[cfg.key] = c; r.value = c; n.classList.toggle('clamped', c !== v); onChange();
+  });
+  n.addEventListener('change', function(){
+    var v = parseFloat(n.value);
+    if (!Number.isFinite(v)) v = state[cfg.key];
+    v = clamp(v, cfg.min, cfg.max);
+    state[cfg.key] = v; n.value = clean(v); r.value = v; n.classList.remove('clamped'); onChange();
+  });
+  return { setDisabled: function(b){ r.disabled = b; n.disabled = b; el.classList.toggle('disabled', b); } };
+}
+
+/* ---------- canvas helpers ---------- */
+function prep(canvas){
+  var rect = canvas.getBoundingClientRect();
+  var dpr = window.devicePixelRatio || 1;
+  var w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)){
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  var ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return {ctx: ctx, w: w, h: h};
+}
+function arrow(ctx, x, y, dx, dy, color, label, dashed, r0){
+  var len = Math.hypot(dx, dy);
+  if (len < 3) return;
+  var ux = dx / len, uy = dy / len, hs = Math.min(10, len * 0.5);
+  if (r0){ x += ux * r0; y += uy * r0; }
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = dashed ? 2 : 3;
+  if (dashed) ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx - ux * hs * 0.8, y + dy - uy * hs * 0.8); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(x + dx, y + dy);
+  ctx.lineTo(x + dx - ux * hs - uy * hs * 0.55, y + dy - uy * hs + ux * hs * 0.55);
+  ctx.lineTo(x + dx - ux * hs + uy * hs * 0.55, y + dy - uy * hs - ux * hs * 0.55);
+  ctx.closePath(); ctx.fill();
+  if (label){
+    ctx.font = 'bold 13px system-ui,sans-serif';
+    var lx = x + dx + ux * 12, ly = y + dy + uy * 12;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.strokeText(label, lx, ly); ctx.fillText(label, lx, ly);
+  }
+  ctx.restore();
+}
+function drawCrate(ctx, cx, cy, size, angle, text){
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(angle);
+  ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
+  ctx.fillRect(-size / 2, -size / 2, size, size); ctx.strokeRect(-size / 2, -size / 2, size, size);
+  ctx.beginPath(); ctx.moveTo(-size / 2, -size / 2); ctx.lineTo(size / 2, size / 2);
+  ctx.moveTo(size / 2, -size / 2); ctx.lineTo(-size / 2, size / 2); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (text){ ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 0); }
+  ctx.restore();
+}
+function metricsHTML(items){
+  return items.map(function(it){ return '<div class="metric"><small>' + it[0] + '</small><strong' + (it[2] ? ' class="' + it[2] + '"' : '') + '>' + it[1] + '</strong></div>'; }).join('');
+}
+
+/* =====================================================================
+   TAB 1 — PATH DETECTIVE
+   ===================================================================== */
+var S1 = {m: 10, H: 5, L: 10, mu: 0.3};
+var path1 = 'direct', fbd1 = true, playing1 = false, prog1 = 0;
+var NAMES = {direct: 'Direct Ramp', detour: 'Tall Detour', loop: 'Closed Loop'};
+var DETOUR_UP = 4;    // lookout is 4 m above B
+var DETOUR_OUT = 4;   // and 4 m past B horizontally
+var A1 = {};
+
+function pathPts(key, H, L){
+  if (key === 'direct') return [[0, 0], [L, H]];
+  if (key === 'detour') return [[0, 0], [L + DETOUR_OUT, H + DETOUR_UP], [L, H]];
+  return [[0, 0], [L, H], [L, 0], [0, 0]];
+}
+/* Constant-speed move: along each straight segment the applied force is parallel to the path.
+   Fn = mg|ux| (ux = horizontal component of the unit vector; 0 on the vertical crane drop),
+   Ff = mu*Fn opposite motion, Fapp (signed, along motion) = mg*uy + Ff so that F_net = 0. */
+function analyze(pts, m, mu){
+  var segs = [], s = 0, Wg = 0, Wf = 0, Wapp = 0;
+  for (var i = 0; i < pts.length - 1; i++){
+    var x0 = pts[i][0], y0 = pts[i][1], dx = pts[i + 1][0] - x0, dy = pts[i + 1][1] - y0;
+    var len = Math.hypot(dx, dy);
+    if (len < 1e-12) continue;
+    var ux = dx / len, uy = dy / len;
+    var Fn = m * g * Math.abs(ux), Ff = mu * Fn, Fapp = m * g * uy + Ff;
+    segs.push({x0: x0, y0: y0, dx: dx, dy: dy, len: len, ux: ux, uy: uy, Fn: Fn, Ff: Ff, Fapp: Fapp, s0: s, vertical: Math.abs(ux) < 1e-9});
+    s += len; Wg += -m * g * dy; Wf += -Ff * len; Wapp += Fapp * len;
+  }
+  var last = pts[pts.length - 1];
+  return {pts: pts, segs: segs, s: s, dy: last[1] - pts[0][1], Wg: Wg, Wf: Wf, Wn: 0, Wapp: Wapp};
+}
+function stateAt(an, frac){
+  var target = clamp(frac, 0, 1) * an.s, Wf = 0, Wapp = 0, seg = an.segs[0], along = 0;
+  for (var i = 0; i < an.segs.length; i++){
+    var sg = an.segs[i];
+    var d = clamp(target - sg.s0, 0, sg.len);
+    Wf += -sg.Ff * d; Wapp += sg.Fapp * d;
+    if (target >= sg.s0 - 1e-12){ seg = sg; along = d; }
+  }
+  var x = seg.x0 + seg.ux * along, y = seg.y0 + seg.uy * along;
+  return {x: x, y: y, seg: seg, sTrav: target, Wg: -S1.m * g * y, Wf: Wf, Wapp: Wapp};
+}
+function recompute1(){
+  ['direct', 'detour', 'loop'].forEach(function(k){ A1[k] = analyze(pathPts(k, S1.H, S1.L), S1.m, S1.mu); });
+  renderLedger1(); dirty = true;
+}
+function renderLedger1(){
+  var keys = ['direct', 'detour', 'loop'];
+  function cell(k, html){ return '<td class="' + (k === path1 ? 'active' : '') + '">' + html + '</td>'; }
+  function row(label, f, cls){ return '<tr><td>' + label + '</td>' + keys.map(function(k){ return cell(k, '<span class="' + (cls || '') + '">' + f(A1[k]) + '</span>'); }).join('') + '</tr>'; }
+  var h = '<thead><tr><th>Quantity</th>' + keys.map(function(k){ return '<th class="' + (k === path1 ? 'active' : '') + '">' + NAMES[k] + '</th>'; }).join('') + '</tr></thead><tbody>';
+  h += row('Path length <i>s</i>', function(a){ return num(a.s, 2) + ' m'; });
+  h += row('Net Δy (A → end)', function(a){ return num(a.dy, 2) + ' m'; });
+  h += row('<b>W<sub>gravity</sub></b> = −mgΔy', function(a){ return J(a.Wg); }, 'cg');
+  h += row('<b>W<sub>normal</sub></b> (Fn ⊥ motion)', function(a){ return J(a.Wn); }, 'cn');
+  h += row('<b>W<sub>friction</sub></b> (Fric\'s tax)', function(a){ return J(a.Wf); }, 'cf');
+  h += row('<b>W<sub>applied</sub></b> (constant speed)', function(a){ return J(a.Wapp); }, 'ca');
+  h += row('<b>ΣW</b> = ΔK', function(a){ return J(a.Wg + a.Wf + a.Wapp + a.Wn); }, 'ce');
+  h += '</tbody>';
+  $('ledger1').innerHTML = h;
+
+  var d = A1.direct, t = A1.detour, l = A1.loop, v = [];
+  v.push('<div class="good">✔ <b>Gravity doesn\'t care about the path:</b> W<sub>g</sub> = ' + J(d.Wg) + ' on Direct and ' + J(t.Wg) + ' on Detour. Closed loop: W<sub>g</sub> = ' + J(l.Wg) + '. <b>Conservative.</b></div>');
+  if (S1.mu > 0){
+    v.push('<div class="bad">✘ <b>Fric charges by the path:</b> W<sub>f</sub> = ' + J(d.Wf) + ' (Direct) vs. ' + J(t.Wf) + ' (Detour). Closed loop: ' + J(l.Wf) + ' ≠ 0 even though you ended where you started. <b>Nonconservative.</b></div>');
+  } else {
+    v.push('<div>😴 Fric is on vacation (μ<sub>k</sub> = 0), so friction does 0 J on every path. Crank up μ<sub>k</sub> to see path dependence.</div>');
+  }
+  v.push('<div>Fn is always ⊥ to the motion → W<sub>Fn</sub> = 0 J. Kenny\'s W<sub>app</sub> = −(W<sub>g</sub> + W<sub>f</sub>) because ΔK = 0.</div>');
+  $('verdict1').innerHTML = v.join('');
+}
+
+function draw1(){
+  var cv = $('scene1'), P = prep(cv), ctx = P.ctx, w = P.w, h = P.h;
+  var H = S1.H, L = S1.L;
+  var xmin = -1.5, xmax = L + DETOUR_OUT + 2.5, ymax = H + DETOUR_UP + 3.2;
+  var padT = 16, groundH = 30;
+  var sc = Math.min((w - 20) / (xmax - xmin), (h - padT - groundH) / ymax);
+  var ox = (w - sc * (xmax - xmin)) / 2, gy = h - groundH;
+  function px(x, y){ return [ox + (x - xmin) * sc, gy - y * sc]; }
+
+  // ground
+  ctx.fillStyle = '#bbf7d0'; ctx.fillRect(0, gy, w, groundH);
+  ctx.fillStyle = '#86efac'; ctx.fillRect(0, gy, w, 3);
+
+  // faint versions of the other paths
+  ['direct', 'detour', 'loop'].forEach(function(k){
+    if (k === path1) return;
+    var pts = A1[k].pts;
+    ctx.save(); ctx.strokeStyle = 'rgba(71,85,105,.28)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); pts.forEach(function(p, i){ var q = px(p[0], p[1]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+    ctx.stroke(); ctx.restore();
+  });
+
+  var an = A1[path1];
+  // ramp girders with support posts
+  an.segs.forEach(function(sg){
+    var a = px(sg.x0, sg.y0), b = px(sg.x0 + sg.dx, sg.y0 + sg.dy);
+    if (sg.vertical){
+      // crane drop: draw back wall + crane
+      ctx.save(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore();
+      return;
+    }
+    if (Math.abs(sg.dy) < 1e-9 && sg.y0 === 0){
+      ctx.save(); ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 4; ctx.setLineDash([10, 6]);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1] + 1); ctx.lineTo(b[0], b[1] + 1); ctx.stroke(); ctx.restore();
+      return;
+    }
+    // posts
+    ctx.save(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+    var nPosts = Math.max(2, Math.ceil(sg.len / 2.5));
+    for (var i = 1; i <= nPosts; i++){
+      var f = i / nPosts, xx = sg.x0 + sg.dx * f, yy = sg.y0 + sg.dy * f;
+      if (yy < 0.15) continue;
+      var t = px(xx, yy); ctx.beginPath(); ctx.moveTo(t[0], t[1]); ctx.lineTo(t[0], gy); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.save(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+  });
+  // loop: wedge outline so the base return reads clearly
+  if (path1 === 'loop'){
+    var p0 = px(0, 0), p1 = px(L, H), p2 = px(L, 0);
+    ctx.save(); ctx.fillStyle = 'rgba(148,163,184,.18)'; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.closePath(); ctx.fill(); ctx.restore();
+    // crane
+    var top = px(L, H + 2.4), arm = px(L + 2.2, H + 2.4), base = px(L + 2.2, 0);
+    ctx.save(); ctx.strokeStyle = '#475569'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(base[0], base[1]); ctx.lineTo(arm[0], arm[1]); ctx.lineTo(top[0] - 4, top[1]); ctx.stroke(); ctx.restore();
+  }
+  // B platform & labels
+  var B = px(L, H), Ap = px(0, 0);
+  ctx.save();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 15px system-ui,sans-serif'; ctx.textAlign = 'center';
+  ctx.beginPath(); ctx.arc(Ap[0], Ap[1], 5, 0, 7); ctx.fill(); ctx.fillText('A', Ap[0] - 12, Ap[1] - 8);
+  ctx.beginPath(); ctx.arc(B[0], B[1], 5, 0, 7); ctx.fill(); ctx.fillText('B', B[0] - 14, B[1] - 6);
+  if (path1 === 'detour'){
+    var C = px(L + DETOUR_OUT, H + DETOUR_UP);
+    ctx.fillStyle = '#7c2d12'; ctx.textAlign = 'left'; ctx.fillText('Lookout', C[0] + 10, C[1] - 4); ctx.fillText('(H + 4 m)', C[0] + 10, C[1] + 13); ctx.textAlign = 'center';
+  }
+  // dimension lines H and L
+  ctx.strokeStyle = '#64748b'; ctx.fillStyle = '#334155'; ctx.lineWidth = 1; ctx.font = '12px system-ui,sans-serif';
+  var dx = px(-0.9, 0)[0];
+  ctx.beginPath(); ctx.moveTo(dx, gy); ctx.lineTo(dx, B[1]); ctx.stroke();
+  ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(dx, B[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.save(); ctx.translate(dx - 6, (gy + B[1]) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.fillText('H = ' + num(H, 2) + ' m', 0, 0); ctx.restore();
+  ctx.textAlign = 'center'; ctx.fillText('L = ' + num(L, 2) + ' m', (Ap[0] + B[0]) / 2, gy + 20);
+  ctx.beginPath(); ctx.moveTo(Ap[0], gy + 8); ctx.lineTo(B[0], gy + 8); ctx.stroke();
+  ctx.restore();
+
+  // crate
+  var st = stateAt(an, prog1), sg = st.seg;
+  var cs = clamp(sc * 1.1, 20, 30);
+  var c = px(st.x, st.y), cx = c[0], cy = c[1], ang = 0;
+  if (sg.vertical){
+    cx += cs / 2 + 3; cy -= cs / 2;
+    var hook = px(L, H + 2.4);
+    ctx.save(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hook[0] + cs / 2 + 3, hook[1]); ctx.lineTo(cx, cy - cs / 2); ctx.stroke(); ctx.restore();
+  } else {
+    // outward (upward) normal in math coords
+    var nx = -sg.uy, ny = sg.ux; if (ny < 0){ nx = -nx; ny = -ny; }
+    cx += nx * cs / 2; cy -= ny * cs / 2;
+    ang = -Math.atan2(sg.uy, sg.ux);
+  }
+  drawCrate(ctx, cx, cy, cs, ang, 'm');
+
+  if (fbd1){
+    var mg = S1.m * g, k = 50 / mg, r0 = cs / 2;
+    arrow(ctx, cx, cy, 0, mg * k, COL.Fg, 'Fg', false, r0);
+    if (!sg.vertical){
+      var nx2 = -sg.uy, ny2 = sg.ux; if (ny2 < 0){ nx2 = -nx2; ny2 = -ny2; }
+      arrow(ctx, cx, cy, nx2 * sg.Fn * k, -ny2 * sg.Fn * k, COL.Fn, 'Fn', false, r0);
+      if (sg.Ff > 1e-9) arrow(ctx, cx, cy, -sg.ux * sg.Ff * k, sg.uy * sg.Ff * k, COL.Ff, 'Ff', false, r0);
+    }
+    var sgn = sg.Fapp >= 0 ? 1 : -1, Fa = Math.abs(sg.Fapp);
+    if (Fa > 1e-9) arrow(ctx, cx, cy, sgn * sg.ux * Fa * k, -sgn * sg.uy * Fa * k, COL.Fapp, 'Fapp', false, r0);
+  }
+
+  $('live1').innerHTML = metricsHTML([
+    ['Distance traveled', num(st.sTrav, 2) + ' m'],
+    ['Height y', num(st.y, 2) + ' m', 'cg'],
+    ['W_g so far', J(st.Wg), 'cg'],
+    ['W_f so far', J(st.Wf), 'cf'],
+    ['W_app so far', J(st.Wapp), 'ca'],
+    ['W_Fn so far', J(0), 'cn']
+  ]);
+}
+
+/* =====================================================================
+   TAB 2 — FORCE–DISTANCE AREA & POWER LAB
+   ===================================================================== */
+var S2 = {m: 10, v0: 0, F: 60, th: 30, d: 8, mu: 0.2, dtc: 4};
+var prof = 'angled', gmode = 'applied', fbd2 = true, playing2 = false, tau = 0, speedSel = '1';
+var R2 = null, thetaCtl = null;
+
+function model2(){
+  var m = S2.m, v0 = S2.v0, F = S2.F, d = S2.d, mu = S2.mu;
+  var th = prof === 'angled' ? S2.th * Math.PI / 180 : 0;
+  var cth = Math.cos(th), sth = Math.sin(th);
+  var FnRaw = m * g - F * sth;
+  var valid = FnRaw >= -1e-9;
+  var Fn = Math.max(0, FnRaw), fk = mu * Fn, mg = m * g;
+  var half = d / 2;
+  function fpar(x){
+    if (prof === 'angled') return F * cth;
+    if (prof === 'linear') return F * (1 - x / d);
+    return x < half ? F : -F / 2;
+  }
+  function Wapp(x){
+    if (prof === 'angled') return F * cth * x;
+    if (prof === 'linear') return F * (x - x * x / (2 * d));
+    return x <= half ? F * x : F * half - (F / 2) * (x - half);
+  }
+  function Wf(x){ return -fk * x; }
+  var Ki = 0.5 * m * v0 * v0;
+  function K(x){ return Ki + Wapp(x) + Wf(x); }
+
+  var xEnd = d, stopped = false, stuck = false;
+  if (!valid){ xEnd = 0; }
+  else if (Ki <= 0 && fpar(0) - fk <= 1e-12){ xEnd = 0; stopped = true; stuck = true; }
+  else {
+    var N = 4000, prev = 0;
+    for (var i = 1; i <= N; i++){
+      var x = d * i / N;
+      if (K(x) <= 0){
+        var lo = prev, hi = x;
+        for (var j = 0; j < 60; j++){ var mid = (lo + hi) / 2; if (K(mid) > 0) lo = mid; else hi = mid; }
+        xEnd = (lo + hi) / 2; stopped = true; break;
+      }
+      prev = x;
+    }
+  }
+  var Kf = stopped ? 0 : Math.max(0, K(xEnd));
+
+  // time table: dt = 2dx/(v1+v2) is exact for constant acceleration over each slice
+  var xs = [0], ts = [0], vs = [v0];
+  if (valid && xEnd > 0){
+    var M = 1600, t = 0, vp = v0, xp = 0;
+    for (var k = 1; k <= M; k++){
+      var xx = xEnd * k / M;
+      var vv = (k === M && stopped) ? 0 : Math.sqrt(Math.max(0, 2 * K(xx) / m));
+      if (vp + vv > 0) t += 2 * (xx - xp) / (vp + vv);
+      xs.push(xx); ts.push(t); vs.push(vv); vp = vv; xp = xx;
+    }
+  }
+  var T = ts[ts.length - 1];
+  var Ps = xs.map(function(x, i){ return (prof === 'brake' && stopped && i === xs.length - 1) ? 0 : fpar(x) * vs[i]; });
+  return {valid: valid, m: m, F: F, d: d, th: th, cth: cth, sth: sth, Fn: Fn, FnRaw: FnRaw, fk: fk, mg: mg, Ki: Ki, Kf: Kf,
+          xEnd: xEnd, stopped: stopped, stuck: stuck, fpar: fpar, Wapp: Wapp, Wf: Wf, K: K, xs: xs, ts: ts, vs: vs, Ps: Ps, T: T, half: half};
+}
+function sample2(tt){
+  var R = R2;
+  if (!R.valid || R.T <= 0) return {x: R.xEnd, v: R.valid ? Math.sqrt(2 * R.Kf / R.m) : 0, t: 0, i: 0};
+  tt = clamp(tt, 0, R.T);
+  var lo = 0, hi = R.ts.length - 1;
+  while (hi - lo > 1){ var mid = (lo + hi) >> 1; if (R.ts[mid] <= tt) lo = mid; else hi = mid; }
+  var span = R.ts[hi] - R.ts[lo], f = span > 0 ? (tt - R.ts[lo]) / span : 0;
+  var x = R.xs[lo] + (R.xs[hi] - R.xs[lo]) * f;
+  var atEnd = tt >= R.T - 1e-12;
+  if (atEnd) x = R.xEnd;
+  var v = (atEnd && R.stopped) ? 0 : Math.sqrt(Math.max(0, 2 * R.K(x) / R.m));
+  return {x: x, v: v, t: tt, i: lo};
+}
+function recompute2(){
+  R2 = model2();
+  if (thetaCtl) thetaCtl.setDisabled(prof !== 'angled');
+  if (tau > R2.T) tau = R2.T;
+  renderStatic2(); dirty = true;
+}
+function renderStatic2(){
+  var R = R2, s = $('status2');
+  if (!R.valid){
+    s.innerHTML = '<div class="warn">🚀 Lift-off! F sin θ = ' + num(R.F * R.sth, 1) + ' N is more than mg = ' + num(R.mg, 1) + ' N, so Fn would be negative. Penny\'s crate leaves the floor — lower F or θ.</div>';
+  } else if (R.stuck && R.fpar(0) <= 1e-12 && R.fk <= 1e-12){
+    s.innerHTML = '<div class="warn">😴 No push and no initial speed: the crate just sits there. Δx = 0, so no work is done.</div>';
+  } else if (R.stuck){
+    s.innerHTML = '<div class="warn">🧱 Fric wins: F∥ = ' + num(R.fpar(0), 1) + ' N ≤ μ<sub>k</sub>Fn = ' + num(R.fk, 1) + ' N and the crate starts at rest. It never budges, so no work is done (Δx = 0).</div>';
+  } else if (R.stopped){
+    s.innerHTML = '<span class="cf">Crate stopped at x = ' + num(R.xEnd, 2) + ' m</span> (before d = ' + num(R.d, 2) + ' m). All its kinetic energy went to Fric (E<sub>th</sub>). Trip time Δt = ' + num(R.T, 2) + ' s.';
+  } else {
+    s.innerHTML = 'Crate travels the full d = ' + num(R.d, 2) + ' m in Δt = ' + num(R.T, 2) + ' s. Fn = ' + (prof === 'angled' ? 'mg − F sin θ = ' : 'mg = ') + num(R.Fn, 1) + ' N.';
+  }
+}
+
+function draw2(){
+  var R = R2, smp = sample2(tau);
+  drawScene2(R, smp); drawFx(R, smp); drawPt(R, smp); renderLive2(R, smp);
+}
+function drawScene2(R, smp){
+  var P = prep($('scene2')), ctx = P.ctx, w = P.w, h = P.h;
+  var xmin = -1.2, xmax = R.d + 1.6, gy = h - 38;
+  var sc = (w - 20) / (xmax - xmin);
+  function px(x){ return 10 + (x - xmin) * sc; }
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, gy, w, h - gy);
+  ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, gy, w, 3);
+  // ticks
+  var stepM = R.d > 12 ? 2 : 1;
+  ctx.fillStyle = '#475569'; ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'center';
+  for (var x = 0; x <= R.d + 1e-9; x += stepM){ var X = px(x); ctx.fillRect(X, gy, 1, 8); ctx.fillText(x + ' m', X, gy + 20); }
+  // start & finish
+  ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(px(0), gy); ctx.lineTo(px(0), 10); ctx.stroke();
+  ctx.strokeStyle = '#0f172a'; ctx.beginPath(); ctx.moveTo(px(R.d), gy); ctx.lineTo(px(R.d), 10); ctx.stroke();
+  if (prof === 'brake'){ ctx.strokeStyle = '#ea580c'; ctx.beginPath(); ctx.moveTo(px(R.half), gy); ctx.lineTo(px(R.half), 24); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#9a3412'; ctx.fillText('brake starts', px(R.half), 20); }
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#0f172a'; ctx.fillText('d', px(R.d) + 8, 20);
+  if (R.valid && R.stopped && !R.stuck){ ctx.fillStyle = '#ea580c'; ctx.fillText('stop', px(R.xEnd), gy + 32); }
+
+  var cs = 46, cx = px(smp.x), cy = gy - cs / 2;
+  drawCrate(ctx, cx, cy, cs, 0, num(R.m, 0) + ' kg');
+  if (R.valid){
+    ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 12px system-ui,sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('v = ' + num(smp.v, 2) + ' m/s', cx - 14, cy - cs / 2 - 8);
+  }
+  if (!fbd2 || !R.valid) return;
+  var atEnd = tau >= R.T - 1e-12, moving = !R.stuck && !(atEnd && R.stopped);
+  var Fp = R.fpar(Math.min(smp.x, R.d * (1 - 1e-12)));
+  if (prof === 'brake' && !moving) Fp = 0;     // brake only acts while sliding
+  var Fmax = Math.max(R.mg, R.F, 1), k = 72 / Fmax, r0 = cs / 2;
+  arrow(ctx, cx, cy, 0, R.mg * k, COL.Fg, 'Fg', false, r0);
+  arrow(ctx, cx, cy, 0, -R.Fn * k, COL.Fn, 'Fn', false, r0);
+  var Ffmag = moving ? R.fk : Math.max(0, Math.min(R.fk, Fp));
+  if (Ffmag > 1e-9) arrow(ctx, cx, cy + 12, -Ffmag * k, 0, COL.Ff, moving ? 'Ff' : 'Ff (static)', false, r0);
+  if (prof === 'angled'){
+    var Fa = R.F * k;
+    if (R.F > 1e-9){
+      var ex = cx + r0, ey = cy - 6;
+      arrow(ctx, ex, ey, Fa * R.cth, -Fa * R.sth, COL.Fapp, 'Fapp');
+      if (R.th > 1e-6){
+        arrow(ctx, ex, ey, Fa * R.cth, 0, COL.Fapp, 'F∥', true);
+        arrow(ctx, ex, ey, 0, -Fa * R.sth, COL.Fapp, 'F⊥', true);
+      }
+    }
+  } else if (Math.abs(Fp) > 1e-9){
+    arrow(ctx, cx, cy - 8, Fp * k, 0, COL.Fapp, Fp < 0 ? 'Fapp (brake)' : 'Fapp', false, r0);
+  }
+}
+function axes(ctx, w, h, pad, xmax, ymin, ymax, xl, yl){
+  var X = function(x){ return pad.l + (x / xmax) * (w - pad.l - pad.r); };
+  var Y = function(y){ return pad.t + (ymax - y) / (ymax - ymin) * (h - pad.t - pad.b); };
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#475569'; ctx.font = '11px system-ui,sans-serif';
+  var yt = niceTicks(ymin, ymax, 5);
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  yt.forEach(function(v){ var yy = Y(v); ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke(); ctx.fillText(num(v, Math.abs(yt[1] - yt[0]) < 1 ? 1 : 0), pad.l - 4, yy); });
+  var xt = niceTicks(0, xmax, 6);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  xt.forEach(function(v){ if (v < 0 || v > xmax + 1e-9) return; var xx = X(v); ctx.fillText(num(v, Math.abs(xt[1] - xt[0]) < 1 ? 1 : 0), xx, h - pad.b + 4); });
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, Y(0)); ctx.lineTo(w - pad.r, Y(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui,sans-serif';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(xl, w - pad.r, h - 2);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(yl, pad.l + 4, 2);
+  return {X: X, Y: Y};
+}
+function niceTicks(a, b, n){
+  var span = b - a; if (!(span > 0)) return [a];
+  var raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / mag;
+  var st = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag, out = [];
+  for (var v = Math.ceil(a / st) * st; v <= b + st * 1e-6; v += st) out.push(Math.abs(v) < st * 1e-9 ? 0 : v);
+  if (out.length < 2) out.push(out[0] + st);
+  return out;
+}
+function fxFunc(R){
+  return function(x){ return gmode === 'net' ? R.fpar(x) - R.fk : R.fpar(x); };
+}
+function pieces(R){ return prof === 'brake' ? [[0, R.half, true], [R.half, R.d, false]] : [[0, R.d, false]]; }
+function drawFx(R, smp){
+  var P = prep($('graphFx')), ctx = P.ctx, w = P.w, h = P.h;
+  if (!R.valid){ ctx.fillStyle = '#991b1b'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Lift-off: no valid F∥ vs. x', w / 2, h / 2); $('areaRead').textContent = '—'; return; }
+  var f = fxFunc(R), eps = R.d * 1e-9;
+  var ev = function(x, leftPiece){ return f(leftPiece ? Math.min(x, R.half - eps) : x); };
+  var lo = 0, hi = 0;
+  pieces(R).forEach(function(pc){ for (var i = 0; i <= 50; i++){ var v = ev(pc[0] + (pc[1] - pc[0]) * i / 50, pc[2]); lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+  if (hi - lo < 1e-9){ hi = 1; lo = -1; }
+  var padY = (hi - lo) * 0.12; hi += padY; lo = lo < 0 ? lo - padY : 0;
+  if (lo === 0 && hi > 0) lo = -hi * 0.08;
+  var pad = {l: 42, r: 12, t: 20, b: 34};
+  var A = axes(ctx, w, h, pad, R.d, lo, hi, 'x (m)', gmode === 'net' ? 'F∥,net (N)' : 'F∥,app (N)');
+  // shading
+  function shade(x0, x1, alpha){
+    pieces(R).forEach(function(pc){
+      var a = Math.max(x0, pc[0]), b = Math.min(x1, pc[1]);
+      if (b - a <= 1e-12) return;
+      var n = 120;
+      for (var i = 0; i < n; i++){
+        var xa = a + (b - a) * i / n, xb = a + (b - a) * (i + 1) / n;
+        var ya = ev(xa, pc[2]), yb = ev(xb, pc[2]);
+        if (ya * yb < 0){ var xz = xa + (xb - xa) * ya / (ya - yb); tri(xa, ya, xz, 0, alpha); tri(xz, 0, xb, yb, alpha); }
+        else tri(xa, ya, xb, yb, alpha);
+      }
+    });
+  }
+  function tri(xa, ya, xb, yb, alpha){
+    var sgn = (ya + yb); if (Math.abs(sgn) < 1e-12) return;
+    ctx.fillStyle = sgn > 0 ? 'rgba(37,99,235,' + alpha + ')' : 'rgba(234,88,12,' + alpha + ')';
+    ctx.beginPath(); ctx.moveTo(A.X(xa), A.Y(0)); ctx.lineTo(A.X(xa), A.Y(ya)); ctx.lineTo(A.X(xb), A.Y(yb)); ctx.lineTo(A.X(xb) , A.Y(0)); ctx.closePath(); ctx.fill();
+  }
+  shade(0, R.xEnd, 0.16);
+  shade(0, smp.x, 0.42);
+  // no-work zone after a stop
+  if (R.xEnd < R.d - 1e-9){
+    ctx.fillStyle = 'rgba(100,116,139,.15)'; ctx.fillRect(A.X(R.xEnd), pad.t, A.X(R.d) - A.X(R.xEnd), h - pad.t - pad.b);
+    ctx.fillStyle = '#475569'; ctx.font = '11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (A.X(R.d) - A.X(R.xEnd) > 90) ctx.fillText('crate stopped:', (A.X(R.xEnd) + A.X(R.d)) / 2, pad.t + 12); if (A.X(R.d) - A.X(R.xEnd) > 90) ctx.fillText('no Δx, no work', (A.X(R.xEnd) + A.X(R.d)) / 2, pad.t + 26);
+  }
+  // curve
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5; ctx.beginPath();
+  var first = true;
+  pieces(R).forEach(function(pc){
+    for (var i = 0; i <= 100; i++){ var x = pc[0] + (pc[1] - pc[0]) * i / 100, y = ev(x, pc[2]); if (first){ ctx.moveTo(A.X(x), A.Y(y)); first = false; } else ctx.lineTo(A.X(x), A.Y(y)); }
+  });
+  ctx.stroke();
+  if (gmode === 'applied' && R.fk > 0){
+    ctx.strokeStyle = COL.Eth; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(A.X(0), A.Y(-R.fk)); ctx.lineTo(A.X(R.d), A.Y(-R.fk)); ctx.stroke(); ctx.setLineDash([]);
+    if (-R.fk >= lo){ ctx.fillStyle = COL.Eth; ctx.font = '11px system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('−Ff (friction, for reference)', w - pad.r - 2, A.Y(-R.fk) - 2); }
+  }
+  // marker
+  ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(A.X(smp.x), pad.t); ctx.lineTo(A.X(smp.x), h - pad.b); ctx.stroke(); ctx.setLineDash([]);
+  var Wsofar = gmode === 'net' ? R.Wapp(smp.x) + R.Wf(smp.x) : R.Wapp(smp.x);
+  var Wtot = gmode === 'net' ? R.Wapp(R.xEnd) + R.Wf(R.xEnd) : R.Wapp(R.xEnd);
+  $('areaRead').textContent = (gmode === 'net' ? 'Signed area so far = ΣW = ' : 'Signed area so far = W_app = ') + J(Wsofar) + '   |   whole push: ' + J(Wtot);
+}
+function drawPt(R, smp){
+  var P = prep($('graphPt')), ctx = P.ctx, w = P.w, h = P.h;
+  var Pavg = R.T > 0 ? R.Wapp(R.xEnd) / R.T : NaN;
+  if (!R.valid || R.T <= 0){
+    ctx.fillStyle = '#475569'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(R.valid ? 'No motion → no power (v = 0)' : 'Lift-off: no valid power data', w / 2, h / 2);
+  } else {
+    var lo = 0, hi = 0;
+    R.Ps.forEach(function(p){ lo = Math.min(lo, p); hi = Math.max(hi, p); });
+    if (hi - lo < 1e-9){ hi = 1; lo = -1; }
+    var padY = (hi - lo) * 0.12; hi += padY; lo = lo < 0 ? lo - padY : -hi * 0.08;
+    var pad = {l: 46, r: 12, t: 20, b: 34};
+    var A = axes(ctx, w, h, pad, R.T, lo, hi, 't (s)', 'P_inst (W)');
+    function line(n, color, width){
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+      for (var i = 0; i <= n; i++){ var X = A.X(R.ts[i]), Y = A.Y(R.Ps[i]); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
+      ctx.stroke();
+    }
+    line(R.ts.length - 1, 'rgba(15,23,42,.22)', 2);
+    var idx = smp.i;
+    if (idx > 0) line(idx, COL.Fapp, 2.6);
+    if (Number.isFinite(Pavg)){
+      ctx.strokeStyle = COL.E; ctx.setLineDash([7, 5]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(A.X(0), A.Y(Pavg)); ctx.lineTo(A.X(R.T), A.Y(Pavg)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = COL.E; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('P_avg = ' + num(Pavg, 1) + ' W', A.X(0) + 4, A.Y(Pavg) - 2);
+    }
+    var Pnow = currentP(R, smp);
+    ctx.fillStyle = COL.Fapp; ctx.beginPath(); ctx.arc(A.X(smp.t), A.Y(Pnow), 5, 0, 7); ctx.fill();
+  }
+  // meters
+  var Pnow2 = R.valid ? currentP(R, smp) : NaN;
+  var Pc = R.valid ? R.Wapp(R.xEnd) / S2.dtc : NaN;
+  var Pnet = (R.valid && R.T > 0) ? (R.Kf - R.Ki) / R.T : NaN;
+  var vals = [Pnow2, Pavg, Pc, Pnet].filter(Number.isFinite);
+  var maxAbs = Math.max(1, Math.max.apply(null, vals.map(Math.abs).concat([0])));
+  if (R.valid && R.Ps.length) maxAbs = Math.max(maxAbs, Math.max.apply(null, R.Ps.map(Math.abs)));
+  function meter(label, v, color){
+    var pct = Number.isFinite(v) ? Math.min(50, Math.abs(v) / maxAbs * 50) : 0;
+    var style = v >= 0 ? 'left:50%;width:' + pct + '%' : 'right:50%;width:' + pct + '%';
+    return '<div class="meter"><span>' + label + '</span><div class="track"><div class="fill" style="' + style + ';background:' + color + '"></div><div class="zero"></div></div><b>' + (Number.isFinite(v) ? num(v, 1) + ' W' : '—') + '</b></div>';
+  }
+  $('meters2').innerHTML =
+    meter('P<sub>inst</sub> = F∥v (now)', Pnow2, COL.Fapp) +
+    meter('P<sub>avg</sub> = W<sub>app</sub>/Δt', Pavg, COL.E) +
+    meter('If Δt = ' + num(S2.dtc, 1) + ' s', Pc, '#64748b') +
+    meter('ΔK/Δt (net)', Pnet, COL.K);
+  var Fp = R.valid ? effFpar(R, smp) : 0;
+  if (!R.valid){ $('pinstRead').textContent = '—'; }
+  else if (prof === 'angled'){
+    $('pinstRead').textContent = 'P_inst = F v cos θ = (' + num(R.F, 1) + ' N)(' + num(smp.v, 2) + ' m/s)cos ' + num(S2.th, 1) + '° = ' + num(Pnow2, 1) + ' W';
+  } else {
+    $('pinstRead').textContent = 'P_inst = F∥ v = (' + num(Fp, 1) + ' N)(' + num(smp.v, 2) + ' m/s) = ' + num(Pnow2, 1) + ' W';
+  }
+}
+function effFpar(R, smp){
+  var atEnd = tau >= R.T - 1e-12, moving = !R.stuck && !(atEnd && R.stopped);
+  var Fp = R.fpar(Math.min(smp.x, R.d * (1 - 1e-12)));
+  if (prof === 'brake' && !moving) Fp = 0;
+  return Fp;
+}
+function currentP(R, smp){ return effFpar(R, smp) * smp.v; }
+
+function renderLive2(R, smp){
+  var valid = R.valid;
+  $('live2').innerHTML = metricsHTML([
+    ['Time t', valid ? num(smp.t, 2) + ' s' : '—'],
+    ['Position x', valid ? num(smp.x, 2) + ' m' : '—'],
+    ['Speed v', valid ? num(smp.v, 2) + ' m/s' : '—', 'ck'],
+    ['K = ½mv²', valid ? J(0.5 * R.m * smp.v * smp.v) : '—', 'ck'],
+    ['Fn', valid ? num(R.Fn, 1) + ' N' : '—', 'cn'],
+    ['Ff = μkFn', valid ? num(R.fk, 1) + ' N' : '—', 'cf']
+  ]);
+  // ledger
+  var x = smp.x, rows;
+  if (!valid){
+    $('ledger2').innerHTML = '<tbody><tr><td>Lift-off — fix F or θ so that Fn = mg − F sin θ ≥ 0.</td></tr></tbody>';
+    $('bars2').innerHTML = ''; return;
+  }
+  var Know = 0.5 * R.m * smp.v * smp.v;
+  var live = {Wa: R.Wapp(x), Wf: R.Wf(x), K: Know};
+  var full = {Wa: R.Wapp(R.xEnd), Wf: R.Wf(R.xEnd), K: R.Kf};
+  function r(label, a, b, cls){ return '<tr><td>' + label + '</td><td class="' + (cls || '') + '">' + a + '</td><td class="' + (cls || '') + '">' + b + '</td></tr>'; }
+  rows = '<thead><tr><th>Work &amp; energy</th><th>So far (0 → ' + num(x, 2) + ' m)</th><th>Whole push (0 → ' + num(R.xEnd, 2) + ' m)</th></tr></thead><tbody>';
+  rows += r('W<sub>app</sub> = area under F∥,app', J(live.Wa), J(full.Wa), 'ca');
+  rows += r('W<sub>friction</sub> = −μ<sub>k</sub>Fn·Δx', J(live.Wf), J(full.Wf), 'cf');
+  rows += r('W<sub>Fn</sub> (⊥ motion)', J(0), J(0), 'cn');
+  rows += r('W<sub>Fg</sub> (⊥ motion)', J(0), J(0), 'cg');
+  rows += r('<b>ΣW = W<sub>net</sub></b>', J(live.Wa + live.Wf), J(full.Wa + full.Wf), 'ce');
+  rows += r('K<sub>i</sub> = ½mv<sub>0</sub>²', J(R.Ki), J(R.Ki), 'ck');
+  rows += r('K (now) / K<sub>f</sub>', J(live.K), J(full.K), 'ck');
+  rows += r('<b>ΔK</b>', J(live.K - R.Ki), J(full.K - R.Ki), 'ck');
+  var ok1 = Math.abs(live.Wa + live.Wf - (live.K - R.Ki)) < 0.05 + 1e-6 * Math.abs(live.K);
+  var ok2 = Math.abs(full.Wa + full.Wf - (full.K - R.Ki)) < 0.05 + 1e-6 * Math.abs(full.K);
+  rows += r('Check: ΣW = ΔK?', ok1 ? '✔ yes' : '≈', ok2 ? '✔ yes' : '≈', 'ce');
+  rows += '</tbody>';
+  $('ledger2').innerHTML = rows;
+  var Eth = -full.Wf;
+  var items = [['K<sub>i</sub>', R.Ki, COL.K], ['+ W<sub>app</sub>', full.Wa, COL.Fapp], ['+ W<sub>f</sub>', full.Wf, COL.Eth], ['= K<sub>f</sub>', full.K, COL.K]];
+  var mx = Math.max(1, Math.max.apply(null, items.map(function(it){ return Math.abs(it[1]); })));
+  $('bars2').innerHTML = items.map(function(it){
+    var pct = Math.min(50, Math.abs(it[1]) / mx * 50), style = it[1] >= 0 ? 'left:50%;width:' + pct + '%' : 'right:50%;width:' + pct + '%';
+    return '<div class="meter"><span>' + it[0] + '</span><div class="track"><div class="fill" style="' + style + ';background:' + it[2] + '"></div><div class="zero"></div></div><b>' + J(it[1]) + '</b></div>';
+  }).join('') + '<div class="small">Fric turned ' + J(Eth) + ' into thermal energy (ΔE<sub>th</sub> = +' + num(Eth, 1) + ' J of the crate–floor system).</div>';
+}
+
+/* =====================================================================
+   QUICK CHECK
+   ===================================================================== */
+var QUIZ = [
+  {q: '1) Penny\'s crate (10 kg) goes from A up to B, 5 m higher, on the Direct Ramp: W<sub>g</sub> = −490 J. On the Tall Detour, W<sub>g</sub> is…',
+   opts: [['More negative — the path is longer', 'Nope. Gravity is conservative: W<sub>g</sub> = −mgΔy depends only on the change in height, not the route.'],
+          ['−490 J, the same', 'Yes! Same Δy → same W<sub>g</sub> = −mgΔy. Path independence is the signature of a conservative force.', true],
+          ['0 J, because it comes back down', 'Only a closed loop (back to A) gives W<sub>g</sub> = 0. The detour still ends 5 m up at B.'],
+          ['It depends on μ<sub>k</sub>', 'Friction depends on μ<sub>k</sub>; gravity doesn\'t. W<sub>g</sub> = −mgΔy.']]},
+  {q: '2) An F∥ vs. x graph shows +40 N from x = 0 to 4 m, then −20 N from 4 m to 8 m. The net work done by this force is…',
+   opts: [['240 J', 'That adds the areas as if both were positive. The −20 N part is below the axis → negative work.'],
+          ['80 J', 'Correct: (+40 N)(4 m) + (−20 N)(4 m) = 160 J − 80 J = 80 J. Area below the axis counts as negative.', true],
+          ['160 J', 'That\'s just the first stage. The second stage does −80 J.'],
+          ['0 J', 'The areas don\'t cancel: 160 J above vs. 80 J below.']]},
+  {q: '3) A crate starts at rest. A constant 50 N horizontal push on a frictionless floor gets it to 4 m/s in 2 s. Which is true?',
+   opts: [['P<sub>avg</sub> = 200 W', 'That\'s the power at the very end. Average: W = ΔK = 200 J over 2 s → 100 W.'],
+          ['P<sub>inst</sub> at the end = 200 W, while P<sub>avg</sub> = 100 W', 'Yes! P<sub>inst</sub> = Fv = (50)(4) = 200 W at the end, but P<sub>avg</sub> = W/Δt = 200 J / 2 s = 100 W because it started slow.', true],
+          ['Both are 100 W', 'P<sub>inst</sub> keeps rising as v grows, so at the end it\'s Fv = 200 W.'],
+          ['P<sub>inst</sub> is constant because F is constant', 'P<sub>inst</sub> = Fv — the force is constant but v isn\'t.']]}
+];
+var quizState = QUIZ.map(function(){ return null; });
+function buildQuiz(){
+  var host = $('quiz');
+  QUIZ.forEach(function(item, qi){
+    var div = document.createElement('div'); div.className = 'q';
+    div.innerHTML = '<p>' + item.q + '</p><div class="opts"></div><div class="fb" aria-live="polite"></div>';
+    var opts = div.querySelector('.opts'), fb = div.querySelector('.fb');
+    item.opts.forEach(function(o){
+      var b = document.createElement('button'); b.innerHTML = o[0];
+      b.addEventListener('click', function(){
+        opts.querySelectorAll('button').forEach(function(x){ x.classList.remove('right', 'wrong'); });
+        b.classList.add(o[2] ? 'right' : 'wrong');
+        fb.className = 'fb ' + (o[2] ? 'ok' : 'no');
+        fb.innerHTML = (o[2] ? '✔ ' : '✘ ') + o[1];
+        if (quizState[qi] !== true) quizState[qi] = !!o[2];
+        updateScore();
+      });
+      opts.appendChild(b);
+    });
+    host.appendChild(div);
+  });
+  updateScore();
+}
+function updateScore(){
+  var right = quizState.filter(function(s){ return s === true; }).length;
+  $('qscore').textContent = '(' + right + ' / ' + QUIZ.length + ' correct)';
+}
+
+/* =====================================================================
+   WIRING
+   ===================================================================== */
+var dirty = true, activeTab = 1, lastTs = null;
+
+addControl($('c1'), {key: 'm', label: 'Mass m', unit: 'kg', min: 1, max: 50, step: 0.5, aria: 'Mass'}, S1, recompute1);
+addControl($('c1'), {key: 'H', label: 'Height of B, H', unit: 'm', min: 1, max: 10, step: 0.1, aria: 'Height H'}, S1, recompute1);
+addControl($('c1'), {key: 'L', label: 'Horizontal run L', unit: 'm', min: 2, max: 20, step: 0.1, aria: 'Horizontal run L'}, S1, recompute1);
+addControl($('c1'), {key: 'mu', label: 'Kinetic friction μk', unit: '', min: 0, max: 0.8, step: 0.01, aria: 'Kinetic friction coefficient', hint: 'Fric\'s grip'}, S1, recompute1);
+
+addControl($('c2'), {key: 'm', label: 'Mass m', unit: 'kg', min: 1, max: 50, step: 0.5, aria: 'Mass'}, S2, recompute2);
+addControl($('c2'), {key: 'v0', label: 'Initial speed v₀', unit: 'm/s', min: 0, max: 10, step: 0.1, aria: 'Initial speed'}, S2, recompute2);
+addControl($('c2'), {key: 'F', label: 'Applied force F', unit: 'N', min: 0, max: 200, step: 1, aria: 'Applied force'}, S2, recompute2);
+thetaCtl = addControl($('c2'), {key: 'th', label: 'Angle θ', unit: '°', min: 0, max: 60, step: 1, aria: 'Angle theta', hint: 'angled profile only'}, S2, recompute2);
+addControl($('c2'), {key: 'd', label: 'Displacement d', unit: 'm', min: 1, max: 20, step: 0.1, aria: 'Displacement d'}, S2, recompute2);
+addControl($('c2'), {key: 'mu', label: 'Kinetic friction μk', unit: '', min: 0, max: 0.8, step: 0.01, aria: 'Kinetic friction coefficient'}, S2, recompute2);
+addControl($('c2'), {key: 'dtc', label: 'Comparison time Δt', unit: 's', min: 0.5, max: 30, step: 0.1, aria: 'Comparison time', hint: 'for P_avg = W/Δt'}, S2, recompute2);
+
+$('pathBtns').querySelectorAll('button').forEach(function(b){
+  b.addEventListener('click', function(){
+    path1 = b.dataset.path;
+    $('pathBtns').querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+    $('sceneTitle1').textContent = NAMES[path1];
+    prog1 = 0; playing1 = false; $('play1').textContent = '▶ Play';
+    renderLedger1(); dirty = true;
+  });
+});
+$('profBtns').querySelectorAll('button').forEach(function(b){
+  b.addEventListener('click', function(){
+    prof = b.dataset.prof;
+    $('profBtns').querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+    tau = 0; playing2 = false; $('play2').textContent = '▶ Play';
+    recompute2();
+  });
+});
+$('fbd1').addEventListener('change', function(e){ fbd1 = e.target.checked; dirty = true; });
+$('fbd2').addEventListener('change', function(e){ fbd2 = e.target.checked; dirty = true; });
+$('gmode').addEventListener('change', function(e){ gmode = e.target.value; dirty = true; });
+$('speed2').addEventListener('change', function(e){ speedSel = e.target.value; });
+$('play1').addEventListener('click', function(){
+  if (!playing1 && prog1 >= 1) prog1 = 0;
+  playing1 = !playing1; this.textContent = playing1 ? '❚❚ Pause' : '▶ Play'; dirty = true;
+});
+$('reset1').addEventListener('click', function(){ playing1 = false; prog1 = 0; $('play1').textContent = '▶ Play'; dirty = true; });
+$('play2').addEventListener('click', function(){
+  if (!R2.valid || R2.T <= 0){ playing2 = false; dirty = true; return; }
+  if (!playing2 && tau >= R2.T) tau = 0;
+  playing2 = !playing2; this.textContent = playing2 ? '❚❚ Pause' : '▶ Play'; dirty = true;
+});
+$('reset2').addEventListener('click', function(){ playing2 = false; tau = 0; $('play2').textContent = '▶ Play'; dirty = true; });
+
+function selectTab(n){
+  activeTab = n;
+  [1, 2].forEach(function(i){
+    $('tab' + i).hidden = i !== n;
+    $('tabbtn' + i).setAttribute('aria-selected', String(i === n));
+  });
+  dirty = true;
+}
+$('tabbtn1').addEventListener('click', function(){ selectTab(1); });
+$('tabbtn2').addEventListener('click', function(){ selectTab(2); });
+window.addEventListener('resize', function(){ dirty = true; });
+
+function frame(ts){
+  var dt = lastTs == null ? 0 : Math.min(0.1, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (playing1){
+    var an = A1[path1], dur = clamp(an.s / 3, 3, 9);
+    prog1 = Math.min(1, prog1 + dt / dur);
+    if (prog1 >= 1){ playing1 = false; $('play1').textContent = '▶ Play'; }
+    dirty = true;
+  }
+  if (playing2){
+    var rate = speedSel === 'fit' ? R2.T / 5 : parseFloat(speedSel);
+    tau = Math.min(R2.T, tau + dt * rate);
+    if (tau >= R2.T){ playing2 = false; $('play2').textContent = '▶ Play'; }
+    dirty = true;
+  }
+  if (dirty){
+    if (activeTab === 1) draw1(); else draw2();
+    dirty = false;
+  }
+  requestAnimationFrame(frame);
+}
+
+recompute1();
+recompute2();
+buildQuiz();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
