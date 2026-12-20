@@ -136,6 +136,7 @@ input[type=range]{accent-color:var(--accent);height:22px;cursor:pointer;margin:0
           <input type="range" id="ball-h" min="2" max="20" step="0.5" value="10"></div>
         <div class="ctl" data-for="ball"><label for="ball-m">Mass m</label><span class="val" id="ball-m-val"></span>
           <input type="range" id="ball-m" min="0.5" max="5" step="0.1" value="1"></div>
+        <div class="toggle-row" data-for="ball"><span class="lbl">Air Resistance</span><button class="switch" id="air-drag" aria-pressed="false" title="Toggle air resistance"><span class="off">OFF</span><span class="on">ON</span></button></div>
         <!-- Coffee -->
         <div class="ctl" data-for="coffee"><label for="coffee-h">Drop height h₀</label><span class="val" id="coffee-h-val"></span>
           <input type="range" id="coffee-h" min="1" max="4" step="0.1" value="2"></div>
@@ -189,9 +190,10 @@ var MU = 0.08;
 function clamp(x,a,b){return x<a?a:(x>b?b:x);}
 
 function buildBall(p){
+  if(p.air) return buildBallAir(p);
   var h0=p.h, m=p.m, T=Math.sqrt(2*h0/G), total=m*G*h0;
   return {
-    kind:'ball', h0:h0, m:m, T:T, total:total, vmax:G*T,
+    kind:'ball', h0:h0, m:m, T:T, total:total, vmax:G*T, air:false,
     state:function(t){
       t=clamp(t,0,T);
       var h=Math.max(0,h0-0.5*G*t*t), v=G*t;
@@ -200,6 +202,49 @@ function buildBall(p){
       ke=Math.max(0,total-pe);
       v=Math.sqrt(2*ke/m);
       return {t:t,h:h,v:v,ke:ke,pe:pe,eth:eth,total:total};
+    }
+  };
+}
+
+/* Ball Drop with air resistance (tennis-ball-like): a = g(1 - (v/vt)^2), vt = 20 sqrt(m / 1 kg) m/s */
+function buildBallAir(p){
+  var h0=p.h, m=p.m, vt=20.0*Math.sqrt(m/1.0), total=m*G*h0, dt=0.002;
+  var acc=function(v){return G*(1-(v/vt)*(v/vt));};
+  var ts=[0], hs=[h0], vs=[0];
+  var h=h0, v=0, tt=0, guard=0;
+  while(guard++<200000){
+    var k1v=acc(v),           k1h=-v;
+    var k2v=acc(v+0.5*dt*k1v), k2h=-(v+0.5*dt*k1v);
+    var k3v=acc(v+0.5*dt*k2v), k3h=-(v+0.5*dt*k2v);
+    var k4v=acc(v+dt*k3v),     k4h=-(v+dt*k3v);
+    var nh=h+dt/6*(k1h+2*k2h+2*k3h+k4h);
+    var nv=v+dt/6*(k1v+2*k2v+2*k3v+k4v);
+    if(nh<=0){
+      var f=h/(h-nh);
+      ts.push(tt+f*dt); hs.push(0); vs.push(v+f*(nv-v));
+      break;
+    }
+    h=nh; v=nv; tt+=dt;
+    ts.push(tt); hs.push(h); vs.push(v);
+  }
+  var T=ts[ts.length-1];
+  function lookup(t){
+    t=clamp(t,0,T);
+    var i=Math.min(Math.floor(t/dt), ts.length-2);
+    while(i>0 && ts[i]>t) i--;
+    while(i<ts.length-2 && ts[i+1]<t) i++;
+    var span=ts[i+1]-ts[i], f=span>0?(t-ts[i])/span:0;
+    return {t:t, h:Math.max(0,hs[i]+f*(hs[i+1]-hs[i])), v:Math.max(0,vs[i]+f*(vs[i+1]-vs[i]))};
+  }
+  return {
+    kind:'ball', h0:h0, m:m, T:T, total:total, vmax:vs[vs.length-1], air:true, vt:vt,
+    state:function(t){
+      var s=lookup(t);
+      var pe=m*G*s.h, ke=0.5*m*s.v*s.v, eth=total-pe-ke;
+      // clamp tiny numerical negatives so KE + PE + E_th = Total E exactly
+      if(eth<0){eth=0; ke=Math.max(0,total-pe);}
+      var v=Math.sqrt(2*ke/m);
+      return {t:s.t,h:s.h,v:v,ke:ke,pe:pe,eth:eth,total:total};
     }
   };
 }
@@ -322,7 +367,7 @@ function buildSkier(p){
 /*  App state                                                          */
 /* ------------------------------------------------------------------ */
 var params = {
-  ball:{h:10,m:1.0},
+  ball:{h:10,m:1.0,air:false},
   coffee:{h:2.0,n:1},
   skier:{h:30,m:60,friction:false}
 };
@@ -363,6 +408,11 @@ function fmtE(v,r){return fmtNum(v,r.dec)+' '+r.u;}
 /* ------------------------------------------------------------------ */
 function describe(st){
   var end = st.t >= model.T - 1e-9;
+  if(scenario==='ball' && model.air){
+    if(st.t<=0) return ['Start','At rest at the top: all of the energy is PE = mgh, and KE = 0. Air resistance is ON, like a real tennis ball.'];
+    if(end) return ['Bottom','Just before impact: the ball is slower than in free fall because part of the energy became E_th from air resistance. KE + PE + E_th = Total E.'];
+    return ['Falling','Air resistance pushes up against the falling ball, turning part of its lost PE into thermal energy (E_th). Total E still stays constant.'];
+  }
   if(scenario==='ball'){
     if(st.t<=0) return ['Start','At rest at the top: all of the energy is PE = mgh, and KE = 0.'];
     if(end) return ['Bottom','Just before impact: all the PE has become KE, so ½mv² = mgh₀ (E_th = 0).'];
@@ -499,7 +549,7 @@ function drawBallScene(ctx,W,H,st){
   // strobe ghosts every 0.1 s
   ctx.save();
   for(var tg=0.1; tg<st.t-0.02; tg+=0.1){
-    var hg=Math.max(0,model.h0-0.5*G*tg*tg);
+    var hg=model.air? model.state(tg).h : Math.max(0,model.h0-0.5*G*tg*tg);
     ctx.globalAlpha=0.16; ctx.fillStyle=C.ke; ctx.beginPath(); ctx.arc(cx,yOf(hg)-r,r,0,Math.PI*2); ctx.fill();
   }
   ctx.restore();
@@ -516,6 +566,23 @@ function drawBallScene(ctx,W,H,st){
   ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(cx,by,r,0,Math.PI*2); ctx.fill();
   ctx.strokeStyle='#991b1b'; ctx.lineWidth=1.5; ctx.stroke();
   ctx.restore();
+  // air resistance arrow (up, from the top of the ball)  F_air = mg (v/vt)^2
+  if(model.air){
+    var afrac=Math.min(1,(st.v/model.vt)*(st.v/model.vt)), afl=afrac*60;
+    if(afl>5){
+      var ay0=by-r-5;
+      arrow(ctx,cx,ay0,cx,ay0-afl,'#7c3aed',3.5);
+      ctx.save(); ctx.fillStyle='#7c3aed'; ctx.font=font(12,700); ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+      var alw=ctx.measureText('air resistance').width, aly=Math.max(14,ay0-afl-8);
+      // full label only if it stays clear of the ruler/height marker (left) and the velocity arrow (right),
+      // which sits at x = cx+r+20 and starts at y = min(by, ground-4-L) (same formula as below)
+      var vL=st.v/Math.sqrt(2*G*HMAX)*130, vTop=Math.min(by, ground-4-vL);
+      var clearRight = cx+alw/2 < cx+r+14 || aly+4 < vTop-4;
+      if(cx-alw/2 > rx+20 && clearRight) ctx.fillText('air resistance',cx,aly);
+      else richText(ctx,[['F',0],['air',1]],cx,aly,13,800,'center');
+      ctx.restore();
+    }
+  }
   // velocity arrow
   var vmaxScale=Math.sqrt(2*G*HMAX), L=st.v/vmaxScale*130, ax=cx+r+20, ay=Math.min(by, ground-4-L);
   if(L>4){ arrow(ctx,ax,ay,ax,ay+L,C.ke,4.5); }
@@ -532,10 +599,19 @@ function drawBallScene(ctx,W,H,st){
       drawFormulaCard(ctx,fx,top,fw,[
         {segs:[['PE = mgh = ('+m.toFixed(1)+')(9.8)('+st.h.toFixed(2)+') = '+fmtE(r2.pe,r2),0]],color:C.pe},
         {segs:[['KE = ½mv² = ½('+m.toFixed(1)+')('+st.v.toFixed(2)+')² = '+fmtE(r2.ke,r2),0]],color:C.ke},
-        {segs:[['E',0],['th',1],[' = 0 J  (no air resistance)',0]],color:C.th},
+        (model.air ? {segs:[['E',0],['th',1],[' = Total E − PE − KE = '+fmtE(r2.eth,r2),0]],color:C.th}
+                   : {segs:[['E',0],['th',1],[' = 0 J  (no air resistance)',0]],color:C.th}),
         {segs:[['Total E = mgh',0],['0',1],[' = '+fmtE(r2.total,r2),0]],color:C.tot}
       ],'LIVE MATH  (g = 9.8 m/s²)');
     }
+  }
+  // small status label (top-right, above the formula card) only when it fits
+  if(model.air){
+    ctx.save(); ctx.fillStyle='#7c3aed'; ctx.textBaseline='alphabetic';
+    var segs=[['Air Resistance ON  (tennis ball, v',0],['t',1],[' = '+model.vt.toFixed(1)+' m/s)',0]], tw=0;
+    for(var si=0;si<segs.length;si++){ ctx.font=font(segs[si][1]?13*0.72:13,800); tw+=ctx.measureText(segs[si][0]).width; }
+    if(W-16-tw > cx+66) richText(ctx,segs,W-16,26,13,800,'right');
+    ctx.restore();
   }
 }
 
@@ -934,7 +1010,8 @@ function render(){
     sum:st.ke+st.pe+st.eth, units:'J',
     display:{unit:r.u, ke:r.ke, pe:r.pe, eth:r.eth, total:r.total},
     phase:d[0], params:JSON.parse(JSON.stringify(params[scenario])),
-    vTerminal: scenario==='coffee'?model.vt:undefined,
+    vTerminal: (scenario==='coffee' || (scenario==='ball' && model.air))?model.vt:undefined,
+    airResistance: scenario==='ball'?!!model.air:undefined,
     friction: scenario==='skier'?model.friction:undefined
   };
 }
@@ -969,6 +1046,7 @@ function syncControls(){
   $('skier-h-val').textContent=p.skier.h+' m';
   $('skier-m-val').textContent=p.skier.m+' kg';
   $('friction').setAttribute('aria-pressed', p.skier.friction?'true':'false');
+  $('air-drag').setAttribute('aria-pressed', p.ball.air?'true':'false');
 }
 
 function bindSlider(id,sc,key,parse){
@@ -985,6 +1063,14 @@ $('friction').addEventListener('click',function(){
   params.skier.friction=!params.skier.friction;
   if(scenario!=='skier') scenario='skier';
   syncControls(); build();
+});
+$('air-drag').addEventListener('click',function(){
+  var frac = (scenario==='ball' && model && model.T>0) ? clamp(t/model.T,0,1) : 0;
+  params.ball.air=!params.ball.air;
+  if(scenario!=='ball') scenario='ball';
+  syncControls(); build();
+  // keep the ball at the same fraction of the fall
+  t=frac*model.T; setPlaying(false); render();
 });
 document.querySelectorAll('.tab').forEach(function(b){
   b.addEventListener('click',function(){ scenario=b.getAttribute('data-s'); syncControls(); build(); });
