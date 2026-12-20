@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ramp-to-Spring Energy Lab · Kenny's Coaster Co.: The Energy Audit</title>
+<title>Ramp-to-Spring Energy Lab · AP Physics 1 Unit 3</title>
 <style>
 :root{--ink:#0f172a;--muted:#475569;--line:#cbd5e1;--soft:#e2e8f0;--bg:#f1f5f9;--K:#2563eb;--Ug:#16a34a;--Us:#7c3aed;--Eth:#ea580c;--Em:#0f172a;--pink:#ec4899;--ok:#15803d;--bad:#b91c1c;--warn:#b45309}
 *{box-sizing:border-box}
@@ -80,12 +80,13 @@ details ul{margin:6px 0 0;padding-left:18px;font-size:13px}
 sub{font-size:72%}
 @media (max-width:900px){.layout{grid-template-columns:1fr}.twocol{grid-template-columns:1fr}}
 @media (max-width:560px){#scene{height:240px}#bars,#graph{height:210px}header h1{font-size:16px}.wrap{padding:6px}}
+details.teacher,.teacher-only{display:none!important}body.teacher-mode details.teacher{display:block!important}body.teacher-mode .teacher-only{display:inline-block!important}.teacher-card{display:none!important}body.teacher-mode .teacher-card{display:block!important}
 </style>
 </head>
 <body>
 <header>
-  <h1>🐷 Kenny's Coaster Co. · Ramp-to-Spring Energy Lab</h1>
-  <span class="sub">The Energy Audit: Penny slides, Sir Spring squishes, Fric skims off joules.</span>
+  <h1>Ramp-to-Spring Energy Lab</h1>
+  <span class="sub">AP Physics 1 Unit 3 · A block slides down a ramp into a spring</span>
 </header>
 
 <div class="wrap layout">
@@ -106,7 +107,7 @@ sub{font-size:72%}
       <label class="toggle"><input type="checkbox" id="noise"><span><b>Measurement noise</b> (±2% lab scatter on reported v<sub>contact</sub> and Δx<sub>max</sub>)</span></label>
       <label class="toggle"><input type="checkbox" id="mystery"><span><b>Mystery-k Lab Mode</b> (hides k; you find it!)</span></label>
       <div id="mysteryPanel" class="info mystery hidden">
-        <div style="margin-bottom:6px">Sir Spring's k is <b>secret</b>. Run trials, record Δx<sub>max</sub>, and use energy to compute k.</div>
+        <div style="margin-bottom:6px">The spring's k is <b>secret</b>. Run trials, record Δx<sub>max</sub>, and use energy to compute k.</div>
         <div class="row">
           <input type="number" id="guess" min="0" step="any" placeholder="your k (N/m)" aria-label="Your calculated k in N/m">
           <button class="btn primary" id="checkK">Check My k</button>
@@ -114,7 +115,7 @@ sub{font-size:72%}
         <div class="fb" id="kFeedback" aria-live="polite"></div>
         <div class="row" style="margin-top:4px">
           <button class="btn" id="newK">New mystery k</button>
-          <button class="btn" id="revealK">Reveal (teacher)</button>
+          <button class="btn teacher-only" id="revealK">Reveal (teacher)</button>
         </div>
       </div>
     </section>
@@ -124,7 +125,7 @@ sub{font-size:72%}
       <ol class="how">
         <li>Pick a scenario. Set m, θ, d<sub>0</sub>, k, μ<sub>k</sub> (type exact values in the boxes).</li>
         <li>Press <b>Play</b> (or Space). Watch the LOL bars and E vs. x graph.</li>
-        <li>When Penny hits max compression, press <b>Record Trial</b>.</li>
+        <li>When the block hits max compression, press <b>Record Trial</b>.</li>
         <li><b>Reset</b> and change one variable. <b>Export CSV</b> to graph it.</li>
       </ol>
     </section>
@@ -173,7 +174,7 @@ sub{font-size:72%}
         <div class="tile"><div class="k">spring compression Δx</div><div class="v" id="o-c">0.000 m</div></div>
         <div class="tile"><div class="k">measured v<sub>contact</sub></div><div class="v" id="o-vc">—</div></div>
         <div class="tile"><div class="k">measured Δx<sub>max</sub></div><div class="v" id="o-dx">—</div></div>
-        <div class="tile"><div class="k">energy audit (E<sub>mech</sub>+E<sub>th</sub> vs. start)</div><div class="v" id="o-audit">—</div></div>
+        <div class="tile"><div class="k">energy check (E<sub>mech</sub>+E<sub>th</sub> vs. start)</div><div class="v" id="o-audit">—</div></div>
       </div>
       <div class="info predict" id="predict"></div>
     </section>
@@ -190,7 +191,7 @@ sub{font-size:72%}
       <div class="tablewrap">
         <table>
           <thead><tr><th>#</th><th>mode</th><th>m (kg)</th><th>θ (°)</th><th>d<sub>0</sub> (m)</th><th>L (m)</th><th>μ<sub>k</sub></th><th>k set (N/m)</th><th>v<sub>contact</sub> (m/s)</th><th>Δx<sub>max</sub> (m)</th><th>k<sub>calc</sub> (N/m)</th></tr></thead>
-          <tbody id="tbody"><tr><td colspan="11" class="small" style="text-align:left">No trials yet. Run Penny into Sir Spring, then press Record Trial.</td></tr></tbody>
+          <tbody id="tbody"><tr><td colspan="11" class="small" style="text-align:left">No trials yet. Run the block into the spring, then press Record Trial.</td></tr></tbody>
         </table>
       </div>
       <p class="small" style="margin:6px 0 0">k<sub>calc</sub> comes from the energy equation using the <i>measured</i> Δx<sub>max</sub> (so noise shows up here). In Mystery-k mode, k<sub>calc</sub> is your job.</p>
@@ -202,14 +203,14 @@ sub{font-size:72%}
       <p class="small" id="quizScore" style="margin:4px 0 0"></p>
     </section>
 
-    <section class="card">
+    <section class="card teacher-card">
       <details>
-        <summary>Teacher notes for Ken</summary>
+        <summary>Teacher notes</summary>
         <ul>
           <li><b>Default check (AP Q2 mode):</b> m = 2.0 kg, θ = 30°, d<sub>0</sub> = 4.0 m, k = 200 N/m, μ<sub>k</sub> = 0 → v<sub>contact</sub> = 6.26 m/s, Δx<sub>max</sub> = 0.677 m. Max speed 6.28 m/s at 0.049 m past contact.</li>
-          <li><b>Ramp equation used:</b> with A = mg(sinθ − μ<sub>k</sub>cosθ), ½k(Δx)² = A(d<sub>0</sub> + Δx) → Δx<sub>max</sub> = [A + √(A² + 2kAd<sub>0</sub>)]/k. Flat mode: ½k(Δx)² = mgh − E<sub>th</sub>, with Fric working on the ramp, the flat (length L), and during compression.</li>
+          <li><b>Ramp equation used:</b> with A = mg(sinθ − μ<sub>k</sub>cosθ), ½k(Δx)² = A(d<sub>0</sub> + Δx) → Δx<sub>max</sub> = [A + √(A² + 2kAd<sub>0</sub>)]/k. Flat mode: ½k(Δx)² = mgh − E<sub>th</sub>, with friction working on the ramp, the flat (length L), and during compression.</li>
           <li><b>Linearization for Mystery-k:</b> plot y = (Δx<sub>max</sub>)² vs. x = 2A(d<sub>0</sub> + Δx<sub>max</sub>) (ramp mode). Slope = 1/k. Have groups vary d<sub>0</sub> with noise on.</li>
-          <li>The sim assumes static μ = kinetic μ<sub>k</sub> and a smooth (lossless) ramp-to-flat corner. If tanθ ≤ μ<sub>k</sub>, Penny never starts sliding — good discussion prompt.</li>
+          <li>The sim assumes static μ = kinetic μ<sub>k</sub> and a smooth (lossless) ramp-to-flat corner. If tanθ ≤ μ<sub>k</sub>, the block never starts sliding — good discussion prompt.</li>
           <li>Energy is integrated with RK4 plus exact event detection (contact, turnarounds, corner); the "energy audit" tile shows drift (it should read 0.000 J).</li>
         </ul>
       </details>
@@ -244,7 +245,7 @@ function makeScenario(p) {
     }
   } else if (slides) {
     const Kbottom = A * d0;                  // K at bottom of ramp = mgh - mu mg cos(th) d0
-    const fFlat = mu * m * G;                // Fric on the flat
+    const fFlat = mu * m * G;                // friction on the flat
     const Kc = Kbottom - fFlat * L;          // K at contact
     if (Kc > 1e-12) {
       // 1/2 k dx^2 + fFlat dx = Kc
@@ -390,9 +391,9 @@ function resetSim() {
   rollNoise();
   setPlaying(false);
   const S = state.S;
-  if (!S.slides) setStatus(`Fric wins! tanθ = ${Math.tan(S.th).toFixed(3)} ≤ μₖ = ${S.mu.toFixed(2)}, so Penny never starts sliding. Steepen the ramp or lower μₖ.`, true);
-  else if (!S.reaches) setStatus('Heads up: with this much Fric, Penny stops on the flat before reaching Sir Spring.', true);
-  else setStatus('Ready. Press Play to release Penny from rest.');
+  if (!S.slides) setStatus(`Friction wins! tanθ = ${Math.tan(S.th).toFixed(3)} ≤ μₖ = ${S.mu.toFixed(2)}, so the block never starts sliding. Steepen the ramp or lower μₖ.`, true);
+  else if (!S.reaches) setStatus('Heads up: with this much friction, the block stops on the flat before reaching the spring.', true);
+  else setStatus('Ready. Press Play to release the block from rest.');
   state.dirty = true;
 }
 function setStatus(msg, alert) { state.statusMsg = msg; state.statusAlert = !!alert; const el = $('status'); el.textContent = msg; el.classList.toggle('alert', !!alert); }
@@ -447,7 +448,7 @@ function togglePlay() {
     resetSim();
   }
   setPlaying(!state.playing);
-  if (state.playing) setStatus('Rolling… ' + (state.S.mu > 0 ? 'Fric is converting K into E_th.' : 'No Fric: E_mech should stay constant.'));
+  if (state.playing) setStatus('Rolling… ' + (state.S.mu > 0 ? 'Friction is converting K into E_th.' : 'No friction: E_mech should stay constant.'));
 }
 function doStep() {
   setPlaying(false);
@@ -458,11 +459,11 @@ function stepSim(T) {
   const st = state.sim, hadMax = st.maxDx !== null;
   advance(state.S, st, T);
   if (st.s >= state.trail[state.trail.length - 1][0] && st.maxDx === null) state.trail.push([st.s, energies(state.S, st).K]);
-  if (!hadMax && st.maxDx !== null) setStatus('Max compression! Penny is momentarily at rest. Press Record Trial to log it.');
+  if (!hadMax && st.maxDx !== null) setStatus('Max compression! The block is momentarily at rest. Press Record Trial to log it.');
   if (st.stopped) {
     setPlaying(false);
-    if (st.maxDx !== null || state.S.reaches) setStatus(`Penny has come to rest for good at t = ${st.t.toFixed(2)} s. Fric turned ${st.eth.toFixed(2)} J into E_th.` + (st.maxDx !== null && !state.recorded ? ' (You can still Record Trial.)' : ''));
-    else setStatus(`Penny stopped ${(state.S.sc - st.s).toFixed(2)} m short of Sir Spring. Fric took all ${st.eth.toFixed(2)} J.`, true);
+    if (st.maxDx !== null || state.S.reaches) setStatus(`The block has come to rest for good at t = ${st.t.toFixed(2)} s. Friction turned ${st.eth.toFixed(2)} J into E_th.` + (st.maxDx !== null && !state.recorded ? ' (You can still Record Trial.)' : ''));
+    else setStatus(`The block stopped ${(state.S.sc - st.s).toFixed(2)} m short of the spring. Friction took all ${st.eth.toFixed(2)} J.`, true);
   }
   state.dirty = true;
 }
@@ -477,22 +478,22 @@ function setMystery(on) {
   $('kFeedback').textContent = '';
   if (on) newSecretK();
   rebuild();
-  if (on) setStatus('Mystery-k mode: Sir Spring has a secret k. Energy numbers are hidden — your data has to do the talking.');
+  if (on) setStatus('Mystery-k mode: the spring has a secret k. Energy numbers are hidden — your data has to do the talking.');
 }
 function checkK() {
   const g = parseFloat($('guess').value), fb = $('kFeedback');
   if (!Number.isFinite(g) || g <= 0) { fb.innerHTML = '<span class="meh">Type your k (in N/m) first.</span>'; return; }
   const err = Math.abs(g - state.secretK) / state.secretK;
-  if (err <= 0.03) fb.innerHTML = `<span class="good">🎉 Sir Spring bows! Within ${(err * 100).toFixed(1)}% of the true k.</span>`;
-  else if (err <= 0.10) fb.innerHTML = `<span class="meh">Close (within 10%). Average more trials or check your Δx and Fric terms.</span>`;
-  else fb.innerHTML = `<span class="bad">Not yet — your k is too ${g > state.secretK ? 'high' : 'low'}. Did you include gravity's work during compression (d₀ + Δx) and Fric's E_th?</span>`;
+  if (err <= 0.03) fb.innerHTML = `<span class="good">🎉 Nice! Within ${(err * 100).toFixed(1)}% of the true k.</span>`;
+  else if (err <= 0.10) fb.innerHTML = `<span class="meh">Close (within 10%). Average more trials or check your Δx and friction terms.</span>`;
+  else fb.innerHTML = `<span class="bad">Not yet — your k is too ${g > state.secretK ? 'high' : 'low'}. Did you include gravity's work during compression (d₀ + Δx) and friction's E_th?</span>`;
 }
 
 /* ---------- trials / CSV ---------- */
 function recordTrial() {
   const S = state.S, st = state.sim;
-  if (!S.reaches) { setStatus('Nothing to record: Penny never reaches Sir Spring with these settings.', true); return; }
-  if (st.maxDx === null) { setStatus('Run the trial until Penny reaches max compression (◆ marker), then press Record Trial.', true); return; }
+  if (!S.reaches) { setStatus('Nothing to record: the block never reaches the spring with these settings.', true); return; }
+  if (st.maxDx === null) { setStatus('Run the trial until the block reaches max compression (◆ marker), then press Record Trial.', true); return; }
   if (state.recorded) { setStatus('This run is already logged. Reset and run again for a new trial (new measurement scatter if noise is on).', true); return; }
   const v = st.contactV * (1 + state.epsV), dx = st.maxDx * (1 + state.epsX);
   const work = S.flat ? (S.A * S.d0 - S.mu * S.m * G * (S.L + dx)) : S.A * (S.d0 + dx);
@@ -507,7 +508,7 @@ function recordTrial() {
 }
 function renderTable() {
   const tb = $('tbody');
-  if (!state.trials.length) { tb.innerHTML = '<tr><td colspan="11" class="small" style="text-align:left">No trials yet. Run Penny into Sir Spring, then press Record Trial.</td></tr>'; return; }
+  if (!state.trials.length) { tb.innerHTML = '<tr><td colspan="11" class="small" style="text-align:left">No trials yet. Run the block into the spring, then press Record Trial.</td></tr>'; return; }
   tb.innerHTML = state.trials.map(r => `<tr><td>${r.n}</td><td>${r.mode}</td><td>${fmtNum(r.m)}</td><td>${fmtNum(r.theta)}</td><td>${fmtNum(r.d0)}</td><td>${r.L === null ? '—' : fmtNum(r.L)}</td><td>${fmtNum(r.mu)}</td><td>${r.k === null ? '?' : fmtNum(r.k)}</td><td>${r.v.toFixed(3)}</td><td>${r.dx.toFixed(4)}</td><td>${r.kcalc === null ? '?' : r.kcalc.toFixed(1)}</td></tr>`).join('');
 }
 function exportCSV() {
@@ -527,16 +528,16 @@ function exportCSV() {
 function updatePredict() {
   const S = state.S, el = $('predict');
   if (state.mystery) { el.innerHTML = '🔒 Predictions hidden in Mystery-k mode. Use your measured Δx<sub>max</sub> and energy conservation to find k.'; return; }
-  if (!S.slides) { el.innerHTML = `<b>Prediction:</b> no motion — mg sinθ ≤ μₖ mg cosθ (Fric holds Penny in place).`; return; }
+  if (!S.slides) { el.innerHTML = `<b>Prediction:</b> no motion — mg sinθ ≤ μₖ mg cosθ (friction holds the block in place).`; return; }
   const h = (S.d0 * S.sin).toFixed(3);
   if (!S.flat) {
     el.innerHTML = `<b>Energy-equation prediction:</b> A = mg(sinθ − μₖcosθ) = ${S.A.toFixed(3)} N · v<sub>contact</sub> = ${S.vc.toFixed(3)} m/s · `
       + `Δx<sub>max</sub> = [A + √(A² + 2kAd₀)]/k = <b>${S.dxMax.toFixed(4)} m</b> · max speed ${S.vmax.toFixed(3)} m/s at ${(S.sVmax - S.sc).toFixed(4)} m <i>past</i> contact (where kΔx = mg sinθ − μₖmg cosθ).`;
   } else if (S.reaches) {
     el.innerHTML = `<b>Energy-equation prediction:</b> h = ${h} m · v<sub>contact</sub> = ${S.vc.toFixed(3)} m/s · Δx<sub>max</sub> = <b>${S.dxMax.toFixed(4)} m</b> · `
-      + `max speed ${S.vmax.toFixed(3)} m/s at the bottom of the ramp${S.mu > 0 ? ' (Fric slows Penny on the flat)' : ' (constant along the flat)'}.`;
+      + `max speed ${S.vmax.toFixed(3)} m/s at the bottom of the ramp${S.mu > 0 ? ' (friction slows the block on the flat)' : ' (constant along the flat)'}.`;
   } else {
-    el.innerHTML = `<b>Energy-equation prediction:</b> h = ${h} m, but Fric eats all the K on the flat: Penny stops ${(S.sStop - S.d0).toFixed(3)} m along the flat, ${(S.sc - S.sStop).toFixed(3)} m short of the spring.`;
+    el.innerHTML = `<b>Energy-equation prediction:</b> h = ${h} m, but friction eats all the K on the flat: the block stops ${(S.sStop - S.d0).toFixed(3)} m along the flat, ${(S.sc - S.sStop).toFixed(3)} m short of the spring.`;
   }
 }
 function updateReadouts() {
@@ -624,7 +625,7 @@ function drawScene() {
   ctx.lineTo(pEnd.x + 40, pEnd.y); ctx.lineTo(pEnd.x + 40, h); ctx.lineTo(pTop.x, h); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#475569'; ctx.lineWidth = 4; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); if (S.flat) ctx.lineTo(pCorner.x, pCorner.y); ctx.lineTo(pEnd.x, pEnd.y); ctx.stroke();
-  if (S.mu > 0) { // Fric texture
+  if (S.mu > 0) { // friction texture
     ctx.strokeStyle = '#ea580c88'; ctx.lineWidth = 1.5;
     const n = 40;
     for (let i = 0; i <= n; i++) {
@@ -680,17 +681,13 @@ function drawScene() {
   ctx.lineTo(x2 - tx * lead, y2 - ty * lead); ctx.lineTo(x2, y2); ctx.stroke();
   ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x1 - nx * 10, y1 - ny * 10); ctx.lineTo(x1 + nx * 10, y1 + ny * 10); ctx.stroke();
   ctx.fillStyle = COL.Us; ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('Sir Spring', (x1 + x2) / 2 + nx * 22, (y1 + y2) / 2 + ny * 22);
+  ctx.fillText('Spring', (x1 + x2) / 2 + nx * 22, (y1 + y2) / 2 + ny * 22);
 
-  // block (Penny): front face at s
+  // block: front face at s
   const pb = Pp(st.s);
   ctx.save(); ctx.translate(pb.x, pb.y); ctx.rotate(Math.atan2(pb.ty, pb.tx));
-  ctx.fillStyle = '#f9a8d4'; ctx.strokeStyle = '#be185d'; ctx.lineWidth = 2;
+  ctx.fillStyle = '#93c5fd'; ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.rect(-b, -b, b, b); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.moveTo(-b * 0.75, -b); ctx.lineTo(-b * 0.6, -b * 1.25); ctx.lineTo(-b * 0.45, -b); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-b * 0.38, -b * 0.66, Math.max(1.5, b * 0.06), 0, 7); ctx.fill();
-  ctx.fillStyle = '#ec4899'; ctx.beginPath(); ctx.ellipse(-b * 0.16, -b * 0.42, b * 0.13, b * 0.11, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#831843'; ctx.beginPath(); ctx.arc(-b * 0.19, -b * 0.42, 1.3, 0, 7); ctx.arc(-b * 0.12, -b * 0.42, 1.3, 0, 7); ctx.fill();
   ctx.restore();
 
   // FBD (Fg, Fn, Ff, Fs only)
@@ -764,7 +761,7 @@ function drawGraph() {
   ctx.fillText('x along track from release (m)', (L + w - R) / 2, h - 6);
   if (!state.mystery) { ctx.save(); ctx.translate(11, (T + h - B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('energy (J)', 0, 0); ctx.restore(); }
 
-  if (!S.slides) { ctx.fillStyle = COL.Eth; ctx.font = '600 13px system-ui,sans-serif'; ctx.fillText('No motion: Fric holds Penny at rest.', (L + w) / 2, (T + h - B) / 2); return; }
+  if (!S.slides) { ctx.fillStyle = COL.Eth; ctx.font = '600 13px system-ui,sans-serif'; ctx.fillText('No motion: friction holds the block at rest.', (L + w) / 2, (T + h - B) / 2); return; }
   // vertical markers
   const vline = (s, label, col, row) => {
     if (s < 0 || s > xMax) return;
@@ -803,27 +800,27 @@ function drawGraph() {
 
 /* ---------- self-check ---------- */
 const QUIZ = [
-  { q: '1. AP Q2 mode, no Fric (μₖ = 0). Where is Penny\'s speed greatest?',
-    opts: ['At the instant she first touches Sir Spring', 'Slightly AFTER contact, where kΔx = mg sinθ', 'At maximum compression', 'Halfway down the ramp'],
+  { q: '1. AP Q2 mode, no friction (μₖ = 0). Where is the block\'s speed greatest?',
+    opts: ['At the instant it first touches the spring', 'Slightly AFTER contact, where kΔx = mg sinθ', 'At maximum compression', 'Halfway down the ramp'],
     ans: 1,
-    fb: ['Not quite. Right at contact, Fs = 0, so the net force is still mg sinθ down the ramp — she is still speeding up.',
-      'Yes! Penny keeps speeding up until the spring force balances mg sinθ (net force = 0). That spot is just past contact (2025 Q2 Part D). Check the "max v" line on the graph.',
-      'At max compression she is momentarily at rest, so K = 0 — the minimum, not the maximum.',
-      'On the ramp she accelerates the whole way down, so she is faster lower down.'] },
+    fb: ['Not quite. Right at contact, Fs = 0, so the net force is still mg sinθ down the ramp — it is still speeding up.',
+      'Yes! The block keeps speeding up until the spring force balances mg sinθ (net force = 0). That spot is just past contact (2025 Q2 Part D). Check the "max v" line on the graph.',
+      'At max compression it is momentarily at rest, so K = 0 — the minimum, not the maximum.',
+      'On the ramp it accelerates the whole way down, so it is faster lower down.'] },
   { q: '2. AP Q2 mode, μₖ = 0. You double the release distance d₀. Δx_max…',
     opts: ['doubles', 'increases by exactly a factor of √2', 'increases by LESS than a factor of √2', 'stays the same'],
     ans: 2,
     fb: ['Not quite. U_s grows like (Δx)², so Δx can\'t grow as fast as d₀.',
       'Close, but ½k(Δx)² = mg(d₀ + Δx)sinθ. Gravity also does work during compression, and that extra Δx term doesn\'t double, so the ratio is a bit less than √2.',
       'Yes! With ½k(Δx)² = mg(d₀ + Δx)sinθ, the ratio is between 1 and √2. Try it: d₀ = 4 m → 0.677 m; d₀ = 8 m → 0.936 m (ratio 1.38).',
-      'More drop height means more energy for Sir Spring to store, so Δx must grow.'] },
-  { q: '3. Fric is ON along the ramp. Which energy equation finds Δx_max for the spring on the ramp?',
+      'More drop height means more energy for the spring to store, so Δx must grow.'] },
+  { q: '3. Friction is ON along the ramp. Which energy equation finds Δx_max for the spring on the ramp?',
     opts: ['½k(Δx)² = mg d₀ sinθ', '½k(Δx)² = mg(d₀ + Δx)sinθ', '½k(Δx)² = mg(d₀ + Δx)sinθ − μₖmg cosθ(d₀ + Δx)', '½k(Δx)² = mg(d₀ + Δx)sinθ − μₖmg(d₀ + Δx)'],
     ans: 2,
-    fb: ['This forgets two things: gravity keeps working during compression, and Fric takes E_th.',
-      'Gravity\'s work during compression is in there, but Fric\'s E_th is missing.',
-      'Yes! On an incline Fn = mg cosθ, so Fric removes E_th = μₖmg cosθ over the whole sliding distance d₀ + Δx.',
-      'Close — but on the ramp Fn = mg cosθ, not mg. Fric is μₖFn.'] }
+    fb: ['This forgets two things: gravity keeps working during compression, and friction takes E_th.',
+      'Gravity\'s work during compression is in there, but friction\'s E_th is missing.',
+      'Yes! On an incline Fn = mg cosθ, so friction removes E_th = μₖmg cosθ over the whole sliding distance d₀ + Δx.',
+      'Close — but on the ramp Fn = mg cosθ, not mg. Friction is μₖFn.'] }
 ];
 const quizState = QUIZ.map(() => null);
 function buildQuiz() {
@@ -841,7 +838,7 @@ function buildQuiz() {
         fb.innerHTML = `<span class="${ok ? 'good' : 'bad'}">${ok ? '✔ ' : '✘ '}</span>` + item.fb[oi].replace(/U_s/g, 'U<sub>s</sub>').replace(/E_th/g, 'E<sub>th</sub>');
         if (quizState[qi] === null || ok) quizState[qi] = ok;
         const done = quizState.filter(x => x !== null).length, right = quizState.filter(x => x === true).length;
-        $('quizScore').textContent = `Answered ${done}/3 · correct ${right}/3` + (right === 3 ? ' — Sir Spring salutes you! 🐷🎢' : '');
+        $('quizScore').textContent = `Answered ${done}/3 · correct ${right}/3` + (right === 3 ? ' — nice work!' : '');
       });
       opts.appendChild(b);
     });
@@ -876,7 +873,7 @@ function init() {
   $('noise').addEventListener('change', () => { state.noise = $('noise').checked; rollNoise(); state.dirty = true; });
   $('mystery').addEventListener('change', () => {
     const on = $('mystery').checked;
-    if (!on && state.mystery) { const was = state.secretK; setMystery(false); setStatus(`Mystery-k mode off. Sir Spring's secret k was ${was} N/m.`); }
+    if (!on && state.mystery) { const was = state.secretK; setMystery(false); setStatus(`Mystery-k mode off. The spring's secret k was ${was} N/m.`); }
     else setMystery(on);
   });
   $('checkK').addEventListener('click', checkK);
@@ -901,5 +898,6 @@ function init() {
 }
 init();
 </script>
+<script>(function(){var q=location.search+location.hash;if(/teacher/i.test(q))document.body.classList.add('teacher-mode');})();</script>
 </body>
 </html>

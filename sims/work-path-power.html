@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kenny's Coaster Co. — Work, Path &amp; Power Workbench</title>
+<title>Work, Path &amp; Power Workbench · AP Physics 1</title>
 <style>
 :root{--ink:#0f172a;--muted:#475569;--line:#cbd5e1;--bg:#f1f5f9;--card:#fff;
 --K:#2563eb;--Ug:#16a34a;--Us:#7c3aed;--Eth:#ea580c;--E:#0f172a;
@@ -90,12 +90,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
 @media (max-width:1100px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}#scene1{height:280px}}
 @media (max-width:520px){header h1{font-size:17px}.meter{grid-template-columns:92px minmax(0,1fr) 80px;font-size:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#scene1{height:240px}th,td{padding:5px}}
+details.teacher,.teacher-only{display:none!important}body.teacher-mode details.teacher{display:block!important}body.teacher-mode .teacher-only{display:inline-block!important}
 </style>
 </head>
 <body>
 <header>
-  <h1>🐷 Kenny's Coaster Co. <span>Work, Path &amp; Power Workbench</span></h1>
-  <div class="tagline">The Energy Audit: every joule gets a receipt.</div>
+  <h1>AP Physics 1 <span>Work, Path &amp; Power Workbench</span></h1>
+  <div class="tagline">Unit 3: Work, Energy, and Power</div>
 </header>
 <main class="wrap">
   <div class="tabs" role="tablist" aria-label="Workbench tabs">
@@ -107,7 +108,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
   <section id="tab1" role="tabpanel" aria-labelledby="tabbtn1">
     <div class="layout">
       <aside class="card">
-        <h2>Move Penny's crate from A to B</h2>
+        <h2>Move the crate from A to B</h2>
         <div class="seg" id="pathBtns" role="group" aria-label="Choose a path">
           <button data-path="direct" aria-pressed="true">Direct Ramp<small>Straight ramp: run L, rise H</small></button>
           <button data-path="detour" aria-pressed="false">Tall Detour<small>Up to the lookout (H + 4 m), then down to B</small></button>
@@ -119,14 +120,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
           <button id="reset1">↺ Reset</button>
           <label class="small"><input type="checkbox" id="fbd1" checked> Show FBD</label>
         </div>
-        <div class="tip">Kenny pushes at <b>constant speed</b>, so ΔK = 0 and ΣW = 0. Watch which work <b>cares about the path</b> and which doesn't.</div>
+        <div class="tip">You push at <b>constant speed</b>, so ΔK = 0 and ΣW = 0. Watch which work <b>cares about the path</b> and which doesn't.</div>
       </aside>
       <div class="main">
         <div class="card">
           <h2 id="sceneTitle1">Direct Ramp</h2>
           <canvas id="scene1" aria-label="Animated crate moving along the selected path"></canvas>
           <div class="legend">
-            <span><i style="background:var(--Fg)"></i>Fg</span><span><i style="background:var(--Fn)"></i>Fn</span><span><i style="background:var(--Ff)"></i>Ff (Fric)</span><span><i style="background:var(--Fapp)"></i>Fapp (Kenny / crane)</span>
+            <span><i style="background:var(--Fg)"></i>Fg</span><span><i style="background:var(--Fn)"></i>Fn</span><span><i style="background:var(--Ff)"></i>Ff (friction)</span><span><i style="background:var(--Fapp)"></i>Fapp (push / crane)</span>
           </div>
           <div class="metrics" id="live1"></div>
         </div>
@@ -146,7 +147,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
         <h2>Push the crate across the floor</h2>
         <div class="seg" id="profBtns" role="group" aria-label="Choose a force profile">
           <button data-prof="angled" aria-pressed="true">Constant Angled Force<small>F at θ above horizontal: F∥ = F cos θ</small></button>
-          <button data-prof="linear" aria-pressed="false">Linear / Spring-Like<small>Sir Spring unloads: F∥ = F(1 − x/d)</small></button>
+          <button data-prof="linear" aria-pressed="false">Linear / Spring-Like<small>Spring-like: F∥ = F(1 − x/d)</small></button>
           <button data-prof="brake" aria-pressed="false">Two-Stage Push + Brake<small>+F for first half, then −F/2 brake</small></button>
         </div>
         <div id="c2"></div>
@@ -203,18 +204,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:14px}
   </section>
 
   <details class="teacher card">
-    <summary>Teacher notes for Ken</summary>
+    <summary>Teacher notes</summary>
     <ul class="small" style="font-size:13.5px;color:var(--ink)">
       <li><b>CED 3.2.A.1–5:</b> Tab 1 shows W<sub>g</sub> = −mgΔy is identical on Direct &amp; Detour and 0 J on the Closed Loop (conservative), while W<sub>f</sub> grows with path and is never 0 on the loop (nonconservative). W<sub>Fn</sub> = 0 J everywhere because Fn ⊥ displacement.</li>
-      <li><b>Nice hidden gem:</b> on any straight incline, W<sub>f</sub> = −μ<sub>k</sub>mg·(horizontal run), because Fn = mg cos θ and s cos θ = run. The detour's lookout sits 4 m past B (horizontally), so its friction bill is −μ<sub>k</sub>mg(L + 8 m). Ask students why a steeper ramp to the same B doesn't change Fric's tax.</li>
-      <li>On the detour's way down, Fapp points <i>backward</i> (Kenny holds the crate back) when μ<sub>k</sub> &lt; 1 — negative applied work on that leg. Great FBD discussion.</li>
+      <li><b>Nice hidden gem:</b> on any straight incline, W<sub>f</sub> = −μ<sub>k</sub>mg·(horizontal run), because Fn = mg cos θ and s cos θ = run. The detour's lookout sits 4 m past B (horizontally), so its friction bill is −μ<sub>k</sub>mg(L + 8 m). Ask students why a steeper ramp to the same B doesn't change friction's tax.</li>
+      <li>On the detour's way down, Fapp points <i>backward</i> (the push holds the crate back) when μ<sub>k</sub> &lt; tan 45° = 1 — negative applied work on that leg. Great FBD discussion.</li>
       <li><b>CED 3.5.A.1–4:</b> Tab 2 contrasts P<sub>avg</sub> = W/Δt with P<sub>inst</sub> = F∥v = Fv cos θ. With v<sub>0</sub> = 0 and a constant force, P<sub>inst</sub> climbs while P<sub>avg</sub> sits below its final value.</li>
       <li>Model choices: the brake only acts while the crate moves (like friction); if the crate stops, it stays stopped (assumes μ<sub>s</sub> ≥ μ<sub>k</sub>). If F sin θ &gt; mg the sim refuses to run (Fn can't be negative — the crate would lift off). Kinematics come from K(x) = K<sub>i</sub> + ∫F<sub>net</sub>dx, so ΣW = ΔK holds to rounding.</li>
       <li>No Fc anywhere, by design. Fn is always Fn; N only ever means newtons.</li>
     </ul>
   </details>
 </main>
-<footer>Kenny's Coaster Co. · AP Physics 1 Unit 3 · g = 9.8 m/s² · Works offline</footer>
+<footer>AP Physics 1 Unit 3 · g = 9.8 m/s² · Works offline</footer>
 
 <script>
 (function(){
@@ -372,7 +373,7 @@ function renderLedger1(){
   h += row('Net Δy (A → end)', function(a){ return num(a.dy, 2) + ' m'; });
   h += row('<b>W<sub>gravity</sub></b> = −mgΔy', function(a){ return J(a.Wg); }, 'cg');
   h += row('<b>W<sub>normal</sub></b> (Fn ⊥ motion)', function(a){ return J(a.Wn); }, 'cn');
-  h += row('<b>W<sub>friction</sub></b> (Fric\'s tax)', function(a){ return J(a.Wf); }, 'cf');
+  h += row('<b>W<sub>friction</sub></b>', function(a){ return J(a.Wf); }, 'cf');
   h += row('<b>W<sub>applied</sub></b> (constant speed)', function(a){ return J(a.Wapp); }, 'ca');
   h += row('<b>ΣW</b> = ΔK', function(a){ return J(a.Wg + a.Wf + a.Wapp + a.Wn); }, 'ce');
   h += '</tbody>';
@@ -381,11 +382,11 @@ function renderLedger1(){
   var d = A1.direct, t = A1.detour, l = A1.loop, v = [];
   v.push('<div class="good">✔ <b>Gravity doesn\'t care about the path:</b> W<sub>g</sub> = ' + J(d.Wg) + ' on Direct and ' + J(t.Wg) + ' on Detour. Closed loop: W<sub>g</sub> = ' + J(l.Wg) + '. <b>Conservative.</b></div>');
   if (S1.mu > 0){
-    v.push('<div class="bad">✘ <b>Fric charges by the path:</b> W<sub>f</sub> = ' + J(d.Wf) + ' (Direct) vs. ' + J(t.Wf) + ' (Detour). Closed loop: ' + J(l.Wf) + ' ≠ 0 even though you ended where you started. <b>Nonconservative.</b></div>');
+    v.push('<div class="bad">✘ <b>Friction depends on the path:</b> W<sub>f</sub> = ' + J(d.Wf) + ' (Direct) vs. ' + J(t.Wf) + ' (Detour). Closed loop: ' + J(l.Wf) + ' ≠ 0 even though you ended where you started. <b>Nonconservative.</b></div>');
   } else {
-    v.push('<div>😴 Fric is on vacation (μ<sub>k</sub> = 0), so friction does 0 J on every path. Crank up μ<sub>k</sub> to see path dependence.</div>');
+    v.push('<div>No friction (μ<sub>k</sub> = 0), so friction does 0 J on every path. Crank up μ<sub>k</sub> to see path dependence.</div>');
   }
-  v.push('<div>Fn is always ⊥ to the motion → W<sub>Fn</sub> = 0 J. Kenny\'s W<sub>app</sub> = −(W<sub>g</sub> + W<sub>f</sub>) because ΔK = 0.</div>');
+  v.push('<div>Fn is always ⊥ to the motion → W<sub>Fn</sub> = 0 J. The applied W<sub>app</sub> = −(W<sub>g</sub> + W<sub>f</sub>) because ΔK = 0.</div>');
   $('verdict1').innerHTML = v.join('');
 }
 
@@ -589,13 +590,13 @@ function recompute2(){
 function renderStatic2(){
   var R = R2, s = $('status2');
   if (!R.valid){
-    s.innerHTML = '<div class="warn">🚀 Lift-off! F sin θ = ' + num(R.F * R.sth, 1) + ' N is more than mg = ' + num(R.mg, 1) + ' N, so Fn would be negative. Penny\'s crate leaves the floor — lower F or θ.</div>';
+    s.innerHTML = '<div class="warn">🚀 Lift-off! F sin θ = ' + num(R.F * R.sth, 1) + ' N is more than mg = ' + num(R.mg, 1) + ' N, so Fn would be negative. The crate leaves the floor — lower F or θ.</div>';
   } else if (R.stuck && R.fpar(0) <= 1e-12 && R.fk <= 1e-12){
     s.innerHTML = '<div class="warn">😴 No push and no initial speed: the crate just sits there. Δx = 0, so no work is done.</div>';
   } else if (R.stuck){
-    s.innerHTML = '<div class="warn">🧱 Fric wins: F∥ = ' + num(R.fpar(0), 1) + ' N ≤ μ<sub>k</sub>Fn = ' + num(R.fk, 1) + ' N and the crate starts at rest. It never budges, so no work is done (Δx = 0).</div>';
+    s.innerHTML = '<div class="warn">🧱 friction wins: F∥ = ' + num(R.fpar(0), 1) + ' N ≤ μ<sub>k</sub>Fn = ' + num(R.fk, 1) + ' N and the crate starts at rest. It never budges, so no work is done (Δx = 0).</div>';
   } else if (R.stopped){
-    s.innerHTML = '<span class="cf">Crate stopped at x = ' + num(R.xEnd, 2) + ' m</span> (before d = ' + num(R.d, 2) + ' m). All its kinetic energy went to Fric (E<sub>th</sub>). Trip time Δt = ' + num(R.T, 2) + ' s.';
+    s.innerHTML = '<span class="cf">Crate stopped at x = ' + num(R.xEnd, 2) + ' m</span> (before d = ' + num(R.d, 2) + ' m). All its kinetic energy went to friction (E<sub>th</sub>). Trip time Δt = ' + num(R.T, 2) + ' s.';
   } else {
     s.innerHTML = 'Crate travels the full d = ' + num(R.d, 2) + ' m in Δt = ' + num(R.T, 2) + ' s. Fn = ' + (prof === 'angled' ? 'mg − F sin θ = ' : 'mg = ') + num(R.Fn, 1) + ' N.';
   }
@@ -845,14 +846,14 @@ function renderLive2(R, smp){
   $('bars2').innerHTML = items.map(function(it){
     var pct = Math.min(50, Math.abs(it[1]) / mx * 50), style = it[1] >= 0 ? 'left:50%;width:' + pct + '%' : 'right:50%;width:' + pct + '%';
     return '<div class="meter"><span>' + it[0] + '</span><div class="track"><div class="fill" style="' + style + ';background:' + it[2] + '"></div><div class="zero"></div></div><b>' + J(it[1]) + '</b></div>';
-  }).join('') + '<div class="small">Fric turned ' + J(Eth) + ' into thermal energy (ΔE<sub>th</sub> = +' + num(Eth, 1) + ' J of the crate–floor system).</div>';
+  }).join('') + '<div class="small">Friction turned ' + J(Eth) + ' into thermal energy (ΔE<sub>th</sub> = +' + num(Eth, 1) + ' J of the crate–floor system).</div>';
 }
 
 /* =====================================================================
    QUICK CHECK
    ===================================================================== */
 var QUIZ = [
-  {q: '1) Penny\'s crate (10 kg) goes from A up to B, 5 m higher, on the Direct Ramp: W<sub>g</sub> = −490 J. On the Tall Detour, W<sub>g</sub> is…',
+  {q: '1) A crate (10 kg) goes from A up to B, 5 m higher, on the Direct Ramp: W<sub>g</sub> = −490 J. On the Tall Detour, W<sub>g</sub> is…',
    opts: [['More negative — the path is longer', 'Nope. Gravity is conservative: W<sub>g</sub> = −mgΔy depends only on the change in height, not the route.'],
           ['−490 J, the same', 'Yes! Same Δy → same W<sub>g</sub> = −mgΔy. Path independence is the signature of a conservative force.', true],
           ['0 J, because it comes back down', 'Only a closed loop (back to A) gives W<sub>g</sub> = 0. The detour still ends 5 m up at B.'],
@@ -904,7 +905,7 @@ var dirty = true, activeTab = 1, lastTs = null;
 addControl($('c1'), {key: 'm', label: 'Mass m', unit: 'kg', min: 1, max: 50, step: 0.5, aria: 'Mass'}, S1, recompute1);
 addControl($('c1'), {key: 'H', label: 'Height of B, H', unit: 'm', min: 1, max: 10, step: 0.1, aria: 'Height H'}, S1, recompute1);
 addControl($('c1'), {key: 'L', label: 'Horizontal run L', unit: 'm', min: 2, max: 20, step: 0.1, aria: 'Horizontal run L'}, S1, recompute1);
-addControl($('c1'), {key: 'mu', label: 'Kinetic friction μk', unit: '', min: 0, max: 0.8, step: 0.01, aria: 'Kinetic friction coefficient', hint: 'Fric\'s grip'}, S1, recompute1);
+addControl($('c1'), {key: 'mu', label: 'Kinetic friction μk', unit: '', min: 0, max: 0.8, step: 0.01, aria: 'Kinetic friction coefficient', hint: ''}, S1, recompute1);
 
 addControl($('c2'), {key: 'm', label: 'Mass m', unit: 'kg', min: 1, max: 50, step: 0.5, aria: 'Mass'}, S2, recompute2);
 addControl($('c2'), {key: 'v0', label: 'Initial speed v₀', unit: 'm/s', min: 0, max: 10, step: 0.1, aria: 'Initial speed'}, S2, recompute2);
@@ -987,5 +988,6 @@ buildQuiz();
 requestAnimationFrame(frame);
 })();
 </script>
+<script>(function(){var q=location.search+location.hash;if(/teacher/i.test(q))document.body.classList.add('teacher-mode');})();</script>
 </body>
 </html>

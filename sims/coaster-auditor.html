@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Coaster Auditor · Kenny's Coaster Co.: The Energy Audit</title>
+<title>Coaster Auditor · AP Physics 1 Unit 3</title>
 <style>
 :root{--ink:#0f172a;--muted:#475569;--line:#cbd5e1;--soft:#e2e8f0;--bg:#f1f5f9;--K:#2563eb;--Ug:#16a34a;--Us:#7c3aed;--Eth:#ea580c;--Em:#0f172a;--pink:#ec4899;--ok:#15803d;--bad:#b91c1c}
 *{box-sizing:border-box}
@@ -82,12 +82,13 @@ details.teacher ul{margin:6px 0 0;padding-left:18px}
 @media (max-width:900px){.layout{grid-template-columns:1fr}.twocol{grid-template-columns:1fr}.side{order:2}.main{order:1}}
 @media (max-width:640px){#track{height:auto;aspect-ratio:1.45}}
 @media (max-width:520px){.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.sysbar{grid-template-columns:1fr}#lol,#graph{height:240px}header h1{font-size:16px}.hint{display:none}}
+details.teacher,.teacher-only{display:none!important}body.teacher-mode details.teacher{display:block!important}body.teacher-mode .teacher-only{display:inline-block!important}.teacher-card{display:none!important}body.teacher-mode .teacher-card{display:block!important}
 </style>
 </head>
 <body>
 <header>
-  <h1>🐷 Coaster Auditor</h1>
-  <span class="sub">Kenny's Coaster Co.: The Energy Audit · AP Physics 1 · CED 3.3.A, 3.4.A–C</span>
+  <h1>Coaster Auditor</h1>
+  <span class="sub">AP Physics 1 Unit 3 · CED 3.3.A, 3.4.A–C</span>
 </header>
 
 <div class="wrap">
@@ -120,7 +121,7 @@ details.teacher ul{margin:6px 0 0;padding-left:18px}
         <div class="pair"><input type="range" id="hR" min="1" max="25" step="0.1" aria-label="Release height slider"><input type="number" id="hN" min="1" max="25" step="0.1"><span class="unit">m</span></div>
       </div>
       <div class="control">
-        <div class="lab"><label for="muN">Kinetic friction <i>μ</i><sub>k</sub> (Fric)</label><small>0–0.40</small></div>
+        <div class="lab"><label for="muN">Kinetic friction <i>μ</i><sub>k</sub></label><small>0–0.40</small></div>
         <div class="pair"><input type="range" id="muR" min="0" max="0.4" step="0.01" aria-label="Kinetic friction slider"><input type="number" id="muN" min="0" max="0.4" step="0.01"><span class="unit"></span></div>
       </div>
       <div class="control">
@@ -131,12 +132,12 @@ details.teacher ul{margin:6px 0 0;padding-left:18px}
     </section>
 
     <section class="card">
-      <h2>How to audit</h2>
+      <h2>How to use</h2>
       <ol class="how">
         <li>Pick a track and a <b>system</b>.</li>
-        <li>Press <b>▶ Play</b>. Watch the Energy Receipt.</li>
+        <li>Press <b>▶ Play</b>. Watch the energy bar chart.</li>
         <li>Switch systems mid-ride: the physics never changes, only the bookkeeping does.</li>
-        <li>Drag the dashed <b>y = 0</b> line. Does Penny's speed care?</li>
+        <li>Drag the dashed <b>y = 0</b> line. Does the rider's speed care?</li>
       </ol>
     </section>
   </aside>
@@ -146,16 +147,16 @@ details.teacher ul{margin:6px 0 0;padding-left:18px}
     <section class="card sysbar">
       <span class="lbl">3 · Choose the system ⭕</span>
       <div class="syspills" role="radiogroup" aria-label="System choice" id="sysPills">
-        <button class="pill" role="radio" data-sys="rider">🐷 Rider only</button>
-        <button class="pill" role="radio" data-sys="re">🐷 + 🌎 Rider + Earth</button>
-        <button class="pill" role="radio" data-sys="ret">🐷 + 🌎 + 🛤️ Rider + Earth + Track</button>
+        <button class="pill" role="radio" data-sys="rider">🛒 Rider only</button>
+        <button class="pill" role="radio" data-sys="re">🛒 + 🌎 Rider + Earth</button>
+        <button class="pill" role="radio" data-sys="ret">🛒 + 🌎 + 🛤️ Rider + Earth + Track</button>
       </div>
       <div class="sysdesc" id="sysDesc"></div>
     </section>
 
     <section class="card">
       <div class="status" id="status" aria-live="polite"></div>
-      <div class="stage"><canvas id="track" aria-label="Animated roller coaster track with Penny the Pig"></canvas></div>
+      <div class="stage"><canvas id="track" aria-label="Animated roller coaster track with a rider"></canvas></div>
       <div class="playbar">
         <button class="btn primary" id="playBtn">▶ Play</button>
         <button class="btn" id="stepBtn" title="Advance 1/30 s">⏭ Step</button>
@@ -172,7 +173,7 @@ details.teacher ul{margin:6px 0 0;padding-left:18px}
       <div class="metric"><small>Speed <i>v</i></small><strong id="rv">0</strong></div>
       <div class="metric mK"><small><i>K</i></small><strong id="rK">0</strong></div>
       <div class="metric mUg"><small><i>U</i><sub>g</sub> (rel. to <i>y</i>₀)</small><strong id="rUg">0</strong></div>
-      <div class="metric mEth"><small><i>E</i><sub>th</sub> (Fric)</small><strong id="rEth">0</strong></div>
+      <div class="metric mEth"><small><i>E</i><sub>th</sub> (friction)</small><strong id="rEth">0</strong></div>
       <div class="metric mEm"><small><i>E</i><sub>mech</sub> = <i>K</i> + <i>U</i><sub>g</sub></small><strong id="rEm">0</strong></div>
       <div class="metric mEm"><small><i>E</i><sub>sys</sub> (chosen system)</small><strong id="rEs">0</strong></div>
       <div class="metric"><small><i>W</i><sub>ext</sub> (on system)</small><strong id="rW">0</strong></div>
@@ -181,7 +182,7 @@ details.teacher ul{margin:6px 0 0;padding-left:18px}
 
     <div class="twocol">
       <section class="card">
-        <h2>🧾 Energy Receipt (LOL bar chart)</h2>
+        <h2>Energy Bar Chart (LOL)</h2>
         <canvas id="lol" aria-label="LOL energy bar chart"></canvas>
         <div class="eq" id="eq"></div>
       </section>
@@ -192,7 +193,7 @@ details.teacher ul{margin:6px 0 0;padding-left:18px}
           <span class="key" style="background:#2563eb"></span><i>K</i> &nbsp;
           <span class="key" style="background:#16a34a"></span><i>U</i><sub>g</sub> &nbsp;
           <span class="key" style="background:#ea580c"></span><i>E</i><sub>th</sub> &nbsp;
-          <span class="key" style="background:#0f172a"></span><i>E</i><sub>mech</sub> &nbsp;·&nbsp; Penny's path traced as she rides. Look for the mirror image of <i>K</i> and <i>U</i><sub>g</sub>.
+          <span class="key" style="background:#0f172a"></span><i>E</i><sub>mech</sub> &nbsp;·&nbsp; The rider's path is traced as it rides. Look for the mirror image of <i>K</i> and <i>U</i><sub>g</sub>.
         </div>
       </section>
     </div>
@@ -202,16 +203,16 @@ details.teacher ul{margin:6px 0 0;padding-left:18px}
       <div id="quiz"></div>
     </section>
 
-    <section class="card">
+    <section class="card teacher-card">
       <details class="teacher">
-        <summary>Teacher notes for Ken</summary>
+        <summary>Teacher notes</summary>
         <ul>
-          <li><b>Model:</b> Penny is a point mass on the track. Energy is the master variable: each step uses <i>K</i> = <i>K</i>₀ − <i>mg</i>Δ<i>y</i> − <i>μ</i><sub>k</sub><i>F</i><sub>n</sub>|Δ<i>s</i>|, so <i>K</i> + <i>U</i><sub>g</sub> + <i>E</i><sub>th</sub> holds exactly (to rounding) for every run.</li>
-          <li><b>Fn</b> = <i>m</i>(<i>g</i> cos θ + <i>v</i>²/<i>r</i>) toward the rider's side of the track. When Fn would go below 0, Penny leaves the track and becomes a projectile (only Fg acts). No Fc anywhere: the inward net force is just Fg + Fn.</li>
+          <li><b>Model:</b> the rider is a point mass on the track. Energy is the master variable: each step uses <i>K</i> = <i>K</i>₀ − <i>mg</i>Δ<i>y</i> − <i>μ</i><sub>k</sub><i>F</i><sub>n</sub>|Δ<i>s</i>|, so <i>K</i> + <i>U</i><sub>g</sub> + <i>E</i><sub>th</sub> holds exactly (to rounding) for every run.</li>
+          <li><b>Fn</b> = <i>m</i>(<i>g</i> cos θ + <i>v</i>²/<i>r</i>) toward the rider's side of the track. When Fn would go below 0, the rider leaves the track and becomes a projectile (only Fg acts). No Fc anywhere: the inward net force is just Fg + Fn.</li>
           <li><b>Landings</b> (ski jump, airtime, or falling inside the loop): the track stops the velocity component perpendicular to it. That lost <i>K</i> goes into <i>E</i><sub>th</sub> (a "landing thump"), so the audit still balances.</li>
-          <li><b>Stopping rule:</b> at a turning point Penny stays put only if |tan θ| ≤ <i>μ</i><sub>k</sub> (we use <i>μ</i><sub>s</sub> = <i>μ</i><sub>k</sub> for simplicity).</li>
-          <li><b>Discussion hook:</b> freeze mid-ride and click all three systems. Same Penny, same speed, three different (correct) energy equations. Then drag <i>y</i>₀ to show <i>U</i><sub>g</sub> &lt; 0 while <i>v</i> doesn't budge.</li>
-          <li>Loop check: try <i>h</i>₀ = 14.9 m vs 15.0 m with <i>μ</i><sub>k</sub> = 0, then add a little Fric and show 15 m no longer works.</li>
+          <li><b>Stopping rule:</b> at a turning point the rider stays put only if |tan θ| ≤ <i>μ</i><sub>k</sub> (we use <i>μ</i><sub>s</sub> = <i>μ</i><sub>k</sub> for simplicity).</li>
+          <li><b>Discussion hook:</b> freeze mid-ride and click all three systems. Same rider, same speed, three different (correct) energy equations. Then drag <i>y</i>₀ to show <i>U</i><sub>g</sub> &lt; 0 while <i>v</i> doesn't budge.</li>
+          <li>Loop check: try <i>h</i>₀ = 14.9 m vs 15.0 m with <i>μ</i><sub>k</sub> = 0, then add a little friction and show 15 m no longer works.</li>
         </ul>
       </details>
     </section>
@@ -319,7 +320,7 @@ function yAt(p, s) {
 var PRESETS = {
   halfpipe: {
     name: 'Half-Pipe', hMin: 1, hMax: 25, hDef: 15, view: [-22, 22, -6, 28],
-    intro: 'Half-Pipe: release Penny and watch K and U_g trade back and forth. Turn up Fric (μ_k) and watch E_th grow.',
+    intro: 'Half-Pipe: release the rider and watch K and U_g trade back and forth. Turn up friction (μ_k) and watch E_th grow.',
     build: function () {
       var pts = [];
       for (var i = 0; i <= 80000; i++) { var x = -20 + 40 * i / 80000; pts.push([x, 26 * (x / 20) * (x / 20)]); }
@@ -328,7 +329,7 @@ var PRESETS = {
   },
   doublehill: {
     name: 'Double Hill', hMin: 2, hMax: 25, hDef: 20, view: [-37, 87, -6, 28],
-    intro: 'Double Hill: Hill 2 is 15 m tall. Can Penny get over it? Predict first, then press Play.',
+    intro: 'Double Hill: Hill 2 is 15 m tall. Can the rider get over it? Predict first, then press Play.',
     build: function () {
       return [buildPiece(concat(cosBlend(-35, 26, 0, 0, 3500), cosBlend(0, 0, 30, 15, 3000),
                                 cosBlend(30, 15, 60, 0, 3000), lineSeg(60, 0, 85, 0, 500)), 'wall', 'station')];
@@ -336,7 +337,7 @@ var PRESETS = {
   },
   loop: {
     name: 'Loop-the-Loop', hMin: 1, hMax: 25, hDef: 18, view: [-42, 32, -6, 28],
-    intro: 'Loop-the-Loop (R = 6 m): to keep Fn ≥ 0 at the top, Penny needs v² ≥ gR there. Frictionless, that means h₀ ≥ 2.5R = 15 m.',
+    intro: 'Loop-the-Loop (R = 6 m): to keep Fn ≥ 0 at the top, the rider needs v² ≥ gR there. Frictionless, that means h₀ ≥ 2.5R = 15 m.',
     build: function () {
       var R = LOOP_R;
       return [buildPiece(concat(cosBlend(-40, 26, -10, 0, 3000), lineSeg(-10, 0, 0, 0, 200),
@@ -394,7 +395,7 @@ function reset() {
    Physics
    ========================================================= */
 function staticHold(q) {
-  // At rest: can friction hold Penny? (μs taken equal to μ_k.) Requires the track to push (cos θ > 0).
+  // At rest: can friction hold the rider? (μs taken equal to μ_k.) Requires the track to push (cos θ > 0).
   var sn = Math.sin(q.th), cs = Math.cos(q.th);
   return cs > 0 && Math.abs(sn) <= P.mu * cs + 1e-12;
 }
@@ -428,7 +429,7 @@ function stepTrack(dt) {
 
   function Kat(s) { return K0 - m * g * (yAt(p, s) - yStart) - mu * Fn * Math.abs(s - s0); }
   var K1 = Kat(s1);
-  if (K1 < 0) {                    // energy says Penny can't get that far: find the turning point
+  if (K1 < 0) {                    // energy says the rider can't get that far: find the turning point
     var lo = s0, hi = s1;
     for (var it = 0; it < 48; it++) { var mid = 0.5 * (lo + hi); if (Kat(mid) >= 0) lo = mid; else hi = mid; }
     s1 = lo; K1 = Math.max(0, Kat(lo)); turning = true; hitEnd = 0;
@@ -440,14 +441,14 @@ function stepTrack(dt) {
   var q1 = at(p, s1);
   if (P.preset === 'loop' && S.loop.state === 'pending' && S.lastTh < Math.PI && q1.th >= Math.PI) {
     S.loop.state = 'cleared'; S.loop.vtop2 = 2 * S.K / m;
-    setStatus('✔ Penny is over the top! v² = ' + fmt(S.loop.vtop2, 1) + ' m²/s² ≥ gR = ' + fmt(g * LOOP_R, 1) + ' m²/s², so Fn ≥ 0 the whole way.', 'win');
+    setStatus('✔ The rider is over the top! v² = ' + fmt(S.loop.vtop2, 1) + ' m²/s² ≥ gR = ' + fmt(g * LOOP_R, 1) + ' m²/s², so Fn ≥ 0 the whole way.', 'win');
   }
   S.lastTh = q1.th;
 
   if (hitEnd !== 0) {
     var type = hitEnd > 0 ? p.endType : p.startType;
     if (type === 'station') {
-      finish('🎉 Penny reached the station at v = ' + fmt(Math.sqrt(2 * S.K / m), 2) + ' m/s. Audit complete!', 'win');
+      finish('🎉 The rider reached the station at v = ' + fmt(Math.sqrt(2 * S.K / m), 2) + ' m/s.', 'win');
     } else {
       launch(S.d * Math.sqrt(2 * S.K / m), type === 'free' ? 'lip' : 'detach');
     }
@@ -462,9 +463,9 @@ function stepTrack(dt) {
 function settle() {
   S.Eth += S.K; S.K = 0; S.stuck = true;
   S.Fn = P.m * P.g * Math.cos(at(pieces[S.p], S.s).th);
-  if (S.t === 0) finish('🧲 Friction holds Penny at the release point: the slope there is too gentle (|tan θ| ≤ μ_k). Lower μ_k or change h₀.', 'warn');
-  else if (P.mu > 0) finish('🔥 Fric wins! Penny comes to rest. All the "missing" mechanical energy is now E_th.', 'warn');
-  else finish('Penny is at rest on flat track.', 'warn');
+  if (S.t === 0) finish('🧲 Friction holds the rider at the release point: the slope there is too gentle (|tan θ| ≤ μ_k). Lower μ_k or change h₀.', 'warn');
+  else if (P.mu > 0) finish('🔥 Friction wins! The rider comes to rest. All the "missing" mechanical energy is now E_th.', 'warn');
+  else finish('The rider is at rest on flat track.', 'warn');
 }
 
 function finish(msg, kind) {
@@ -481,11 +482,11 @@ function launch(v, why) {
   S.Fn = 0;
   if (P.preset === 'loop' && S.loop.state === 'pending' && q.th > 0.2 && q.th < TAU - 0.2 && why !== 'lip') {
     S.loop.state = 'fell'; S.loop.yFall = q.y;
-    setStatus('✖ Fn hit 0 at y = ' + fmt(q.y, 1) + ' m. Penny lost contact and fell inside the loop! She needs v² ≥ gR at the top (h₀ ≥ 2.5R frictionless).', 'bad');
+    setStatus('✖ Fn hit 0 at y = ' + fmt(q.y, 1) + ' m. The rider lost contact and fell inside the loop! It needs v² ≥ gR at the top (h₀ ≥ 2.5R frictionless).', 'bad');
   } else if (why === 'lip') {
     setStatus('🚀 Liftoff! In the air only Fg acts: K ↔ U_g, E_th frozen.', '');
   } else {
-    setStatus('🎢 Airtime! Fn dropped to 0, so Penny leaves the track. Now only Fg acts.', 'warn');
+    setStatus('🎢 Airtime! Fn dropped to 0, so the rider leaves the track. Now only Fg acts.', 'warn');
   }
 }
 
@@ -526,7 +527,7 @@ function stepFlight(dt) {
   S.K = Math.max(0, S.Ef - m * g * S.y);
   var v = PRESETS[P.preset].view;
   if (S.x < v[0] - 8 || S.x > v[1] + 8 || S.y < v[2] - 15) {
-    finish('🐷💨 Penny flew off the map! (Try a lower h₀.)', 'bad');
+    finish('💨 The rider flew off the map! (Try a lower h₀.)', 'bad');
   }
 }
 
@@ -539,8 +540,8 @@ function land(hit, vx, vy) {
   S.Eth += loss; S.EthLand += loss;
   S.mode = 'track'; S.p = hit.p; S.s = hit.s; S.K = Kt; S.d = c >= 0 ? 1 : -1;
   S.lastTh = q.th;
-  var w = '💥 Landing thump! ' + fmt(loss, 0) + ' J of K → E_th (the track stops Penny\'s motion into it).';
-  if (S.loop.state === 'fell') w = '✖ Penny fell and slammed back onto the loop. ' + fmt(loss, 0) + ' J of K → E_th. Try h₀ ≥ 2.5R.';
+  var w = '💥 Landing thump! ' + fmt(loss, 0) + ' J of K → E_th (the track stops the rider\'s motion into it).';
+  if (S.loop.state === 'fell') w = '✖ The rider fell and slammed back onto the loop. ' + fmt(loss, 0) + ' J of K → E_th. Try h₀ ≥ 2.5R.';
   setStatus(w, S.loop.state === 'fell' ? 'bad' : 'warn');
 }
 
@@ -763,7 +764,7 @@ function drawTrack() {
     ctx.stroke();
   }
 
-  // Penny
+  // the rider
   var pos = getPos(), st = stats();
   var sx = T.X(pos.x), sy = T.Y(pos.y), ang = pos.th;
   ctx.save(); ctx.translate(sx, sy); ctx.rotate(-ang);
@@ -771,14 +772,9 @@ function drawTrack() {
   ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(-8, -3, 3, 0, TAU); ctx.arc(8, -3, 3, 0, TAU); ctx.fill();
   ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.rect(-14, -14, 28, 9); ctx.fill(); ctx.stroke();
-  // pig
-  ctx.fillStyle = '#f9a8d4'; ctx.strokeStyle = '#db2777'; ctx.lineWidth = 1.3;
-  ctx.beginPath(); ctx.moveTo(-5, -27); ctx.lineTo(-8, -34); ctx.lineTo(-1, -29); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(4, -28); ctx.lineTo(6, -35); ctx.lineTo(9, -27); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(1, -20, 9, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.ellipse(8, -18, 4, 3, 0, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#831843'; ctx.beginPath(); ctx.arc(7, -18, 0.8, 0, TAU); ctx.arc(9.2, -18, 0.8, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.arc(3, -23, 1.3, 0, TAU); ctx.fill();
+  // rider
+  ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.arc(1, -21, 7, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.restore();
   // centre of mass on screen
   // local (0,-16) rotated by -ang → screen offset (−16 sin ang, −16 cos ang)
@@ -874,8 +870,8 @@ function drawLOL() {
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center';
   ctx.font = '700 10.5px system-ui,sans-serif'; ctx.fillText('SYSTEM', cx, cy - r * 0.5);
-  var who = P.sys === 'rider' ? ['🐷 Penny'] : P.sys === 're' ? ['🐷 Penny', '🌎 Earth'] : ['🐷 Penny', '🌎 Earth', '🛤️ Track'];
-  if (r < 48) who = [P.sys === 'rider' ? '🐷' : P.sys === 're' ? '🐷🌎' : '🐷🌎🛤️'];
+  var who = P.sys === 'rider' ? ['🛒 Rider'] : P.sys === 're' ? ['🛒 Rider', '🌎 Earth'] : ['🛒 Rider', '🌎 Earth', '🛤️ Track'];
+  if (r < 48) who = [P.sys === 'rider' ? '🛒' : P.sys === 're' ? '🛒🌎' : '🛒🌎🛤️'];
   ctx.font = '600 11px system-ui,sans-serif';
   who.forEach(function (w, i) { ctx.fillText(w, cx, cy - r * 0.18 + i * 13); });
   var stores = P.sys === 'rider' ? 'K' : P.sys === 're' ? 'K, U_g' : 'K, U_g, E_th';
@@ -1013,9 +1009,9 @@ function updateReadouts() {
 }
 
 var SYS_DESC = {
-  rider: '<b>Rider only:</b> only <i>K</i> lives inside. Earth and the track are <b>outside</b>, so gravity and friction do external work: <i>W</i><sub>ext</sub> = <i>W</i><sub>g</sub> + <i>W</i><sub>track</sub> = Δ<i>K</i>. (Fn is ⊥ to the motion, so it does no work while Penny rolls.)',
-  re: '<b>Rider + Earth:</b> <i>K</i> and <i>U</i><sub>g</sub> are inside. Gravity is now internal, but the track is outside: Fric (friction) does negative <i>W</i><sub>ext</sub> and drains <i>E</i><sub>mech</sub>.',
-  ret: '<b>Rider + Earth + Track:</b> <i>K</i>, <i>U</i><sub>g</sub>, and <i>E</i><sub>th</sub> are all inside. Nothing outside does work, so <i>W</i><sub>ext</sub> = 0 and <i>E</i><sub>sys</sub> stays constant. Fric just moves energy into <i>E</i><sub>th</sub>.'
+  rider: '<b>Rider only:</b> only <i>K</i> lives inside. Earth and the track are <b>outside</b>, so gravity and friction do external work: <i>W</i><sub>ext</sub> = <i>W</i><sub>g</sub> + <i>W</i><sub>track</sub> = Δ<i>K</i>. (Fn is ⊥ to the motion, so it does no work while the rider rolls.)',
+  re: '<b>Rider + Earth:</b> <i>K</i> and <i>U</i><sub>g</sub> are inside. Gravity is now internal, but the track is outside: friction does negative <i>W</i><sub>ext</sub> and drains <i>E</i><sub>mech</sub>.',
+  ret: '<b>Rider + Earth + Track:</b> <i>K</i>, <i>U</i><sub>g</sub>, and <i>E</i><sub>th</sub> are all inside. Nothing outside does work, so <i>W</i><sub>ext</sub> = 0 and <i>E</i><sub>sys</sub> stays constant. Friction just moves energy into <i>E</i><sub>th</sub>.'
 };
 
 function updateTrackInfo() {
@@ -1024,16 +1020,16 @@ function updateTrackInfo() {
     var need = 2.5 * LOOP_R, pred = P.h0 >= need - 1e-9;
     var html = '<b>Loop check (R = 6 m)</b><br>Top of loop: Fn ≥ 0 requires <i>v</i>² ≥ <i>gR</i> = ' + fmt(g * LOOP_R, 1) + ' m²/s².<br>' +
       'Frictionless: <i>h</i>₀ ≥ 2.5<i>R</i> = 15 m. Yours: ' + fmt(P.h0, 1) + ' m → ' +
-      (pred ? '<span class="good">should clear' + (P.mu > 0 ? ' (if Fric doesn\'t steal too much!)' : '') + '</span>' : '<span class="bad">won\'t clear</span>');
+      (pred ? '<span class="good">should clear' + (P.mu > 0 ? ' (if friction doesn\'t steal too much!)' : '') + '</span>' : '<span class="bad">won\'t clear</span>');
     if (S && S.loop.state === 'cleared') html += '<br>Result: <span class="good">✔ cleared, v²<sub>top</sub> = ' + fmt(S.loop.vtop2, 1) + ' m²/s²</span>';
     else if (S && S.loop.state === 'fell') html += '<br>Result: <span class="bad">✖ lost contact at y = ' + fmt(S.loop.yFall, 1) + ' m</span>';
     box.innerHTML = html;
   } else if (P.preset === 'doublehill') {
-    box.innerHTML = '<b>Double Hill</b><br>Hill 2 crest: 15 m. Frictionless, Penny clears it if <i>h</i>₀ &gt; 15 m. Too fast over a sharp crest and Fn hits 0: airtime!';
+    box.innerHTML = '<b>Double Hill</b><br>Hill 2 crest: 15 m. Frictionless, the rider clears it if <i>h</i>₀ &gt; 15 m. Too fast over a sharp crest and Fn hits 0: airtime!';
   } else if (P.preset === 'halfpipe') {
-    box.innerHTML = '<b>Half-Pipe</b><br>Frictionless, Penny returns to exactly <i>h</i>₀ every swing. With Fric, each swing is lower until friction can hold her.';
+    box.innerHTML = '<b>Half-Pipe</b><br>Frictionless, the rider returns to exactly <i>h</i>₀ every swing. With friction, each swing is lower until friction can hold it.';
   } else {
-    box.innerHTML = '<b>Ski Jump</b><br>Lip height ≈ 11.1 m. Below that Penny rolls back. In flight <i>E</i><sub>mech</sub> is constant; the landing turns some <i>K</i> into <i>E</i><sub>th</sub>.';
+    box.innerHTML = '<b>Ski Jump</b><br>Lip height ≈ 11.1 m. Below that the rider rolls back. In flight <i>E</i><sub>mech</sub> is constant; the landing turns some <i>K</i> into <i>E</i><sub>th</sub>.';
   }
 }
 
@@ -1145,23 +1141,23 @@ cvT.addEventListener('touchmove', function (e) { if (dragging) e.preventDefault(
    Quiz
    ========================================================= */
 var QUIZ = [
-  { q: '1. Fric is ON (μ_k > 0). Which system choice gives W_ext = 0, so the system\'s total energy never changes?',
+  { q: '1. Friction is ON (μ_k > 0). Which system choice gives W_ext = 0, so the system\'s total energy never changes?',
     opts: [
-      ['Rider only', false, 'Not quite. With only Penny inside, gravity AND friction are outside forces, so W_ext ≠ 0. Only K lives in this system.'],
+      ['Rider only', false, 'Not quite. With only the rider inside, gravity AND friction are outside forces, so W_ext ≠ 0. Only K lives in this system.'],
       ['Rider + Earth', false, 'Close! Earth is inside (so U_g counts), but the track is outside, so friction does negative W_ext and E_mech drops.'],
       ['Rider + Earth + Track', true, 'Yes! With the track inside, friction is an internal interaction. The "lost" energy shows up as an E_th bar instead of leaving as W_ext.']
     ],
     tryIt: { label: 'Try it: Double Hill, μ_k = 0.10, all three systems', run: function () { setPreset('doublehill'); ctl.mu.set(0.1); setSystem('ret'); reset(); setRunning(true); } } },
   { q: '2. Ken drags the y = 0 line from the ground up to the release height. What happens at the bottom of the first drop?',
     opts: [
-      ['Penny moves faster because U_g got bigger', false, 'Nope. Moving the zero line doesn\'t change any height differences, so ΔU_g and the speed are unchanged.'],
-      ['U_g values become negative, but ΔU_g and v are unchanged', true, 'Exactly! The zero is your choice. Only changes in U_g matter physically, so Penny\'s speed doesn\'t care.'],
+      ['The rider moves faster because U_g got bigger', false, 'Nope. Moving the zero line doesn\'t change any height differences, so ΔU_g and the speed are unchanged.'],
+      ['U_g values become negative, but ΔU_g and v are unchanged', true, 'Exactly! The zero is your choice. Only changes in U_g matter physically, so the rider\'s speed doesn\'t care.'],
       ['E_th increases', false, 'No. E_th comes from friction acting along the path. Where you put y = 0 can\'t heat the track.']
     ],
     tryIt: { label: 'Try it: set y₀ = h₀', run: function () { ctl.y0.set(clamp(Math.round(S.yi * 10) / 10, -5, 26)); dirty = true; } } },
-  { q: '3. Frictionless loop with R = 6 m. What is the lowest release height h₀ that keeps Penny on the track at the top?',
+  { q: '3. Frictionless loop with R = 6 m. What is the lowest release height h₀ that keeps the rider on the track at the top?',
     opts: [
-      ['12 m (2R)', false, 'At 2R Penny would reach the top with v = 0 (if she even got there). She needs v² ≥ gR at the top so Fn ≥ 0. Fg + Fn together supply the net inward force (no Fc on the FBD!).'],
+      ['12 m (2R)', false, 'At 2R the rider would reach the top with v = 0 (if it even got there). It needs v² ≥ gR at the top so Fn ≥ 0. Fg + Fn together supply the net inward force (no Fc on the FBD!).'],
       ['15 m (2.5R)', true, 'Yes! At the top: v² ≥ gR. Energy: mgh₀ = mg(2R) + ½m(gR), so h₀ = 2.5R = 15 m. Mass and g cancel!'],
       ['18 m (3R)', false, '18 m works, but it isn\'t the minimum. Solve mgh₀ = mg(2R) + ½mv² with v² = gR.']
     ],
@@ -1215,5 +1211,6 @@ requestAnimationFrame(frame);
 window.__coaster = { P: P, get S() { return S; }, reset: reset, advance: advance, stats: stats, setPreset: setPreset, setSystem: setSystem, ctl: ctl };
 })();
 </script>
+<script>(function(){var q=location.search+location.hash;if(/teacher/i.test(q))document.body.classList.add('teacher-mode');})();</script>
 </body>
 </html>
