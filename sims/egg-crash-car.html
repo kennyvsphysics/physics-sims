@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egg Crash Car · Impulse &amp; Crumple Zones · Physics Regents</title>
+<style>
+:root{
+  --ke:#2563eb; --pe:#059669; --th:#ea580c; --tot:#334155; --red:#dc2626;
+  --bg:#eef2f7; --card:#ffffff; --ink:#0f172a; --muted:#475569; --line:#dbe3ee; --accent:#4338ca;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:18px;overflow:hidden}
+button,input{font-family:inherit}
+.app{display:flex;flex-direction:column;height:100vh;min-height:620px;padding:9px 14px 10px;gap:8px;max-width:1700px;margin:0 auto}
+
+/* Header + bumper tabs */
+header{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{min-width:0}
+.brand h1{font-size:25px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.brand .sub{font-size:15px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.tabs{display:flex;gap:4px;background:#dfe6f0;padding:4px;border-radius:13px;flex:none}
+.tab{border:0;background:transparent;padding:5px 12px;border-radius:10px;cursor:pointer;color:#334155;white-space:nowrap;text-align:left;line-height:1.15}
+.tab:hover{background:rgba(255,255,255,.55)}
+.tab.active{background:#fff;color:var(--accent);box-shadow:0 1px 4px rgba(15,23,42,.15)}
+.tab .nm{display:block;font-size:16px;font-weight:800}
+.tab .dd{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.tab.active .dd{color:#6366f1}
+
+/* Main grid */
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.stage{position:relative;overflow:hidden;min-height:0}
+canvas{display:block;width:100%;height:100%}
+.result{position:absolute;top:12px;right:14px;transform:scale(.8);transform-origin:right top;opacity:0;pointer-events:none;
+  font-size:28px;font-weight:900;letter-spacing:.02em;padding:8px 22px;border-radius:999px;white-space:nowrap;transition:opacity .25s,transform .25s;border:2.5px solid}
+.result.on{opacity:1;transform:scale(1)}
+.result.safe{background:#ecfdf5;color:#047857;border-color:#34d399}
+.result.crack{background:#fef2f2;color:#b91c1c;border-color:#f87171}
+
+.graph{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 0}
+.gtitle{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800;white-space:nowrap}
+.legend{display:flex;gap:12px;font-size:14px;overflow:hidden;font-weight:700;color:#334155;white-space:nowrap}
+.legend i{display:inline-block;width:20px;height:0;vertical-align:middle;margin-right:5px;border-top:4px solid}
+.caption{margin:6px 14px 0;background:#eef2ff;border:1px solid #c7d2fe;color:#1e1b4b;border-radius:10px;padding:5px 10px;font-size:16px;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.graph .cv{flex:1;min-height:0}
+.gchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 12px 10px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:11px;padding:4px 10px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.chip .k{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.chip .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.t{border-top:4px solid var(--th)} .chip.t .v{color:var(--th)}
+.chip.fa{border-top:4px solid var(--tot)}
+.chip.fp{border-top:4px solid var(--ke)} .chip.fp .v{color:var(--ke)}
+.chip.fp.bad{border-top-color:var(--red)} .chip.fp.bad .v{color:var(--red)}
+.chip.fp.good{border-top-color:var(--pe)} .chip.fp.good .v{color:var(--pe)}
+.chip.dp{border-top:4px solid var(--accent)} .chip.dp .v{color:var(--accent)}
+.predict{position:absolute;inset:0;background:#fffbeb;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;border-radius:14px}
+.predict.on{display:flex}
+.predict h3{margin:0;font-size:30px;color:#92400e}
+.predict p{margin:0;font-size:19px;line-height:1.4;color:#78350f;max-width:460px}
+
+/* Lower row */
+.lower{display:grid;grid-template-columns:300px minmax(0,1.45fr) minmax(0,1fr);gap:10px;flex:none}
+.settings{padding:8px 14px 9px;display:flex;flex-direction:column;gap:3px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 2px;font-weight:800}
+.ctl{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:0}
+.ctl label{font-size:16px;font-weight:650}
+.ctl .val{font-size:17px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.ctl input[type=range]{grid-column:1/3;width:100%}
+.ctl.off{opacity:.38}
+input[type=range]{accent-color:var(--accent);height:20px;cursor:pointer;margin:0}
+input[type=range]:disabled{cursor:not-allowed}
+.math{padding:8px 14px 8px;display:flex;flex-direction:column;gap:0;min-width:0}
+.mrow{font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.mrow .eq{font-weight:800;color:var(--accent)}
+.mrow b{font-weight:800}
+.mrow .bad{color:var(--red);font-weight:800}
+.mrow .good{color:var(--pe);font-weight:800}
+.happening{background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;padding:9px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.hrow{display:flex;align-items:center;gap:10px}
+.phase{background:var(--accent);color:#fff;font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.phase.safe{background:var(--pe)} .phase.crack{background:var(--red)}
+.happening .q{font-size:13px;font-weight:800;color:#6366f1;text-transform:uppercase;letter-spacing:.06em}
+.happening .txt{font-size:17px;line-height:1.32;font-weight:550;color:#1e1b4b}
+
+/* Transport */
+.transport{display:flex;align-items:center;gap:8px;padding:7px 12px;flex:none}
+.btn{border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:10px;padding:8px 14px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f8fafc}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#3730a3}
+.btn[aria-pressed=true]{background:#fef3c7;border-color:#f59e0b;color:#78350f}
+#hide[aria-pressed=true]{background:#fde68a;border-color:#d97706;color:#78350f}
+#compare[aria-pressed=true]{background:#e0e7ff;border-color:#6366f1;color:#312e81}
+.btn kbd{font-family:inherit;font-size:12px;font-weight:800;opacity:.65;margin-left:6px;border:1px solid currentColor;border-radius:5px;padding:0 4px}
+.status{margin-left:auto;flex:1;min-width:0;text-align:right;font-size:15px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media (max-width:1380px){
+  .lower{grid-template-columns:280px minmax(0,1.45fr) minmax(0,1fr)}
+  .mrow{font-size:16px}
+  .happening .txt{font-size:16px}
+  .tab{padding:5px 10px}
+  .tab .nm{font-size:15px}
+  .btn{padding:8px 11px;font-size:15px}
+}
+@media (max-height:780px){
+  .mrow{line-height:1.25}
+  .chip .v{font-size:20px}
+  .settings{gap:1px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>🥚 Egg Crash Car</h1>
+      <div class="sub">Impulse &amp; Crumple Zones · Physics Regents</div>
+    </div>
+    <nav class="tabs" id="bumpers" aria-label="Bumper choice">
+      <button class="tab" data-b="rigid"><span class="nm">🧱 Rigid Control</span><span class="dd">d = 0.4 cm</span></button>
+      <button class="tab" data-b="card"><span class="nm">📦 Cardboard Accordion</span><span class="dd">d = 2.5 cm</span></button>
+      <button class="tab" data-b="foam"><span class="nm">🧽 Foam / Straw Crumple</span><span class="dd">d = 4.5 cm</span></button>
+      <button class="tab" data-b="custom"><span class="nm">🛠️ Custom Crumple</span><span class="dd" id="custom-dd">d = 6.0 cm</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card stage">
+      <canvas id="stage" aria-label="Crash animation"></canvas>
+      <div class="result" id="result"></div>
+    </section>
+    <section class="card graph">
+      <div class="ghead"><span class="gtitle">F–t graph · force on the car</span><div class="legend" id="legend"></div></div>
+      <div class="caption" id="caption">Same area (Δp), longer time (t), smaller peak force (F<sub>net</sub>)</div>
+      <div class="cv"><canvas id="graph" aria-label="Force versus time graph"></canvas></div>
+      <div class="gchips">
+        <div class="chip t"><span class="k">Stopping time Δt</span><span class="v" id="c-t">–</span></div>
+        <div class="chip fa"><span class="k">Average force F<sub>avg</sub></span><span class="v" id="c-fa">–</span></div>
+        <div class="chip fp" id="c-fp-chip"><span class="k">Peak force F<sub>peak</sub></span><span class="v" id="c-fp">–</span></div>
+        <div class="chip dp"><span class="k">Δp = mΔv</span><span class="v" id="c-dp">–</span></div>
+      </div>
+      <div class="predict" id="predict">
+        <h3>Predict! 🤔</h3>
+        <p>On your whiteboard, sketch the <b>Force vs. Time</b> curve for this bumper. How tall? How wide? Will it cross the 70 N Egg Crack Limit?</p>
+        <button class="btn primary" id="show">👀 Show Graph <kbd>H</kbd></button>
+      </div>
+    </section>
+  </main>
+
+  <section class="lower">
+    <div class="card settings">
+      <h2>Settings</h2>
+      <div class="ctl"><label for="h">Ramp height h</label><span class="val" id="h-val"></span>
+        <input type="range" id="h" min="0.15" max="0.80" step="0.05" value="0.40"></div>
+      <div class="ctl"><label for="m">Car + egg + washers m</label><span class="val" id="m-val"></span>
+        <input type="range" id="m" min="0.20" max="0.80" step="0.05" value="0.40"></div>
+      <div class="ctl" id="d-ctl"><label for="d">Custom crumple d</label><span class="val" id="d-val"></span>
+        <input type="range" id="d" min="0.5" max="8.0" step="0.1" value="6.0"></div>
+    </div>
+    <div class="card math" id="math"></div>
+    <div class="happening">
+      <div class="hrow"><span class="phase" id="phase">Ready</span><span class="q">What's happening?</span></div>
+      <div class="txt" id="takeaway"></div>
+    </div>
+  </section>
+
+  <section class="card transport">
+    <button class="btn primary" id="launch">🚀 Launch / Crash <kbd>Space</kbd></button>
+    <button class="btn" id="reset">↺ Reset <kbd>R</kbd></button>
+    <button class="btn" id="slow" aria-pressed="true">🐢 Slow-Mo: ON</button>
+    <button class="btn" id="compare" aria-pressed="false">👻 Overlay Rigid Control <kbd>C</kbd></button>
+    <button class="btn" id="hide" aria-pressed="false">🙈 Hide Graph (Predict!) <kbd>H</kbd></button>
+    <span class="status" id="status"></span>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ------------------------------------------------------------------ */
+/*  Physics (2025 NYSSLS Physics Reference Tables notation)            */
+/*    v = sqrt(2gh), p = mv, F_net·t = mΔv (= Δp)                      */
+/*    uniform-ish stop over crumple distance d:  t = 2d / v            */
+/*    F_avg = Δp / t,  half-sine pulse F(t) = F_peak sin(πt/Δt),       */
+/*    F_peak = (π/2) F_avg  → area under curve = F_avg·Δt = Δp exactly */
+/* ------------------------------------------------------------------ */
+var G = 9.8;
+var F_CRACK = 70;          // N — Egg Crack Limit (see notes.md)
+var SLOW = 100;            // slow-mo factor during impact
+var BUMPERS = {
+  rigid:  {name:'Rigid Control Bumper',      short:'Rigid Control',   d:0.004, color:'#475569'},
+  card:   {name:'Cardboard Accordion',       short:'Cardboard',       d:0.025, color:'#b7894f'},
+  foam:   {name:'Foam / Straw Crumple Zone', short:'Foam / Straw',    d:0.045, color:'#eab308'},
+  custom: {name:'Custom Crumple Distance',   short:'Custom',          d:0.060, color:'#0d9488'}
+};
+var CUR = '#2563eb', GHOST = '#64748b', RED = '#dc2626', GREEN = '#059669';
+
+function crash(h,m,d){
+  var v=Math.sqrt(2*G*h), dp=m*v, dt=2*d/v, Favg=dp/dt, Fpeak=Math.PI/2*Favg;
+  var cracked=Fpeak>F_CRACK;
+  var tc=cracked? dt/Math.PI*Math.asin(F_CRACK/Fpeak) : null;   // moment the curve crosses the limit
+  return {h:h,m:m,d:d,v:v,dp:dp,dt:dt,Favg:Favg,Fpeak:Fpeak,cracked:cracked,tc:tc,
+    F:function(t){ return (t<=0||t>=dt)?0:Fpeak*Math.sin(Math.PI*t/dt); },
+    vAt:function(t){ t=Math.max(0,Math.min(dt,t)); return v/2*(1+Math.cos(Math.PI*t/dt)); },
+    xAt:function(t){ t=Math.max(0,Math.min(dt,t)); return v/2*(t+dt/Math.PI*Math.sin(Math.PI*t/dt)); }  // x(Δt) = d
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/*  State                                                              */
+/* ------------------------------------------------------------------ */
+var S = {bumper:'rigid', h:0.40, m:0.40, dCustom:0.060, slow:true, compare:false, hide:false};
+var R = null;      // current run
+var P = null;      // current physics
+var RIG = null;    // rigid-control physics at same h, m
+var geo = null;    // scene geometry (recomputed every frame from canvas size)
+
+function $(id){return document.getElementById(id);}
+function curD(){ return S.bumper==='custom'? S.dCustom : BUMPERS[S.bumper].d; }
+function recompute(){ P=crash(S.h,S.m,curD()); RIG=crash(S.h,S.m,BUMPERS.rigid.d); }
+function reset(){
+  recompute();
+  R={phase:'ready', s:0, vpx:0, tau:0, post:0};
+  updateUI();
+}
+function launch(){
+  if(R.phase!=='ready'){ reset(); }
+  R.phase='ramp'; R.s=0; R.vpx=0; R.tau=0; R.post=0;
+  updateUI();
+}
+
+/* ------------------------------------------------------------------ */
+/*  Formatting                                                         */
+/* ------------------------------------------------------------------ */
+function sig3(x){ if(x>=100) return x.toFixed(0); if(x>=10) return x.toFixed(1); return x.toFixed(2); }
+function fN(x){ return sig3(x)+' N'; }
+function fms(t){ var ms=t*1000; return (ms>=10? ms.toFixed(1): ms.toFixed(2))+' ms'; }
+function fs(t){ return t>=0.01? t.toFixed(4) : t.toFixed(5); }
+function cm(d){ return (d*100).toFixed(1)+' cm'; }
+
+/* ------------------------------------------------------------------ */
+/*  UI text                                                            */
+/* ------------------------------------------------------------------ */
+function updateUI(){
+  $('h-val').textContent=S.h.toFixed(2)+' m';
+  $('m-val').textContent=S.m.toFixed(2)+' kg';
+  $('d-val').textContent=cm(S.dCustom);
+  $('custom-dd').textContent='d = '+cm(S.dCustom);
+  var isCustom=S.bumper==='custom';
+  $('d').disabled=!isCustom; $('d-ctl').classList.toggle('off',!isCustom);
+  [].forEach.call(document.querySelectorAll('#bumpers .tab'),function(b){ b.classList.toggle('active', b.getAttribute('data-b')===S.bumper); });
+  $('slow').setAttribute('aria-pressed', S.slow?'true':'false');
+  $('slow').innerHTML='🐢 Slow-Mo: '+(S.slow?'ON':'OFF')+' <kbd>S</kbd>';
+  $('compare').setAttribute('aria-pressed', S.compare?'true':'false');
+  $('hide').setAttribute('aria-pressed', S.hide?'true':'false');
+  $('predict').classList.toggle('on', S.hide);
+
+  var done=R.phase==='done', recorded=(R.phase==='impact'||done);
+  $('launch').innerHTML=(R.phase==='ready'?'🚀 Launch / Crash':'🚀 Launch Again')+' <kbd>Space</kbd>';
+
+  // chips: filled once the crash has been recorded
+  $('c-dp').textContent=P.dp.toFixed(2)+' kg·m/s';
+  $('c-t').textContent=recorded? fms(P.dt) : '?';
+  $('c-fa').textContent=recorded? fN(P.Favg) : '?';
+  $('c-fp').textContent=recorded? fN(P.Fpeak) : '?';
+  var fpc=$('c-fp-chip'); fpc.classList.toggle('bad', recorded&&P.cracked); fpc.classList.toggle('good', recorded&&!P.cracked);
+
+  // legend + caption
+  var b=BUMPERS[S.bumper], lg='';
+  if(S.compare && S.bumper!=='rigid') lg+='<span><i style="border-color:#94a3b8"></i>Rigid (ghost)</span>';
+  lg+='<span><i style="border-color:'+CUR+'"></i>'+b.short+'</span>';
+  $('legend').innerHTML=lg;
+  var cap=$('caption');
+  cap.style.display = S.compare? '' : 'none';
+  cap.innerHTML = S.bumper==='rigid'
+    ? 'Ghost = Rigid Control. Pick a crumple bumper to compare!'
+    : 'Same area (Δp), longer time (t), smaller peak force (F<sub>net</sub>)';
+
+  // live math
+  var hideF = S.hide;
+  var tStr = hideF? '?' : fs(P.dt)+' s';
+  var m=[];
+  m.push('<h2>Live Math</h2>');
+  m.push('<div class="mrow"><span class="eq">v = √(2gh)</span> = √(2 · 9.8 m/s² · '+S.h.toFixed(2)+' m) = <b>'+P.v.toFixed(2)+' m/s</b></div>');
+  m.push('<div class="mrow"><span class="eq">p = mv</span> = ('+S.m.toFixed(2)+' kg)('+P.v.toFixed(2)+' m/s) = <b>'+P.dp.toFixed(2)+' kg·m/s</b></div>');
+  m.push('<div class="mrow">Car stops at the wall: <span class="eq">Δp = mΔv</span> = <b>'+P.dp.toFixed(2)+' kg·m/s</b></div>');
+  m.push('<div class="mrow"><span class="eq">t = 2d / v</span> = 2('+P.d.toFixed(3)+' m) / '+P.v.toFixed(2)+' m/s = <b>'+tStr+'</b></div>');
+  if(hideF){
+    m.push('<div class="mrow"><span class="eq">F<sub>net</sub> · t = mΔv</span> → F<sub>avg</sub> = Δp / t = <b>?</b></div>');
+    m.push('<div class="mrow">F<sub>peak</sub> = (π/2) F<sub>avg</sub> = <b>?</b> &nbsp;vs. '+F_CRACK+' N Egg Crack Limit</div>');
+  } else {
+    m.push('<div class="mrow"><span class="eq">F<sub>net</sub> · t = mΔv</span> → F<sub>avg</sub> = '+P.dp.toFixed(2)+' kg·m/s / '+fs(P.dt)+' s = <b>'+fN(P.Favg)+'</b></div>');
+    m.push('<div class="mrow">F<sub>peak</sub> = (π/2) F<sub>avg</sub> = <span class="'+(P.cracked?'bad':'good')+'">'+fN(P.Fpeak)+(P.cracked?' > ':' < ')+F_CRACK+' N → '+(P.cracked?'egg cracks':'egg survives')+'</span></div>');
+  }
+  $('math').innerHTML=m.join('');
+  updatePhaseText();
+}
+
+function updatePhaseText(){
+  var ph=$('phase'), tx=$('takeaway'), res=$('result');
+  ph.className='phase'; var p='Ready', t='';
+  if(R.phase==='ready'){
+    p='Ready';
+    t='The car starts from rest at h = '+S.h.toFixed(2)+' m with the <b>'+BUMPERS[S.bumper].name+'</b>. Predict: will the egg survive?';
+  } else if(R.phase==='ramp'){
+    p='Down the ramp';
+    t='PE → KE: the car speeds up to v = √(2gh) = '+P.v.toFixed(2)+' m/s at the bottom.';
+  } else if(R.phase==='flat'){
+    p='Rolling';
+    t='Momentum p = mv = '+P.dp.toFixed(2)+' kg·m/s, heading straight for the wall…';
+  } else if(R.phase==='impact'){
+    p='Impact!';
+    t='The wall pushes back on the car. The bumper crushes '+cm(P.d)+' while F<sub>net</sub> · t takes away all '+P.dp.toFixed(2)+' kg·m/s of momentum.';
+  } else {
+    if(P.cracked){
+      ph.className='phase crack'; p='Cracked!';
+      if(S.bumper==='rigid') t='A rigid bumper stops the car in only '+fms(P.dt)+', so the same Δp needs a huge force ('+fN(P.Fpeak)+') — CRACK!';
+      else t='This Δp is too big for d = '+cm(P.d)+': F<sub>peak</sub> = '+fN(P.Fpeak)+' > '+F_CRACK+' N. Lower h or m, or add more crumple distance.';
+    } else {
+      ph.className='phase safe'; p='Egg Safe!';
+      t='A crumple zone stretches out the stopping time, so the same change in momentum needs a smaller force — the egg survives.';
+    }
+  }
+  ph.textContent=p; tx.innerHTML=t;
+  var showRes=R.phase==='done' && R.post>0.25;
+  res.className='result'+(showRes?' on '+(P.cracked?'crack':'safe'):'');
+  res.textContent=P.cracked?'💥 CRACKED!':'✅ EGG SAFE!';
+}
+
+/* ------------------------------------------------------------------ */
+/*  Canvas helpers                                                     */
+/* ------------------------------------------------------------------ */
+function setupCanvas(cv){
+  var r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  var w=Math.max(10,Math.round(r.width)), h=Math.max(10,Math.round(r.height));
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  return {ctx:ctx,W:w,H:h};
+}
+var FONT='system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+function font(px,wt){return (wt||400)+' '+px+'px '+FONT;}
+function roundRect(ctx,x,y,w,h,r){
+  r=Math.max(0,Math.min(r,w/2,h/2)); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function richText(ctx,segs,x,y,px,wt,align){
+  var tot=0, i;
+  for(i=0;i<segs.length;i++){ctx.font=font(segs[i][1]?px*0.72:px,wt); tot+=ctx.measureText(segs[i][0]).width;}
+  var cx = align==='center'? x-tot/2 : align==='right'? x-tot : x;
+  var sa=ctx.textAlign; ctx.textAlign='left';
+  for(i=0;i<segs.length;i++){
+    ctx.font=font(segs[i][1]?px*0.72:px,wt);
+    ctx.fillText(segs[i][0],cx,y+(segs[i][1]?px*0.28:0));
+    cx+=ctx.measureText(segs[i][0]).width;
+  }
+  ctx.textAlign=sa; return tot;
+}
+function dimArrow(ctx,x1,x2,y,color){
+  ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(x2,y); ctx.stroke();
+  var hs=Math.min(6,Math.abs(x2-x1)/2.2);
+  [[x1,1],[x2,-1]].forEach(function(a){ ctx.beginPath(); ctx.moveTo(a[0],y); ctx.lineTo(a[0]+a[1]*hs,y-4); ctx.lineTo(a[0]+a[1]*hs,y+4); ctx.closePath(); ctx.fill(); });
+  ctx.beginPath(); ctx.moveTo(x1,y-7); ctx.lineTo(x1,y+7); ctx.moveTo(x2,y-7); ctx.lineTo(x2,y+7); ctx.stroke();
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------ */
+/*  Scene geometry                                                     */
+/* ------------------------------------------------------------------ */
+var TH = 36*Math.PI/180, SIN=Math.sin(TH), COS=Math.cos(TH), TAN=Math.tan(TH);
+var DVIS = 600;   // px per metre used to draw the crumple distance (enlarged)
+
+function makeGeo(W,H){
+  var ground=H-46;
+  var LB=Math.max(100,Math.min(150,W*0.21));       // car body length (px)
+  var d=curD(), dvis=d*DVIS, L0=dvis+9;            // bumper drawn length, uncrushed
+  var wallX=W-40;
+  var extra=LB/2+14;                               // ramp above the start point
+  var L0max=0.080*DVIS+9;
+  // px per metre for the ramp: limited by height, and by needing room on the flat for the whole car at h = 0.80 m
+  var k=Math.min((ground-110-extra*SIN)/0.8, (wallX-26-extra*COS-LB-L0max-16)*TAN/0.8);
+  var hpx=S.h*k;
+  var xStart=26+extra*COS, yStart=ground-hpx;
+  var Ls=hpx/SIN, footX=xStart+hpx/TAN;
+  var sContact=Ls+(wallX-footX)-LB/2-L0;
+  return {W:W,H:H,ground:ground,LB:LB,dvis:dvis,L0:L0,wallX:wallX,k:k,hpx:hpx,xStart:xStart,yStart:yStart,Ls:Ls,footX:footX,sContact:sContact,extra:extra};
+}
+function pathPoint(g,s){
+  if(s<=g.Ls){ return {x:g.xStart+s*COS, y:g.yStart+s*SIN, a:blendAngle(g,s)}; }
+  return {x:g.footX+(s-g.Ls), y:g.ground, a:blendAngle(g,s)};
+}
+function blendAngle(g,s){ var b=14; var u=(s-(g.Ls-b))/(2*b); u=Math.max(0,Math.min(1,u)); return TH*(1-u*u*(3-2*u)); }
+
+/* ------------------------------------------------------------------ */
+/*  Simulation step                                                    */
+/* ------------------------------------------------------------------ */
+function step(dt){
+  if(!geo) return;
+  var g=geo;
+  if(R.phase==='ramp'||R.phase==='flat'){
+    var aPx=G*SIN*g.k;
+    if(R.s<g.Ls){ R.vpx+=aPx*dt; }
+    R.s+=R.vpx*dt;
+    if(R.s>=g.Ls && R.phase==='ramp'){ R.phase='flat'; updatePhaseText(); }
+    if(R.s>=g.sContact){ R.s=g.sContact; R.phase='impact'; R.tau=0; updateUI(); }
+  } else if(R.phase==='impact'){
+    R.tau += S.slow? dt/SLOW : P.dt;
+    if(R.tau>=P.dt){ R.tau=P.dt; R.phase='done'; R.post=0; updateUI(); }
+  } else if(R.phase==='done'){
+    var was=R.post; R.post+=dt;
+    if(was<=0.25 && R.post>0.25) updatePhaseText();
+  }
+}
+function curV(){
+  if(R.phase==='ready') return 0;
+  if(R.phase==='ramp'||R.phase==='flat') return Math.min(P.v, R.vpx/geo.k);
+  if(R.phase==='impact') return P.vAt(R.tau);
+  return 0;
+}
+function curTau(){ return R.phase==='impact'? R.tau : R.phase==='done'? P.dt : 0; }
+
+/* ------------------------------------------------------------------ */
+/*  Scene drawing                                                      */
+/* ------------------------------------------------------------------ */
+function drawStage(){
+  var c=setupCanvas($('stage')), ctx=c.ctx, W=c.W, H=c.H;
+  geo=makeGeo(W,H); var g=geo;
+  // sky
+  var sky=ctx.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#f0f7ff'); sky.addColorStop(1,'#ffffff');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+  // floor (lab table)
+  ctx.fillStyle='#e7dcc8'; ctx.fillRect(0,g.ground,W,H-g.ground);
+  ctx.strokeStyle='#a8916b'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,g.ground); ctx.lineTo(W,g.ground); ctx.stroke();
+
+  drawRamp(ctx,g);
+  drawWall(ctx,g);
+
+  // car
+  var tau=curTau(), crushPx=0, pos;
+  if(R.phase==='impact'||R.phase==='done'){
+    crushPx=P.xAt(tau)/P.d*g.dvis;
+    var bodyFront=g.wallX-(g.L0-crushPx);
+    pos={x:bodyFront-g.LB/2, y:g.ground, a:0};
+  } else {
+    pos=pathPoint(g, R.s);
+  }
+  drawCar(ctx,g,pos,crushPx,tau);
+
+  // crush dimension label during / after impact
+  if(R.phase==='impact'||R.phase==='done'){
+    var x0=g.wallX-g.L0, x1=x0+crushPx, yy=g.ground+20;
+    if(crushPx>1.5) dimArrow(ctx,x0,x1,yy,'#7c3aed');
+    ctx.save(); ctx.fillStyle='#7c3aed'; ctx.font=font(15,800); ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText('crush d = '+cm(P.d*Math.min(1,P.xAt(tau)/P.d)), x0-8, yy);
+    ctx.font=font(12,600); ctx.fillStyle='#64748b'; ctx.fillText('(drawn enlarged)', x0-8, yy+15);
+    ctx.restore();
+  }
+
+  // HUD: live v and p
+  var v=curV();
+  ctx.save();
+  roundRect(ctx,12,12,212,58,11); ctx.fillStyle='rgba(255,255,255,.93)'; ctx.fill(); ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1; ctx.stroke();
+  ctx.fillStyle='#0f172a'; ctx.textBaseline='alphabetic';
+  ctx.font=font(17,800); ctx.fillText('v = '+v.toFixed(2)+' m/s',24,36);
+  ctx.fillStyle='#4338ca'; ctx.fillText('p = mv = '+(S.m*v).toFixed(2)+' kg·m/s',24,59);
+  ctx.restore();
+
+  // slow-mo banner
+  if(R.phase==='impact' && S.slow){
+    ctx.save(); var txt='🐢 SLOW-MO '+SLOW+'×   t = '+fms(R.tau);
+    ctx.font=font(17,800); var tw=ctx.measureText(txt).width+26;
+    var bx=Math.max(234,(W-tw)/2);
+    roundRect(ctx,bx,14,tw,32,16); ctx.fillStyle='#fef3c7'; ctx.fill(); ctx.strokeStyle='#f59e0b'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle='#78350f'; ctx.textBaseline='middle'; ctx.fillText(txt,bx+13,30); ctx.restore();
+  }
+}
+
+function drawRamp(ctx,g){
+  var topX=g.xStart-g.extra*COS, topY=g.yStart-g.extra*SIN;
+  ctx.save();
+  // support (side view triangle)
+  ctx.fillStyle='#f1e6d3'; ctx.strokeStyle='#b08d5c'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(topX,topY); ctx.lineTo(g.footX,g.ground); ctx.lineTo(topX,g.ground); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // wood grain
+  ctx.strokeStyle='rgba(176,141,92,.35)'; ctx.lineWidth=1;
+  for(var i=1;i<5;i++){ var yy=topY+(g.ground-topY)*i/5, xr=topX+(g.footX-topX)*i/5; ctx.beginPath(); ctx.moveTo(topX+4,yy); ctx.lineTo(xr-4,yy); ctx.stroke(); }
+  // ramp board
+  ctx.strokeStyle='#8b6b4a'; ctx.lineWidth=6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(topX,topY); ctx.lineTo(g.footX,g.ground); ctx.stroke();
+  // start pin
+  ctx.fillStyle='#ef4444'; var px=g.xStart-(g.LB/2+6)*COS, py=g.yStart-(g.LB/2+6)*SIN;
+  ctx.beginPath(); ctx.arc(px,py-5,4,0,Math.PI*2); ctx.fill();
+  // height dimension
+  var rx=Math.max(12,topX-2)+0, hx=g.xStart+ (g.hpx/TAN)*0.0;
+  var dx=g.xStart; // vertical line at start point
+  ctx.setLineDash([5,4]); ctx.strokeStyle='#64748b'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(dx,g.yStart); ctx.lineTo(dx+90,g.yStart); ctx.stroke(); ctx.setLineDash([]);
+  var ax=dx+80;
+  ctx.strokeStyle='#059669'; ctx.fillStyle='#059669'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(ax,g.yStart+2); ctx.lineTo(ax,g.ground-2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax,g.yStart); ctx.lineTo(ax-5,g.yStart+9); ctx.lineTo(ax+5,g.yStart+9); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(ax,g.ground); ctx.lineTo(ax-5,g.ground-9); ctx.lineTo(ax+5,g.ground-9); ctx.closePath(); ctx.fill();
+  ctx.font=font(17,800); ctx.textBaseline='middle'; ctx.textAlign='left';
+  var lx=ax+8, ly=(g.yStart+g.ground)/2;
+  ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fillRect(lx-3,ly-12,ctx.measureText('h = 0.00 m').width+6,24);
+  ctx.fillStyle='#047857'; ctx.fillText('h = '+S.h.toFixed(2)+' m',lx,ly);
+  ctx.restore();
+}
+
+function drawWall(ctx,g){
+  var x=g.wallX, top=Math.max(70,g.ground-190), w=g.W-x;
+  ctx.save();
+  ctx.fillStyle='#cbd5e1'; ctx.fillRect(x,top,w,g.ground-top);
+  ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1;
+  for(var yy=top+18; yy<g.ground; yy+=18){ ctx.beginPath(); ctx.moveTo(x,yy); ctx.lineTo(x+w,yy); ctx.stroke(); }
+  for(var r=0, y2=top; y2<g.ground; y2+=18, r++){ var off=(r%2)?w/2:0; ctx.beginPath(); ctx.moveTo(x+off+w/4,y2); ctx.lineTo(x+off+w/4,Math.min(g.ground,y2+18)); ctx.stroke(); }
+  ctx.strokeStyle='#334155'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x,g.ground); ctx.stroke();
+  // force sensor plate on wall face
+  ctx.fillStyle='#1e293b'; ctx.fillRect(x-5,g.ground-58,5,50);
+  ctx.fillStyle='#22c55e'; ctx.fillRect(x-4,g.ground-54,3,5);
+  // label
+  ctx.save(); ctx.translate(x+w/2+1,(top+g.ground)/2); ctx.rotate(-Math.PI/2);
+  ctx.fillStyle='#334155'; ctx.font=font(14,800); ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('RIGID CRASH WALL',0,0); ctx.restore();
+  ctx.restore();
+}
+
+function drawBumper(ctx,x,len,yTop,hgt,type){
+  // x = car body front (left edge of bumper); bumper extends to x+len
+  ctx.save();
+  var b=BUMPERS[type];
+  if(type==='rigid'){
+    roundRect(ctx,x,yTop,len,hgt,2); ctx.fillStyle='#475569'; ctx.fill();
+    ctx.fillStyle='#64748b'; ctx.fillRect(x+len-4,yTop-3,4,hgt+6);
+  } else if(type==='card'){
+    ctx.fillStyle='#e7c99a'; ctx.fillRect(x,yTop,len,hgt);
+    ctx.strokeStyle='#8a6232'; ctx.lineWidth=1.6;
+    var n=6, seg=len/n; ctx.beginPath();
+    for(var i=0;i<=n;i++){ var xx=x+i*seg; ctx.moveTo(xx,yTop); ctx.lineTo(xx+(i<n?seg/2:0),yTop+hgt/2); ctx.lineTo(xx,yTop+hgt); }
+    ctx.stroke(); ctx.strokeStyle='#8a6232'; ctx.strokeRect(x,yTop,len,hgt);
+  } else if(type==='foam'){
+    roundRect(ctx,x,yTop,len,hgt,4); ctx.fillStyle='#fde047'; ctx.fill(); ctx.strokeStyle='#a16207'; ctx.lineWidth=1.4; ctx.stroke();
+    var cols=['#ec4899','#3b82f6','#ec4899','#3b82f6'];
+    for(var j=0;j<4;j++){ ctx.strokeStyle=cols[j]; ctx.lineWidth=2.4; var yy=yTop+hgt*(j+0.7)/4.4; ctx.beginPath(); ctx.moveTo(x+2,yy); ctx.lineTo(x+len-2,yy); ctx.stroke(); }
+    ctx.fillStyle='rgba(161,98,7,.35)';
+    for(var q=0;q<len/7;q++){ ctx.beginPath(); ctx.arc(x+4+q*7,yTop+hgt*0.5+((q%2)?4:-4),1.3,0,Math.PI*2); ctx.fill(); }
+  } else {
+    roundRect(ctx,x,yTop,len,hgt,3); ctx.fillStyle='#99f6e4'; ctx.fill(); ctx.strokeStyle='#0f766e'; ctx.lineWidth=1.6; ctx.stroke();
+    ctx.beginPath(); var n2=Math.max(2,Math.round(len/8)), s2=len/n2;
+    for(var k2=0;k2<n2;k2++){ var cx=x+s2*(k2+0.5); ctx.moveTo(cx,yTop+2); ctx.lineTo(cx,yTop+hgt-2); }
+    ctx.moveTo(x,yTop+hgt/2); ctx.lineTo(x+len,yTop+hgt/2);
+    ctx.strokeStyle='rgba(15,118,110,.6)'; ctx.lineWidth=1.2; ctx.stroke();
+  }
+  // front face plate
+  ctx.fillStyle='#1f2937'; ctx.fillRect(x+len-3,yTop-2,3,hgt+4);
+  ctx.restore();
+}
+
+function drawCar(ctx,g,pos,crushPx,tau){
+  var LB=g.LB, wr=Math.round(LB*0.11), bodyH=Math.round(LB*0.28), clear=wr+2;
+  ctx.save();
+  ctx.translate(pos.x,pos.y); ctx.rotate(pos.a);
+  // local: origin = center-bottom between wheels on the ground, x forward, y down
+  var bx=-LB/2, by=-clear-bodyH;
+  // bumper
+  var len=Math.max(4,g.L0-crushPx);
+  drawBumper(ctx,LB/2,len,by+bodyH*0.25,bodyH*0.6,S.bumper);
+  // body (3D printed PLA, layer lines)
+  roundRect(ctx,bx,by,LB,bodyH,7); ctx.fillStyle='#f97316'; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle='rgba(124,45,18,.16)'; ctx.lineWidth=1;
+  for(var yy=by+2.5; yy<by+bodyH; yy+=2.6){ ctx.beginPath(); ctx.moveTo(bx,yy); ctx.lineTo(bx+LB,yy); ctx.stroke(); }
+  ctx.fillStyle='rgba(255,255,255,.18)'; ctx.fillRect(bx,by,LB,bodyH*0.3);
+  ctx.restore();
+  roundRect(ctx,bx,by,LB,bodyH,7); ctx.strokeStyle='#9a3412'; ctx.lineWidth=2; ctx.stroke();
+  // nozzle-print "infill" window
+  ctx.fillStyle='#fdba74'; roundRect(ctx,bx+LB*0.62,by+bodyH*0.28,LB*0.22,bodyH*0.42,3); ctx.fill();
+  ctx.strokeStyle='#c2410c'; ctx.lineWidth=1; ctx.beginPath();
+  for(var hx=0;hx<4;hx++){ var x0=bx+LB*0.62+hx*LB*0.055; ctx.moveTo(x0,by+bodyH*0.28); ctx.lineTo(x0+LB*0.055,by+bodyH*0.7); }
+  ctx.stroke();
+  // washers (ballast): count from mass
+  var nW=Math.max(1,Math.round((S.m-0.2)/0.1)+1);
+  for(var i=0;i<nW;i++){
+    var wy=by-4-i*4.2;
+    ctx.fillStyle=i%2?'#9ca3af':'#cbd5e1'; roundRect(ctx,bx+6,wy,LB*0.2,4,2); ctx.fill();
+    ctx.strokeStyle='#6b7280'; ctx.lineWidth=0.8; ctx.stroke();
+  }
+  // wheels
+  [bx+LB*0.2, bx+LB*0.8].forEach(function(wx){
+    ctx.fillStyle='#111827'; ctx.beginPath(); ctx.arc(wx,-wr,wr,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#d1d5db'; ctx.beginPath(); ctx.arc(wx,-wr,wr*0.45,0,Math.PI*2); ctx.fill();
+  });
+  // seat + egg
+  var seatX=bx+LB*0.43, seatW=LB*0.3;
+  drawEgg(ctx,seatX+seatW/2,by,LB,tau);
+  ctx.fillStyle='#14b8a6'; roundRect(ctx,seatX,by-bodyH*0.38,seatW,bodyH*0.38+2,4); ctx.fill();
+  ctx.strokeStyle='#0f766e'; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.fillStyle='#0f766e'; ctx.fillRect(seatX-4,by-bodyH*0.95,5,bodyH*0.95); // seat back
+  ctx.restore();
+}
+
+function drawEgg(ctx,cx,baseY,LB,tau){
+  var ew=LB*0.24, eh=LB*0.32;
+  var phase=R.phase;
+  // lean forward with the deceleration force (inertia)
+  var lean=0;
+  if(phase==='impact'||phase==='done'){
+    var Fn=P.F(Math.min(tau,P.dt))/Math.max(P.Fpeak,1);
+    lean=0.45*Math.min(1,P.Fpeak/F_CRACK)*Fn;
+    if(phase==='done' && !P.cracked){ lean=0.12*Math.sin(R.post*14)*Math.exp(-R.post*4); }
+  }
+  var crackedNow = P.cracked && (phase==='done' || (phase==='impact' && tau>=P.tc));
+  var post = phase==='done'? R.post : 0;
+  ctx.save();
+  ctx.translate(cx,baseY-ew*0.15); ctx.rotate(lean);
+  var ey=-eh/2;
+  function eggPath(){ ctx.beginPath(); ctx.ellipse(0,ey,ew/2,eh/2,0,0,Math.PI*2); }
+  // shadow
+  // shell
+  if(!crackedNow || post<0.2){
+    eggPath(); var gr=ctx.createRadialGradient(-ew*0.15,ey-eh*0.2,2,0,ey,eh*0.6); gr.addColorStop(0,'#ffffff'); gr.addColorStop(1,'#fde7c8');
+    ctx.fillStyle=gr; ctx.fill(); ctx.strokeStyle='#b45309'; ctx.lineWidth=1.5; ctx.stroke();
+  } else {
+    // bottom half shell + yolk spilling, top shell flying away
+    var lift=Math.min(1,(post-0.2)/0.5);
+    ctx.save(); ctx.beginPath(); ctx.rect(-ew,ey-eh*0.02,ew*2,eh); ctx.clip();
+    eggPath(); ctx.fillStyle='#fdf2e3'; ctx.fill(); ctx.strokeStyle='#b45309'; ctx.lineWidth=1.5; ctx.stroke(); ctx.restore();
+    // yolk
+    var yk=Math.min(1,(post-0.2)/0.6);
+    ctx.fillStyle='#facc15'; ctx.strokeStyle='#ca8a04'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.ellipse(0,ey-1,ew*0.36,ew*0.24,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ew*0.25,ey); ctx.quadraticCurveTo(ew*0.62,ey+eh*0.1,ew*0.58,ey+eh*0.25+yk*eh*0.35);
+    ctx.lineTo(ew*0.44,ey+eh*0.25+yk*eh*0.3); ctx.quadraticCurveTo(ew*0.45,ey+eh*0.1,ew*0.15,ey+2); ctx.fill();
+    // jagged rim
+    ctx.strokeStyle='#b45309'; ctx.lineWidth=1.5; ctx.beginPath();
+    for(var z=0;z<=8;z++){ var zx=-ew/2+ew*z/8, zy=ey+(z%2? -4:2); if(z===0) ctx.moveTo(zx,zy); else ctx.lineTo(zx,zy); } ctx.stroke();
+    // top shell flies forward
+    ctx.save(); ctx.translate(-ew*0.9*lift, -eh*1.6*Math.sin(Math.PI*0.5*lift)); ctx.rotate(-lift*2.2);
+    ctx.beginPath(); ctx.rect(-ew,ey-eh,ew*2,eh*0.98); ctx.clip();
+    eggPath(); ctx.fillStyle='#fdf2e3'; ctx.fill(); ctx.strokeStyle='#b45309'; ctx.stroke();
+    ctx.restore();
+  }
+  // crack lines (appear when the curve crosses the limit)
+  if(crackedNow && post<0.2){
+    ctx.strokeStyle='#7c2d12'; ctx.lineWidth=2; ctx.lineJoin='round'; ctx.beginPath();
+    ctx.moveTo(-ew*0.45,ey-eh*0.05); ctx.lineTo(-ew*0.2,ey+eh*0.08); ctx.lineTo(-ew*0.05,ey-eh*0.1); ctx.lineTo(ew*0.12,ey+eh*0.06); ctx.lineTo(ew*0.3,ey-eh*0.08); ctx.lineTo(ew*0.47,ey+eh*0.02);
+    ctx.moveTo(-ew*0.05,ey-eh*0.1); ctx.lineTo(-ew*0.02,ey-eh*0.28);
+    ctx.moveTo(ew*0.12,ey+eh*0.06); ctx.lineTo(ew*0.16,ey+eh*0.24);
+    ctx.stroke();
+  }
+  // face
+  if(!crackedNow || post<0.2){
+    var fx=ew*0.1, fy=ey-eh*0.08;
+    ctx.fillStyle='#1f2937'; ctx.strokeStyle='#1f2937'; ctx.lineWidth=1.6; ctx.lineCap='round';
+    if(crackedNow){
+      // X eyes
+      [[fx-5,fy],[fx+6,fy]].forEach(function(p){ ctx.beginPath(); ctx.moveTo(p[0]-2.5,p[1]-2.5); ctx.lineTo(p[0]+2.5,p[1]+2.5); ctx.moveTo(p[0]+2.5,p[1]-2.5); ctx.lineTo(p[0]-2.5,p[1]+2.5); ctx.stroke(); });
+      ctx.beginPath(); ctx.arc(fx+0.5,fy+9,3,0,Math.PI*2); ctx.stroke();
+    } else if(phase==='done'){
+      // happy ^^ eyes
+      [[fx-5,fy],[fx+6,fy]].forEach(function(p){ ctx.beginPath(); ctx.moveTo(p[0]-2.5,p[1]+1.5); ctx.lineTo(p[0],p[1]-1.5); ctx.lineTo(p[0]+2.5,p[1]+1.5); ctx.stroke(); });
+      ctx.beginPath(); ctx.arc(fx+0.5,fy+5,4,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+    } else if(phase==='impact'){
+      [[fx-5,fy],[fx+6,fy]].forEach(function(p){ ctx.beginPath(); ctx.arc(p[0],p[1],2.6,0,Math.PI*2); ctx.stroke(); });
+      ctx.beginPath(); ctx.ellipse(fx+0.5,fy+8,2.5,3.2,0,0,Math.PI*2); ctx.fill();
+    } else {
+      [[fx-5,fy],[fx+6,fy]].forEach(function(p){ ctx.beginPath(); ctx.arc(p[0],p[1],1.9,0,Math.PI*2); ctx.fill(); });
+      ctx.beginPath(); ctx.arc(fx+0.5,fy+4,3.5,0.2*Math.PI,0.8*Math.PI); ctx.stroke();
+    }
+    // seat belt strap
+    ctx.strokeStyle='#2563eb'; ctx.lineWidth=3.2; ctx.lineCap='butt';
+    ctx.beginPath(); ctx.moveTo(-ew*0.5,ey+eh*0.12); ctx.lineTo(ew*0.5,ey+eh*0.3); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------ */
+/*  F–t graph                                                          */
+/* ------------------------------------------------------------------ */
+function niceStep(range,n){
+  var raw=range/n, p=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/p;
+  return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;
+}
+function drawGraph(){
+  var c=setupCanvas($('graph')), ctx=c.ctx, W=c.W, H=c.H;
+  if(S.hide) return;
+  var ml=66, mr=18, mt=16, mb=46;
+  var pw=W-ml-mr, ph=H-mt-mb;
+  if(pw<40||ph<40) return;
+  var showGhost=S.compare && S.bumper!=='rigid', ghostBox=null;
+  // axis scale: in compare mode the SAME scale holds both curves
+  var tMaxData=P.dt, fMaxData=Math.max(P.Fpeak,F_CRACK);
+  if(showGhost){ tMaxData=Math.max(tMaxData,RIG.dt); fMaxData=Math.max(fMaxData,RIG.Fpeak); }
+  var tStep=niceStep(tMaxData*1000*1.12,6), tMax=Math.ceil(tMaxData*1000*1.12/tStep)*tStep;   // ms
+  var fStep=niceStep(fMaxData*1.12,5), fMax=Math.ceil(fMaxData*1.12/fStep)*fStep;
+  function X(tsec){return ml+pw*(tsec*1000)/tMax;}
+  function Y(f){return mt+ph*(1-f/fMax);}
+  // grid + ticks
+  ctx.save();
+  ctx.font=font(14,600); ctx.fillStyle='#475569';
+  ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1;
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(var f=0; f<=fMax+1e-9; f+=fStep){ var y=Y(f); ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(ml+pw,y); ctx.stroke(); ctx.fillText(fmtTick(f,fStep),ml-7,y); }
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(var t=0; t<=tMax+1e-9; t+=tStep){ var x=ml+pw*t/tMax; ctx.beginPath(); ctx.moveTo(x,mt); ctx.lineTo(x,mt+ph); ctx.stroke(); ctx.fillText(fmtTick(t,tStep),x,mt+ph+6); }
+  // axes
+  ctx.strokeStyle='#334155'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(ml,mt); ctx.lineTo(ml,mt+ph); ctx.lineTo(ml+pw,mt+ph); ctx.stroke();
+  ctx.fillStyle='#0f172a'; ctx.font=font(15,800);
+  ctx.textBaseline='alphabetic'; ctx.fillText('Time (ms)  — measured from first contact', ml+pw/2, H-6);
+  ctx.save(); ctx.translate(16,mt+ph/2); ctx.rotate(-Math.PI/2); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('Force (N)',0,0); ctx.restore();
+  ctx.restore();
+
+  function curvePath(pc,tEnd){
+    var n=160; ctx.beginPath(); ctx.moveTo(X(0),Y(0));
+    for(var i=0;i<=n;i++){ var tt=tEnd*i/n; ctx.lineTo(X(tt),Y(pc.F(tt)+(i===0||tt>=pc.dt?0:0))); }
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(ml,mt-2,pw+2,ph+4); ctx.clip();
+  // ghost rigid curve
+  if(showGhost){
+    curvePath(RIG,RIG.dt); ctx.lineTo(X(RIG.dt),Y(0)); ctx.closePath();
+    ctx.fillStyle='rgba(100,116,139,.22)'; ctx.fill();
+    curvePath(RIG,RIG.dt); ctx.strokeStyle='rgba(71,85,105,.9)'; ctx.lineWidth=3; ctx.setLineDash([7,5]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // current curve (traced in real time)
+  var tau=curTau();
+  if(tau>0){
+    curvePath(P,tau); ctx.lineTo(X(tau),Y(0)); ctx.closePath();
+    ctx.fillStyle='rgba(37,99,235,.20)'; ctx.fill();
+    curvePath(P,tau); ctx.strokeStyle=CUR; ctx.lineWidth=3.5; ctx.lineJoin='round'; ctx.stroke();
+    // pen dot
+    if(R.phase==='impact'){ ctx.fillStyle=CUR; ctx.beginPath(); ctx.arc(X(tau),Y(P.F(tau)),6,0,Math.PI*2); ctx.fill(); }
+  }
+  ctx.restore();
+
+  // Egg crack limit
+  ctx.save();
+  var yc=Y(F_CRACK);
+  ctx.strokeStyle=RED; ctx.lineWidth=2.5; ctx.setLineDash([10,7]);
+  ctx.beginPath(); ctx.moveTo(ml,yc); ctx.lineTo(ml+pw,yc); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font=font(15,800); ctx.textAlign='right'; ctx.textBaseline='bottom';
+  var lbl='Egg Crack Limit = '+F_CRACK+' N', lw=ctx.measureText(lbl).width;
+  var lx0 = showGhost ? ml+10 : ml+pw-lw-8, lx1 = showGhost ? ml+lw+14 : ml+pw-4;
+  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.fillRect(lx0,yc-21,lw+8,19);
+  ctx.fillStyle=RED; ctx.fillText(lbl,lx1,yc-3);
+  ctx.restore();
+
+  // crack moment marker
+  if(P.cracked && tau>=P.tc){
+    ctx.save(); ctx.font=font(20,400); ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(X(P.tc),yc,5,0,Math.PI*2); ctx.fill();
+    ctx.fillText('💥',X(P.tc)+(showGhost?18:-14),yc-(showGhost?36:16)); ctx.restore();
+  }
+
+  // ghost label
+  if(showGhost){
+    ctx.save(); ctx.font=font(14,800); ctx.fillStyle='#475569'; ctx.textAlign='left'; ctx.textBaseline='middle';
+    var gx=X(RIG.dt)+8, gy=Y(RIG.Fpeak*0.82), gtxt='Rigid: '+fN(RIG.Fpeak)+' peak, '+fms(RIG.dt);
+    ctx.fillText(gtxt,gx,gy);
+    ghostBox={x:gx,y:gy-10,w:ctx.measureText(gtxt).width,h:20};
+    ctx.restore();
+  }
+
+  // area label + F_peak / F_avg once complete (simple collision avoidance between labels)
+  if(R.phase==='done'){
+    ctx.save();
+    var taken=[{x:showGhost?ml+10:ml+pw-lw-8,y:yc-21,w:lw+8,h:19}];
+    if(showGhost) taken.push(ghostBox);
+    function hit(b){ for(var i=0;i<taken.length;i++){ var o=taken[i]; if(b.x<o.x+o.w && b.x+b.w>o.x && b.y<o.y+o.h && b.y+b.h>o.y) return true; } return false; }
+    function placeUp(b){ var guard=0; while(hit(b) && guard++<60){ b.y-=4; } if(b.y<mt) return null; taken.push(b); return b; }
+    function segW(segs,px,wt){ var t=0; segs.forEach(function(sg){ ctx.font=font(sg[1]?px*0.72:px,wt); t+=ctx.measureText(sg[0]).width; }); return t; }
+    // F_avg dotted line (same-area rectangle)
+    var ya=Y(P.Favg);
+    ctx.strokeStyle='#334155'; ctx.setLineDash([3,4]); ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.moveTo(X(0),ya); ctx.lineTo(X(P.dt),ya); ctx.lineTo(X(P.dt),Y(0)); ctx.stroke(); ctx.setLineDash([]);
+    // peak marker + label
+    var xp=X(P.dt/2), yp=Y(P.Fpeak);
+    ctx.fillStyle=P.cracked?RED:GREEN; ctx.beginPath(); ctx.arc(xp,yp,5.5,0,Math.PI*2); ctx.fill();
+    var pSegs=[['F',0],['peak',1],[' = '+fN(P.Fpeak),0]], pw2=segW(pSegs,15,800);
+    var nearLine = Math.abs(yp-yc) < 26;
+    var px0 = nearLine ? xp-pw2/2 : ((xp+12+pw2 < ml+pw)? xp+12 : xp-12-pw2);
+    px0 = Math.max(ml+4, Math.min(ml+pw-pw2-4, px0));
+    var pb=placeUp({x:px0-3,y:nearLine? yp-34 : yp-22,w:pw2+6,h:20});
+    if(pb){
+      ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fillRect(pb.x,pb.y,pb.w,pb.h);
+      ctx.fillStyle=P.cracked?RED:GREEN; ctx.textBaseline='middle';
+      richText(ctx,pSegs,pb.x+3,pb.y+9,15,800,'left');
+      if(pb.y<yp-24){ ctx.strokeStyle=P.cracked?RED:GREEN; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(xp,yp-6); ctx.lineTo(px0<xp?pb.x+pb.w:pb.x,pb.y+pb.h/2); ctx.stroke(); }
+    }
+    // F_avg label
+    var aSegs=[['F',0],['avg',1],[' = '+fN(P.Favg),0]], aw=segW(aSegs,14,750);
+    var ax0=Math.min(X(P.dt)+8, ml+pw-aw-4);
+    var ab=placeUp({x:ax0-3,y:ya-20,w:aw+6,h:18});
+    if(ab){
+      ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fillRect(ab.x,ab.y,ab.w,ab.h);
+      ctx.fillStyle='#334155'; ctx.textBaseline='middle';
+      richText(ctx,aSegs,ab.x+3,ab.y+8,14,750,'left');
+    }
+    // area label box: inside the hump if it fits, else above it with a leader line
+    var segs=[['Area = F',0],['net',1],[' · t = Δp = '+P.dp.toFixed(2)+' kg·m/s',0]];
+    var tw=segW(segs,16,800), bw=tw+20, bh=30;
+    var lev=0.2, humpW=(X(P.dt)-X(0))*(1-2*Math.asin(lev)/Math.PI);
+    var inside = humpW>bw+12 && (Y(0)-Y(P.Fpeak*lev))>bh/2+6 && (Y(P.Fpeak*lev)-yp)>bh/2+8;
+    var bxx=Math.min(ml+pw-bw-4, Math.max(ml+8, xp-bw/2)), byy, box=null;
+    if(inside){ box={x:bxx,y:Y(P.Fpeak*lev)-bh/2,w:bw,h:bh}; if(hit(box)) box=null; else taken.push(box); }
+    var leader=false;
+    if(!box){ box=placeUp({x:bxx,y:Math.min(yp,yc)-bh-26,w:bw,h:bh}) || {x:bxx,y:mt+2,w:bw,h:bh}; leader=true; }
+    if(leader){
+      var tx=xp, ty=Y(P.Fpeak*0.4);
+      ctx.strokeStyle=CUR; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(Math.max(box.x+10,Math.min(box.x+bw-10,tx)),box.y+bh); ctx.lineTo(tx,ty); ctx.stroke();
+      ctx.fillStyle=CUR; ctx.beginPath(); ctx.arc(tx,ty,3.5,0,Math.PI*2); ctx.fill();
+    }
+    roundRect(ctx,box.x,box.y,bw,bh,8); ctx.fillStyle='#eff6ff'; ctx.fill(); ctx.strokeStyle=CUR; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle='#1e3a8a'; ctx.textBaseline='middle';
+    richText(ctx,segs,box.x+10,box.y+bh/2+1,16,800,'left');
+    ctx.restore();
+  } else if(R.phase!=='impact'){
+    ctx.save(); ctx.fillStyle='#64748b'; ctx.font=font(17,700); ctx.textAlign='center'; ctx.textBaseline='middle';
+    var msg=R.phase==='ready'?'Press 🚀 Launch to record the crash force':'Waiting for impact…';
+    var my=mt+ph*0.62;
+    var mw=ctx.measureText(msg).width+24;
+    ctx.fillStyle='rgba(255,255,255,.9)'; ctx.fillRect(ml+pw/2-mw/2,my-16,mw,32);
+    ctx.fillStyle='#64748b'; ctx.fillText(msg,ml+pw/2,my);
+    ctx.restore();
+  }
+}
+function fmtTick(v,step){ if(step>=1) return String(Math.round(v)); var dec=step>=0.1?1:2; if(Math.abs(step*10-Math.round(step*10))>1e-9 && step<1) dec=Math.max(dec,(String(step).split('.')[1]||'').length); return v.toFixed(dec); }
+
+/* ------------------------------------------------------------------ */
+/*  Status line                                                        */
+/* ------------------------------------------------------------------ */
+var lastStatus='';
+function updateStatus(){
+  var s;
+  if(R.phase==='impact') s='t = '+fms(R.tau);
+  else if(R.phase==='done') s=S.hide?'Crash over':'Stopped in '+fms(P.dt);
+  else if(R.phase==='ready') s=(S.slow?'Slow-mo '+SLOW+'× at impact':'Real-time impact');
+  else s='v = '+curV().toFixed(2)+' m/s';
+  if(s!==lastStatus){ $('status').textContent=s; lastStatus=s; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Loop                                                               */
+/* ------------------------------------------------------------------ */
+var lastTs=null;
+function frame(ts){
+  var dt= lastTs==null?0:Math.min(0.05,(ts-lastTs)/1000); lastTs=ts;
+  step(dt);
+  drawStage();
+  drawGraph();
+  updateStatus();
+  requestAnimationFrame(frame);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Wiring                                                             */
+/* ------------------------------------------------------------------ */
+function setBumper(b){ S.bumper=b; reset(); }
+[].forEach.call(document.querySelectorAll('#bumpers .tab'),function(btn){
+  btn.addEventListener('click',function(){ setBumper(btn.getAttribute('data-b')); btn.blur(); });
+});
+$('h').addEventListener('input',function(e){ S.h=parseFloat(e.target.value); reset(); });
+$('m').addEventListener('input',function(e){ S.m=parseFloat(e.target.value); reset(); });
+$('d').addEventListener('input',function(e){ S.dCustom=parseFloat(e.target.value)/100; BUMPERS.custom.d=S.dCustom; reset(); });
+$('launch').addEventListener('click',function(){ launch(); this.blur(); });
+$('reset').addEventListener('click',function(){ reset(); this.blur(); });
+$('slow').addEventListener('click',function(){ S.slow=!S.slow; updateUI(); this.blur(); });
+$('compare').addEventListener('click',function(){ S.compare=!S.compare; updateUI(); this.blur(); });
+$('hide').addEventListener('click',function(){ S.hide=!S.hide; updateUI(); this.blur(); });
+$('show').addEventListener('click',function(){ S.hide=false; updateUI(); this.blur(); });
+document.addEventListener('keydown',function(e){
+  if(e.target && e.target.tagName==='INPUT' && e.key!==' ' ) { if(e.key.length===1 && 'rRhHcCsS'.indexOf(e.key)<0) return; }
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  var k=e.key;
+  if(k===' '||k==='Spacebar'){ e.preventDefault(); launch(); }
+  else if(k==='r'||k==='R'){ reset(); }
+  else if(k==='h'||k==='H'){ S.hide=!S.hide; updateUI(); }
+  else if(k==='c'||k==='C'){ S.compare=!S.compare; updateUI(); }
+  else if(k==='s'||k==='S'){ S.slow=!S.slow; updateUI(); }
+  else if(k==='1') setBumper('rigid');
+  else if(k==='2') setBumper('card');
+  else if(k==='3') setBumper('foam');
+  else if(k==='4') setBumper('custom');
+});
+
+reset();
+requestAnimationFrame(frame);
+
+// test hook (harmless): expose for automated checks
+window.__eggSim={S:S,get R(){return R;},get P(){return P;},launch:launch,reset:reset,setBumper:setBumper,step:step,crash:crash,F_CRACK:F_CRACK};
+})();
+</script>
+</body>
+</html>
