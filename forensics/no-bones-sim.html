@@ -385,7 +385,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
   <section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="-1" hidden>
     <h2>Part 2 · Formulas for calculating height</h2>
     <p class="lead">Anthropologists have done hundreds of calculations like the one you just did. A person's height can be estimated from any long bone: the <b>femur, tibia and fibula</b> in the leg, and the <b>ulna, radius and humerus</b> in the arm. The relationship differs for men and women and for different reference groups.</p>
-    <div class="note"><b>About the “Race” column.</b> Table 2 labels these formula groups “Race”, using the terms from its 1987 source, so the table here matches your packet. Today anthropologists describe this as estimating <b>population affinity</b>: comparing measurements with reference samples. These formulas are statistical estimates, not a statement about a person's identity.</div>
+    <div class="note"><b>About the “Race” column in your packet.</b> The packet's Table 2 labels these formula groups “Race”, using the terms from its 1987 source; here the column is called “Formula reference group” and uses the same group names, so you can match it to your packet. Today anthropologists describe this as estimating <b>population affinity</b>: comparing measurements with reference samples. Height formulas were built from reference samples. Population affinity is a statistical estimate, not proof of a person's race or identity.</div>
 
     <div class="grid2">
       <div class="card file">
@@ -399,7 +399,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
           <h3>Height calculator</h3>
           <div class="row" style="margin-top:8px">
             <label class="f" style="flex:1 1 120px">Bone<select id="cBone" autocomplete="off"></select></label>
-            <label class="f" style="flex:1 1 160px">Race (formula group)<select id="cGrp" autocomplete="off"></select></label>
+            <label class="f" style="flex:1 1 160px">Formula reference group<select id="cGrp" autocomplete="off"></select></label>
             <label class="f" style="flex:1 1 100px">Sex<select id="cSex" autocomplete="off"><option value="M">Male</option><option value="F">Female</option></select></label>
             <label class="f" style="flex:1 1 110px">Length (cm)<input id="cLen" inputmode="decimal" value="45.0" autocomplete="off"></label>
           </div>
@@ -445,7 +445,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
   <!-- ============ PART 3 ============ -->
   <section class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="-1" hidden>
     <h2>Part 3 · The bone bench</h2>
-    <p class="lead">These bones were recovered from the construction site. A fellow forensic anthropologist has already classified them by sex and “race” (the packet's term). Using the formulas from Table 2, calculate the approximate height of each individual.</p>
+    <p class="lead">These bones were recovered from the construction site. A fellow forensic anthropologist has already estimated each bone's sex and which Table 2 formula reference group to use (the packet's “race” column). Using the formulas from Table 2, calculate the approximate height of each individual.</p>
 
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -459,7 +459,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 
     <div class="card">
       <h3>Table 3: Analysis of bones from construction site</h3>
-      <p class="small muted">Lengths, type, race and sex are from the packet. The last column fills in as you finish each bone.</p>
+      <p class="small muted">Lengths, type, formula reference group and sex are from the packet. The last column fills in as you finish each bone.</p>
       <div class="tw stackable"><table id="t3"></table></div>
     </div>
 
@@ -471,7 +471,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
       <div class="tw stackable" style="margin-top:10px"><table id="grptbl"></table></div>
       <div class="btns" style="margin-top:10px"><button type="button" class="go" id="grpcheck">Check my groups</button></div>
       <div class="fb" id="grpfb" aria-live="polite"></div>
-      <div class="key keybox">Bones <b>1, 4, 6</b> (Caucasian male; 188.5, 187.1, 187.7 cm) could be one person. Bones <b>2 and 5</b> (African-American female femurs; 160.1, 159.9 cm) could be the left and right femur of one person. Bone <b>3</b> (Caucasian male; 171.1 cm) stands alone.</div>
+      <div class="key keybox">Bones <b>1, 4, 6</b> (male, Caucasian reference-sample formula; 188.5, 187.1, 187.7 cm) could be one person. Bones <b>2 and 5</b> (female femurs, African-American reference-sample formula; 160.1, 159.9 cm) could be the left and right femur of one person. Bone <b>3</b> (male, Caucasian reference-sample formula; 171.1 cm) stands alone.</div>
     </div>
 
     <div class="card">
@@ -490,7 +490,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
       <div class="q"><p>1. Is it possible any of these bones came from the same person? Which bones?</p>
         <textarea data-save="p3q0" aria-label="Answer to question 1"></textarea>
         <div class="btns" style="margin-top:6px"><button type="button" class="sm ghost" data-reveal="p3q0">Compare with a sample answer</button></div>
-        <div class="sample" data-ans="p3q0" hidden><p class="eyebrow">Sample answer</p><p>Yes. Bones <b>1, 4 and 6</b> are all Caucasian male and give 188.5, 187.1 and 187.7 cm, within 1.4 cm of each other. They are a humerus, a femur and a tibia (no repeats), so they could be one man. Bones <b>2 and 5</b> are both African-American female femurs giving 160.1 and 159.9 cm, so they could be the left and right femur of one woman. Bone <b>3</b> (Caucasian male, 171.1 cm) does not match any other bone.</p></div></div>
+        <div class="sample" data-ans="p3q0" hidden><p class="eyebrow">Sample answer</p><p>Yes. Bones <b>1, 4 and 6</b> are all male, use the Caucasian reference-sample formula, and give 188.5, 187.1 and 187.7 cm, within 1.4 cm of each other. They are a humerus, a femur and a tibia (no repeats), so they could be one man. Bones <b>2 and 5</b> are both female femurs using the African-American reference-sample formula, giving 160.1 and 159.9 cm, so they could be the left and right femur of one woman. Bone <b>3</b> (male, Caucasian reference-sample formula, 171.1 cm) does not match any other bone.</p></div></div>
       <div class="q"><p>2. What is the minimum number of bodies buried at this site? What is the maximum number of bodies?</p>
         <textarea data-save="p3q1" aria-label="Answer to question 2"></textarea>
         <div class="btns" style="margin-top:6px"><button type="button" class="sm ghost" data-reveal="p3q1">Compare with a sample answer</button></div>
@@ -518,7 +518,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
       <p class="small" id="p4how">Tap an individual, then tap “Match here” on a missing person card. You can also drag an individual onto a card.</p>
       <div class="indivs" id="indivs" role="group" aria-label="Individuals identified from the bones"></div>
       <div class="fb" id="p4fb" aria-live="polite"></div>
-      <div class="key keybox">Bones 1, 4, 6 → <b>#4 Wayne Aughney</b> (188.0 cm). Bones 2, 5 → <b>#5 Crystal Wilson</b> (160.0 cm). Bone 3 → <b>#7 Herman Arbas</b> (172.7 cm). Discussion: Devon Bailey is also 172.7 cm but is listed as African-American while bone 3 was classified Caucasian. Rosalyn Fairbanks (170.2 cm) is female. All identifications are presumptive.</div>
+      <div class="key keybox">Bones 1, 4, 6 → <b>#4 Wayne Aughney</b> (188.0 cm). Bones 2, 5 → <b>#5 Crystal Wilson</b> (160.0 cm). Bone 3 → <b>#7 Herman Arbas</b> (172.7 cm). Discussion: Devon Bailey is also 172.7 cm and male, but the ancestry listed in his missing-persons record is not consistent with the population affinity estimated for bone 3. Rosalyn Fairbanks (170.2 cm) is female. All identifications are presumptive.</div>
     </div>
     <div class="people" id="people"></div>
     <div class="navbtns" style="margin-top:18px"><button type="button" class="ghost" data-goto="2">← Part 3</button><button type="button" class="go" data-goto="4">Next: Part 5 · Final analysis →</button></div>
@@ -532,7 +532,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
       <div class="q"><p>1. Using the database, can you determine the possible identities of the people buried at the site?</p>
         <textarea data-save="p5q0" aria-label="Answer to final analysis question 1"></textarea>
         <div class="btns" style="margin-top:6px"><button type="button" class="sm ghost" data-reveal="p5q0">Compare with a sample answer</button></div>
-        <div class="sample" data-ans="p5q0" hidden><p class="eyebrow">Sample answer</p><p>Yes, but only as <b>possible (presumptive)</b> identities. Bones 1, 4 and 6 (Caucasian male, 187.1–188.5 cm) fit <b>Wayne Aughney</b> (6′2″, 188.0 cm). Bones 2 and 5 (African-American female, 159.9–160.1 cm) fit <b>Crystal Wilson</b> (5′3″, 160.0 cm). Bone 3 (Caucasian male, 171.1 cm) best fits <b>Herman Arbas</b> (5′8″, 172.7 cm). Devon Bailey has the same listed height as Herman but is listed as African-American, and Rosalyn Fairbanks (170.2 cm) is female, so they fit less well.</p></div></div>
+        <div class="sample" data-ans="p5q0" hidden><p class="eyebrow">Sample answer</p><p>Yes, but only as <b>possible (presumptive)</b> identities. Bones 1, 4 and 6 (male, Caucasian reference-sample formula, 187.1–188.5 cm): listed height and sex fit <b>Wayne Aughney</b> (6′2″, 188.0 cm). Bones 2 and 5 (female, African-American reference-sample formula, 159.9–160.1 cm): listed height and sex fit <b>Crystal Wilson</b> (5′3″, 160.0 cm). Bone 3 (male, Caucasian reference-sample formula, 171.1 cm) best fits <b>Herman Arbas</b> (5′8″, 172.7 cm). Devon Bailey has the same listed height and sex as Herman, but the ancestry listed in his missing-persons record is not consistent with the population affinity estimated for bone 3, and Rosalyn Fairbanks (170.2 cm) is female, so they fit less well.</p></div></div>
       <div class="q"><p>2. Are the heights exactly what you expected them to be? Why or why not?</p>
         <textarea data-save="p5q1" aria-label="Answer to final analysis question 2"></textarea>
         <div class="btns" style="margin-top:6px"><button type="button" class="sm ghost" data-reveal="p5q1">Compare with a sample answer</button></div>
@@ -729,7 +729,7 @@ function renderP1(){
 
 /* ================= PART 2 ================= */
 function t2html(mode){ // mode "full" (load calc) or "pick" (part 3)
- let h=`<thead><tr><th>Bone</th><th>Race</th><th>Male equation</th><th>Female equation</th></tr></thead><tbody>`;
+ let h=`<thead><tr><th>Bone</th><th>Formula reference group</th><th>Male equation</th><th>Female equation</th></tr></thead><tbody>`;
  BONES.forEach(b=>GRPS.forEach((g,gi)=>{
   h+=`<tr class="${gi===0?"grpbone":""}" data-row="${b}|${g}">${gi===0?`<th rowspan="3" class="grpbone">${b}</th>`:""}<td><b>${g}</b></td>`;
   ["M","F"].forEach(s=>{const f=T2[b][g][s];const k=`${b}|${g}|${s}`;
@@ -844,7 +844,8 @@ function renderWS(){
  <div class="fb" id="lenfb" aria-live="polite"></div></div>`;
  // step 2: formula
  h+=`<div class="${step<1&&!S.teacher?"locked":""}" ${step<1&&!S.teacher?'aria-disabled="true"':""}><h4>Step 2 · Choose the matching Table 2 formula</h4>
- <p class="small">Your colleague's classification for this bone:</p><div class="classify"><span>Type: ${c.type}</span><span>Race (formula group): ${c.grp}</span><span>Sex: ${SEXW[c.sex]}</span></div>
+<p class="small muted">Height formulas were built from reference samples. Population affinity is a statistical estimate, not proof of a person's race or identity.</p>
+ <p class="small">Your colleague's classification for this bone:</p><div class="classify"><span>Type: ${c.type}</span><span>Formula reference group: ${c.grp}</span><span>Sex: ${SEXW[c.sex]}</span></div>
  <details ${step===1?"open":""}><summary>Table 2: tap the formula that matches bone #${c.n}</summary><div class="tw"><table class="t2" id="t2pick">${t2html("pick")}</table></div></details>
  <div class="fb" id="ffb" aria-live="polite"></div></div>`;
  // step 3
@@ -866,7 +867,7 @@ function workHTML(i){const c=CASE[i],f=T2[c.type][c.grp][c.sex],p=f[0]*c.len,h=p
  return `<ol><li>Find the row in Table 2: <b>${c.type}</b>, <b>${c.grp}</b>, <b>${SEXW[c.sex]}</b> → <code>${f2(f[0])} × length + ${f2(f[1])}</code></li><li>Substitute the length: ${f2(f[0])} × ${c.len.toFixed(1)} + ${f2(f[1])}</li><li>Multiply first: ${f2(f[0])} × ${c.len.toFixed(1)} = <b>${+p.toFixed(4)}</b></li><li>Then add: ${+p.toFixed(4)} + ${f2(f[1])} = <b>${+h.toFixed(4)}</b></li><li>Round to one decimal: <b>${f1(h)} cm</b> (about ${ftin(h)})</li></ol>`}
 function formulaFeedback(c,key){const[b,g,s]=key.split("|");const issues=[];
  if(b!==c.type)issues.push(`this is a <b>${b}</b> formula, but bone #${c.n} is a <b>${c.type}</b>`);
- if(g!==c.grp)issues.push(`this row is for the <b>${g}</b> reference group, but the colleague classified it as <b>${c.grp}</b>`);
+ if(g!==c.grp)issues.push(`this row is for the <b>${g}</b> reference group, but the colleague's estimate calls for the <b>${c.grp}</b> reference-sample formula`);
  if(s!==c.sex)issues.push(`this is the <b>${SEXW[s].toLowerCase()}</b> column, but the bone was classified as <b>${SEXW[c.sex].toLowerCase()}</b>`);
  return `<b class="t">Not that one.</b>Check it: ${issues.join("; ")}.`}
 function heightFeedback(c,v){
@@ -907,7 +908,7 @@ function recordLen(){const i=S.p3.sel,c=CASE[i],b=S.p3.bones[i],el=$("#lenfb");c
  if(d>0)fb(el,"no",`<b class="t">There's still a gap.</b>The end-board isn't touching the bone yet (about ${d.toFixed(1)} cm away). Slide it closer. Use the magnified view for the last few millimeters.`);
  else fb(el,"no",`<b class="t">Too far.</b>The end-board is pressing ${Math.abs(d).toFixed(1)} cm into the bone, which is impossible on a real board. Slide it back until it just touches.`)}
 function renderT3(){
- let h=`<thead><tr><th>Bone #</th><th>Type of bone</th><th class="num">Length (cm)</th><th>Race</th><th>Sex</th><th class="num">Calculated height (cm)</th><th class="key num">Key</th></tr></thead><tbody>`;
+ let h=`<thead><tr><th>Bone #</th><th>Type of bone</th><th class="num">Length (cm)</th><th>Formula reference group</th><th>Sex</th><th class="num">Calculated height (cm)</th><th class="key num">Key</th></tr></thead><tbody>`;
  CASE.forEach((c,i)=>{const b=S.p3.bones[i];h+=`<tr class="${S.p3.sel===i?"hl":""}"><th data-c="n">${c.n}.</th><td data-c="type">${c.type}</td><td class="num" data-c="len">${c.len.toFixed(1)}${b.measured?` <span class="ok-t" title="verified on the board">✓</span>`:""}</td><td data-c="race">${c.grp}</td><td data-c="sex">${SEXW[c.sex]}</td><td class="num" data-c="ht">${b.hOk?`<b>${f1(heightOf(c.type,c.grp,c.sex,c.len))}</b>`:`<span class="muted" aria-label="not calculated yet">—</span>`}</td><td class="key num">${EXPECTED[i].toFixed(1)}</td></tr>`});
  $("#t3").innerHTML=h+"</tbody>";
 }
@@ -940,13 +941,13 @@ function renderCmp(){
  $("#cmpchart").innerHTML=g;}
  $("#cmpchart").setAttribute("aria-label","Estimated heights: "+CASE.map((c,i)=>S.p3.bones[i].hOk||S.teacher?`bone ${c.n} ${f1(heightOf(c.type,c.grp,c.sex,c.len))} cm`:`bone ${c.n} not yet calculated`).join(", "));
  let t=`<thead><tr><th>Bone</th><th class="num">Estimate</th><th>Group</th></tr></thead><tbody>`;
- CASE.forEach((c,i)=>{const b=S.p3.bones[i],can=b.hOk||S.teacher;t+=`<tr><th data-c="bone">${c.n}. ${c.type}<br><span class="small muted" style="font-weight:400">${SEXW[c.sex]} · ${c.grp}</span></th><td class="num" data-c="est">${can?f1(heightOf(c.type,c.grp,c.sex,c.len))+" cm":"—"}</td><td data-c="grp"><div class="gbtn" role="group" aria-label="Group for bone ${c.n}">${LETTERS.map(L=>`<button type="button" data-g="${c.n}|${L}" aria-pressed="${S.p3.groups[c.n]===L}" style="${S.p3.groups[c.n]===L?`background:${gcol(L)}`:""}" ${can?"":"disabled"} aria-label="Group ${L}">${L}</button>`).join("")}</div></td></tr>`});
+ CASE.forEach((c,i)=>{const b=S.p3.bones[i],can=b.hOk||S.teacher;t+=`<tr><th data-c="bone">${c.n}. ${c.type}<br><span class="small muted" style="font-weight:400">${SEXW[c.sex]} · ${c.grp} formula</span></th><td class="num" data-c="est">${can?f1(heightOf(c.type,c.grp,c.sex,c.len))+" cm":"—"}</td><td data-c="grp"><div class="gbtn" role="group" aria-label="Group for bone ${c.n}">${LETTERS.map(L=>`<button type="button" data-g="${c.n}|${L}" aria-pressed="${S.p3.groups[c.n]===L}" style="${S.p3.groups[c.n]===L?`background:${gcol(L)}`:""}" ${can?"":"disabled"} aria-label="Group ${L}">${L}</button>`).join("")}</div></td></tr>`});
  $("#grptbl").innerHTML=t+"</tbody>";
  $("#grpcheck").disabled=!all;
  if(S.p3.grpOk)fb($("#grpfb"),"ok",grpOkMsg());
  $("#mmMin").value=S.p3.min;$("#mmMax").value=S.p3.max;
 }
-function grpOkMsg(){return `<b class="t">That grouping works.</b>Bones 1, 4, 6 (Caucasian male, 187.1–188.5 cm) could be one person. Bones 2 and 5 (African-American female, 159.9–160.1 cm) could be one person's left and right femurs. Bone 3 (171.1 cm) is on its own. Remember: these are possible groupings, not proof.`}
+function grpOkMsg(){return `<b class="t">That grouping works.</b>Bones 1, 4, 6 (male, Caucasian reference-sample formula, 187.1–188.5 cm) could be one person. Bones 2 and 5 (female, African-American reference-sample formula, 159.9–160.1 cm) could be one person's left and right femurs. Bone 3 (171.1 cm) is on its own. Remember: these are possible groupings, not proof.`}
 function checkGroups(){
  const G=S.p3.groups,el=$("#grpfb");
  if(CASE.some(c=>!G[c.n])){fb(el,"mid","Give every bone a group letter first.");return}
@@ -954,15 +955,15 @@ function checkGroups(){
  const msgs=[];
  Object.entries(parts).forEach(([L,cs])=>{if(cs.length<2)return;
   if(new Set(cs.map(c=>c.sex)).size>1)msgs.push(`Group ${L} mixes male and female bones. Your colleague classified them differently, so they can't be from one person.`);
-  else if(new Set(cs.map(c=>c.grp)).size>1)msgs.push(`Group ${L} mixes bones from different reference groups (Table 2 “Race”), so they can't be from one person.`);
+  else if(new Set(cs.map(c=>c.grp)).size>1)msgs.push(`Group ${L} mixes bones from different formula reference groups, so they can't be from one person.`);
   else{const hs=cs.map(c=>heightOf(c.type,c.grp,c.sex,c.len));if(Math.max(...hs)-Math.min(...hs)>5)msgs.push(`Group ${L}'s estimates range from ${f1(Math.min(...hs))} to ${f1(Math.max(...hs))} cm. That's ${f1(Math.max(...hs)-Math.min(...hs))} cm apart, too far to be one person.`)}
   const types=cs.map(c=>c.type);types.forEach(t=>{const n=types.filter(x=>x===t).length;if(n>(t==="Femur"?2:1))msgs.push(`Group ${L} has ${n} ${t.toLowerCase()}s. A person has only ${t==="Femur"?"two femurs":"two of each arm bone, one per side"}.`)});
  });
  if(msgs.length){S.p3.grpOk=false;fb(el,"no",`<b class="t">Some bones in a group can't be from the same person.</b>${[...new Set(msgs)].join(" ")}`);save();renderTabs();return}
  const same=(a,b)=>G[a]===G[b];
  const miss=[];
- if(!(same(1,4)&&same(4,6)))miss.push("Bones 1, 4 and 6 are all Caucasian male, and their estimates are within 1.4 cm of each other. Could they be one person?");
- if(!same(2,5))miss.push("Bones 2 and 5 are both African-American female femurs, only 0.2 cm apart. A person has a left and a right femur.");
+ if(!(same(1,4)&&same(4,6)))miss.push("Bones 1, 4 and 6 are all male and use the Caucasian reference-sample formula, and their estimates are within 1.4 cm of each other. Could they be one person?");
+ if(!same(2,5))miss.push("Bones 2 and 5 are both female femurs using the African-American reference-sample formula, only 0.2 cm apart. A person has a left and a right femur.");
  if(miss.length){S.p3.grpOk=false;fb(el,"mid",`<b class="t">Nothing impossible, but you haven't found the matches.</b>${miss.join(" ")}`)}
  else{S.p3.grpOk=true;fb(el,"ok",grpOkMsg())}
  save();renderTabs();
@@ -1012,11 +1013,11 @@ function individuals(){ // derived from the student's correct grouping (or the k
 function p4AllCorrect(){return KEYGROUPS.every((_,k)=>S.p4.match[k]===KEYMATCH[k])&&!!individuals()}
 const rng=ind=>ind.lo===ind.hi?`${f1(ind.lo)} cm`:`${f1(ind.lo)}–${f1(ind.hi)} cm`;
 function matchFeedback(ind,pi){const p=PEOPLE[pi],d=p.cm-ind.mean,ok=KEYMATCH[ind.k]===pi;const name=`Individual ${ind.L}`;
- if(ok){const extra={0:"Wayne's listed height (188.0 cm) sits right inside the estimates from bones 1, 4 and 6.",1:"Crystal's listed height (160.0 cm) is almost exactly the estimate from the two femurs.",2:"Herman is 1.6 cm taller than the estimate. That's close, and he's the only Caucasian male near this height. (Devon Bailey has the same listed height, but he's listed as African-American, while bone 3 was classified Caucasian.)"}[ind.k];
-  return["ok",`<b class="t">${name} → ${p.name}: a strong presumptive match.</b>${extra} Sex and reference group match. This is still only a <i>presumptive</i> identification.`]}
+ if(ok){const extra={0:"Wayne's listed height (188.0 cm) sits right inside the estimates from bones 1, 4 and 6.",1:"Crystal's listed height (160.0 cm) is almost exactly the estimate from the two femurs.",2:"Herman is 1.6 cm taller than the estimate. That's close. His listed height and sex fit, and the ancestry listed in his missing-persons record is consistent with the population affinity estimated for bone 3. (Devon Bailey has the same listed height and sex, but the ancestry listed in his record is not consistent with that estimate.)"}[ind.k];
+  return["ok",`<b class="t">${name} → ${p.name}: a strong presumptive match.</b>${extra} Sex matches, and the listed ancestry is consistent with the estimated population affinity. This is still only a <i>presumptive</i> identification.`]}
  const why=[];
  if(p.sex!==ind.sex)why.push(`${p.name} is ${SEXW[p.sex].toLowerCase()}, but ${name}'s bones were classified ${SEXW[ind.sex].toLowerCase()}`);
- if(p.grp!==ind.grp)why.push(`${p.name} is listed as ${p.grp}, but the bones were classified ${ind.grp}, so a different formula would apply`);
+ if(p.grp!==ind.grp)why.push(`${p.name}'s missing-persons record lists an ancestry that is not consistent with the population affinity estimated for ${name}'s bones (a different reference-sample formula was used)`);
  if(Math.abs(d)>2.5)why.push(`${p.name}'s height (${p.cm.toFixed(1)} cm) is ${f1(Math.abs(d))} cm ${d>0?"taller":"shorter"} than the estimate (${rng(ind)})`);
  if(!why.length)why.push(`there's a better match in the database`);
  return["no",`<b class="t">${name} → ${p.name}? Probably not.</b>${why.join("; ")}.`]}
@@ -1052,11 +1053,11 @@ function renderP4(){
  const lock=$("#p4lock");
  if(!inds){lock.hidden=false;lock.innerHTML=`<b>First finish grouping the bones in Part 3.</b> Once you've found which bones could belong to the same person, those individuals will appear here to match. <button type="button" class="sm" data-goto="2" style="margin-left:6px">Go to Part 3</button>`;$("#indivs").innerHTML="";$("#p4how").hidden=true}
  else{lock.hidden=true;$("#p4how").hidden=false;
-  $("#indivs").innerHTML=inds.map(d=>`<button type="button" class="indiv" style="--c:${gcol(d.L)}" data-ind="${d.k}" aria-pressed="${S.p4.active===d.k}"><b>Individual ${d.L}</b>Bones ${d.bones.join(", ")} · ${SEXW[d.sex]} · ${d.grp}<br>Estimate ${rng(d)} (≈ ${ftin(d.mean)})${S.p4.match[d.k]!=null?`<br>→ matched to #${PEOPLE[S.p4.match[d.k]].n} ${PEOPLE[S.p4.match[d.k]].name}`:""}</button>`).join("")}
+  $("#indivs").innerHTML=inds.map(d=>`<button type="button" class="indiv" style="--c:${gcol(d.L)}" data-ind="${d.k}" aria-pressed="${S.p4.active===d.k}"><b>Individual ${d.L}</b>Bones ${d.bones.join(", ")} · ${SEXW[d.sex]} · ${d.grp} formula<br>Estimate ${rng(d)} (≈ ${ftin(d.mean)})${S.p4.match[d.k]!=null?`<br>→ matched to #${PEOPLE[S.p4.match[d.k]].n} ${PEOPLE[S.p4.match[d.k]].name}`:""}</button>`).join("")}
  // people
  const act=S.p4.active!=null&&inds?inds[S.p4.active]:null;
  $("#people").innerHTML=PEOPLE.map((p,i)=>{const m=inds?inds.filter(d=>S.p4.match[d.k]===i):[];
-  return `<article class="person" data-person="${i}" aria-label="Missing person ${p.n}, ${p.name}"><h4>${p.name}<small>MISSING #${p.n}</small></h4><dl><dt>Height</dt><dd>${p.ft}′${p.inch}″ (${p.cm.toFixed(1)} cm)</dd><dt>Age</dt><dd>${p.age}</dd><dt>Sex</dt><dd>${p.sex}</dd><dt>Race</dt><dd>${p.grp}</dd><dt>Hair · Eyes</dt><dd>${p.hair} · ${p.eyes}</dd></dl><p class="marks"><span class="muted">Distinguishing marks:</span> ${p.marks}</p>
+  return `<article class="person" data-person="${i}" aria-label="Missing person ${p.n}, ${p.name}"><h4>${p.name}<small>MISSING #${p.n}</small></h4><dl><dt>Height</dt><dd>${p.ft}′${p.inch}″ (${p.cm.toFixed(1)} cm)</dd><dt>Age</dt><dd>${p.age}</dd><dt>Sex</dt><dd>${p.sex}</dd><dt>Race (as listed)</dt><dd>${p.grp}</dd><dt>Hair · Eyes</dt><dd>${p.hair} · ${p.eyes}</dd></dl><p class="marks"><span class="muted">Distinguishing marks:</span> ${p.marks}</p>
   <div class="asg">${m.map(d=>`<span class="pill" style="background:${gcol(d.L)}">Individual ${d.L}</span><button type="button" class="sm ghost" data-unmatch="${d.k}" aria-label="Remove Individual ${d.L} from ${p.name}">✕</button>`).join("")}${inds?`<button type="button" class="sm ${act?"go":"ghost"}" data-matchto="${i}" ${act?"":"disabled"}>${act?`Match Individual ${act.L} here`:"Select an individual first"}</button>`:""}</div></article>`}).join("");
  // feedback summary
  if(inds){const lines=inds.filter(d=>S.p4.match[d.k]!=null).map(d=>{const[k,h]=matchFeedback(d,S.p4.match[d.k]);return`<div class="fb ${k}" style="margin-top:6px">${h}</div>`});
@@ -1082,7 +1083,7 @@ function assign(k,pi){Object.keys(S.p4.match).forEach(kk=>{if(S.p4.match[kk]===p
 function renderP5(){
  const inds=individuals();
  let h=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Case report: construction site remains</h3><span class="presump">PRESUMPTIVE</span></div><p class="small muted">Built from your work in Parts 3 and 4. Identifications from height, sex and reference group are <b>presumptive</b>. They point investigators toward a person but must be confirmed with other evidence.</p>`;
- h+=`<div class="tw"><table><thead><tr><th>Individual</th><th>Bones</th><th>Sex · Race</th><th class="num">Estimated height</th><th>Possible identity</th></tr></thead><tbody>`;
+ h+=`<div class="tw"><table><thead><tr><th>Individual</th><th>Bones</th><th>Sex · Formula reference group</th><th class="num">Estimated height</th><th>Possible identity</th></tr></thead><tbody>`;
  if(inds)inds.forEach(d=>{const m=S.p4.match[d.k];h+=`<tr><th><span class="swatch" style="background:${gcol(d.L)}"></span> ${d.L}</th><td>${d.bones.join(", ")}</td><td>${SEXW[d.sex]} · ${d.grp}</td><td class="num">${rng(d)}</td><td>${m!=null?`${PEOPLE[m].name} (${PEOPLE[m].cm.toFixed(1)} cm)${m===KEYMATCH[d.k]?"":` <span class="no-t">(recheck in Part 4)</span>`}`:`<span class="muted">not matched yet</span>`}</td></tr>`});
  else h+=`<tr><td colspan="5" class="muted">Finish Parts 3 and 4 to fill in this report.</td></tr>`;
  h+=`</tbody></table></div>`;
