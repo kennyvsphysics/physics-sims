@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No Bones About It: forensic anthropology lab simulation</title>
+<meta name="description" content="An interactive simulation of the No Bones About It forensic anthropology lab: graph femur length against height, explore the long-bone height formulas, measure six recovered bones on an osteometric board, estimate heights, group the bones into individuals and make presumptive identifications from a missing persons database.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE classroom lab, case-file feel: Forensic Science elective, grades 11-12
+   IDEA a bone lab bench: measure on an osteometric board, estimate stature, group remains, match to missing persons
+   COLOUR warm paper ground, near-black ink, bone ivory, manila folder tabs, rust case stamp, crime-tape yellow focus
+   TYPE Archivo 800 display + Atkinson Hyperlegible Next text (system fallbacks) */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ec,#12110e);--panel:light-dark(#ffffff,#1c1a16);--panel2:light-dark(#fbf8f1,#171511);
+--ink:light-dark(#1d1a14,#f1ece1);--soft:light-dark(#5a5447,#b5ad9b);--line:light-dark(#ddd5c4,#38332b);
+--manila:light-dark(#f2e3ba,#3b3222);--manilaInk:light-dark(#4a3a12,#f2e3ba);
+--accent:light-dark(#a3441a,#ff9f6e);--tape:#ffd23f;--tapeInk:#1a1a12;
+--ok:light-dark(#16703e,#62d394);--okbg:light-dark(#e2f3e8,#16301f);
+--no:light-dark(#b3261e,#ff8a80);--nobg:light-dark(#fbe6e3,#3a1a17);
+--mid:light-dark(#875800,#f0c35a);--midbg:light-dark(#fbf0d2,#3a2e10);
+--bone:#efe5cc;--boneEdge:#8a7550;--board:light-dark(#e7d7b4,#2e2820);--boardEdge:light-dark(#b79d6a,#5b4d36);
+--rule:light-dark(#fffdf5,#efe9d8);--ruleInk:#1d1a14;--stop:light-dark(#3b3125,#6b5a41);--hair:light-dark(#c8202f,#ff4d5e);
+--gA:light-dark(#2463b0,#6fa8f0);--gB:light-dark(#b0306f,#f07ab4);--gC:light-dark(#b35a00,#f5a54a);
+--gD:light-dark(#2f7d32,#7ccf7f);--gE:light-dark(#6c3fb3,#b38cf0);--gF:light-dark(#53606b,#a9b4bd);
+--display:Archivo,"Arial Narrow",Arial,sans-serif;--text:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,system-ui,sans-serif;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;--tabsH:72px;scroll-padding-top:calc(var(--tabsH) + 12px)}
+/* keep focused things clear of the sticky tab bar */
+a,button,input,select,textarea,summary,[tabindex],.panel{scroll-margin-top:calc(var(--tabsH) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--text);overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:clamp(16px,3vw,34px) 40px;padding-left:max(4vw,14px,env(safe-area-inset-left,0px));padding-right:max(4vw,14px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--display);letter-spacing:-.015em;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-weight:800;font-size:clamp(30px,4.6vw,50px)}
+h2{font-weight:800;font-size:clamp(24px,3vw,32px)}
+h3{font-weight:800;font-size:21px}
+h4{font-weight:700;font-size:17px}
+p{margin:0 0 10px}
+a{color:var(--accent)}
+.sub{color:var(--soft);max-width:68ch;margin:8px 0 0}
+header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:18px}
+.kicker{display:inline-flex;gap:8px;align-items:center;font:700 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--manilaInk);background:var(--manila);padding:6px 10px;border-radius:4px 14px 14px 4px;margin-bottom:10px}
+.stamp{font:800 15px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:3px solid currentColor;border-radius:6px;padding:8px 12px;transform:rotate(-4deg);white-space:nowrap;text-align:center}
+.stamp small{display:block;font:700 12px/1.3 var(--text);letter-spacing:0;text-transform:none;margin-top:4px}
+/* progress + tabs */
+.prog{display:flex;gap:5px;margin:0 0 6px}
+.prog span{flex:1;height:7px;border-radius:4px;background:var(--line)}
+.prog span.done{background:var(--ok)}
+.prog span.now:not(.done){background:var(--ink)}
+.progtxt{font-size:14px;color:var(--soft);margin:0 0 10px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;border-bottom:2px solid var(--ink);position:sticky;top:0;z-index:20;background:var(--bg);padding-top:6px}
+.tab{appearance:none;border:1px solid var(--line);border-bottom:none;background:var(--panel2);color:var(--ink);border-radius:10px 10px 0 0;min-height:54px;padding:8px 10px;cursor:pointer;text-align:left;font:700 15px/1.15 var(--text);display:flex;gap:8px;align-items:center}
+.tab .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);font:800 14px/1 var(--display)}
+.tab[aria-selected=true]{background:var(--manila);color:var(--manilaInk);border-color:var(--manila)}
+.tab[aria-selected=true] .n{background:var(--manilaInk);color:var(--manila)}
+.tab.done .n{background:var(--ok);color:#fff}
+.tab:focus-visible{outline:3px solid var(--tape);outline-offset:-3px}
+.panel{padding-top:22px}
+.panel[hidden]{display:none}
+.lead{font-size:18px;max-width:75ch}
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(14px,2.2vw,22px);margin-bottom:18px}
+.card.file{border-top:5px solid var(--manila)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid2>.card{margin-bottom:0}
+.stack{display:grid;gap:18px}
+.note{background:var(--panel2);border-left:4px solid var(--manila);border-radius:0 8px 8px 0;padding:12px 14px;font-size:15.5px;margin:10px 0}
+.note.warn{border-left-color:var(--accent)}
+.note b{font-family:var(--display)}
+.muted{color:var(--soft)}
+.small{font-size:14.5px}
+.eyebrow{font:700 12.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 8px}
+/* controls */
+button,.btn{font:700 16px/1.1 var(--text);min-height:46px;padding:10px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.go{background:var(--ink);color:var(--bg)}
+button.ghost{border-color:var(--line)}
+button.sm{min-height:40px;padding:6px 12px;font-size:15px}
+button:hover:not(:disabled){filter:brightness(1.07)}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+input,select,textarea{font:16px/1.3 var(--text);color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:10px 12px;min-height:46px;max-width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--ink)}
+textarea{width:100%;min-height:96px;resize:vertical}
+label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{border-radius:8px;padding:10px 14px;margin-top:10px;font-size:16px}
+.fb:empty{display:none}
+.fb.ok{background:var(--okbg);color:var(--ink);border-left:5px solid var(--ok)}
+.fb.no{background:var(--nobg);color:var(--ink);border-left:5px solid var(--no)}
+.fb.mid{background:var(--midbg);color:var(--ink);border-left:5px solid var(--mid)}
+.fb b.t{display:block;font-family:var(--display)}
+.ok-t{color:var(--ok)}.no-t{color:var(--no)}
+.choice{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:2px solid var(--line);background:var(--panel2);font-weight:400;margin-bottom:8px}
+.choice[aria-pressed=true]{border-color:var(--ink);background:var(--manila);color:var(--manilaInk)}
+.choice .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid currentColor;margin-top:1px}
+.choice[aria-pressed=true] .dot{background:currentColor;box-shadow:inset 0 0 0 3px var(--manila)}
+.sample{border:2px dashed var(--line);border-radius:8px;padding:12px 14px;margin-top:10px;background:var(--panel2)}
+.sample .eyebrow{color:var(--ok)}
+.q{margin-bottom:20px}
+.q>p:first-child{font-weight:700}
+.key{display:none}
+body.teacher .key{display:block}
+body.teacher span.key{display:inline}
+body.teacher td.key,body.teacher th.key{display:table-cell}
+.keybox{border:2px solid var(--accent);border-radius:8px;padding:10px 14px;margin-top:10px;background:var(--panel2);font-size:15.5px}
+.keybox::before{content:"Teacher key";display:block;font:700 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+/* tables */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{background:var(--manila);color:var(--manilaInk);font-family:var(--display);font-weight:700;font-size:14.5px;letter-spacing:.01em}
+tbody th{font-weight:700}
+td.num,th.num{text-align:right}
+.na{color:var(--soft);font-style:italic}
+tr.hl td,tr.hl th{background:color-mix(in srgb,var(--tape) 28%,transparent)}
+.t2 td.cell button{width:100%;min-height:40px;font:600 14px/1.1 var(--mono);white-space:nowrap;border-width:1px;border-color:var(--line);background:var(--panel2);padding:6px 8px;text-align:left}
+.t2 td.cell button[aria-pressed=true]{border:2px solid var(--ink);background:var(--tape);color:var(--tapeInk)}
+.t2 td.cell button.bad{border:2px solid var(--no);background:var(--nobg)}
+.t2 td{padding:4px 6px}
+.t2 .grpbone{border-top:2px solid var(--ink)}
+.foot{font-size:14px;color:var(--soft);font-style:italic;margin-top:8px}
+/* equation */
+.eq{font:700 clamp(17px,2.2vw,21px)/1.35 var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere}
+.eq .res{color:var(--accent)}
+.work ol{margin:6px 0 0;padding-left:22px}
+.work li{margin-bottom:4px}
+/* plot */
+svg{display:block;max-width:100%}
+.plot{width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.plot text{font-family:var(--text);fill:var(--soft)}
+.plot .axis{stroke:var(--ink);stroke-width:1.5}
+.plot .gridl{stroke:var(--line);stroke-width:1}
+.plot .pt{fill:var(--gA);stroke:var(--panel);stroke-width:2}
+.plot .pt.mine{fill:var(--accent)}
+.plot .fit{stroke:var(--ink);stroke-width:3}
+.plot .ls{stroke:var(--ok);stroke-width:2.5;stroke-dasharray:8 6}
+.plot .hdl{fill:var(--tape);stroke:var(--tapeInk);stroke-width:2;cursor:ns-resize}
+.plot .hit{fill:transparent;cursor:ns-resize}
+.plot g[role=slider]:focus{outline:none}
+.plot g[role=slider]:focus-visible .hdl{stroke:var(--accent);stroke-width:4}
+.plot.adding{cursor:crosshair}
+.legendrow{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:6px}
+.legendrow i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.stat small{display:block;font-size:13px;color:var(--soft)}
+.stat b{font:800 20px/1.1 var(--display);font-variant-numeric:tabular-nums}
+/* skeleton */
+.skelwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:16px;align-items:start}
+.skel{width:100%;max-width:420px;height:auto;margin:0 auto}
+.skel .b{fill:var(--bone);stroke:var(--boneEdge);stroke-width:1.6;stroke-linejoin:round}
+.skel .ghost{opacity:.45}
+.skel .tgt .b{stroke-width:2.2}
+.skel .tgt.on .b{fill:var(--tape);stroke:var(--tapeInk)}
+.skel .slot rect{fill:var(--panel2);stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}
+.skel .slot.filled rect{fill:var(--okbg);stroke:var(--ok);stroke-dasharray:none;stroke-width:2}
+.skel .slot.wrong rect{fill:var(--nobg);stroke:var(--no);stroke-dasharray:none}
+.skel .slot text{font:700 15px var(--text);fill:var(--ink)}
+.skel .slot .num{font:800 13px var(--display);fill:var(--soft)}
+.skel .lead{stroke:var(--soft);stroke-width:1.2}
+.skel g[role=button]{cursor:pointer}
+.skel g[role=button]:focus{outline:none}
+.skel g[role=button]:focus-visible rect{stroke:var(--accent);stroke-width:3.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border-radius:22px;border:2px solid var(--ink);padding:6px 16px;background:var(--panel)}
+.chip[aria-pressed=true]{background:var(--tape);color:var(--tapeInk);border-color:var(--tapeInk)}
+.chip.used{opacity:.45;text-decoration:line-through}
+/* bench */
+.bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:repeating-linear-gradient(90deg,transparent 0 38px,color-mix(in srgb,var(--boardEdge) 18%,transparent) 38px 40px),var(--board);border:2px solid var(--boardEdge);border-radius:12px;padding:12px}
+.bonecard{display:grid;grid-template-rows:auto auto;gap:4px;text-align:left;background:color-mix(in srgb,var(--panel) 82%,transparent);border:2px solid transparent;border-radius:10px;padding:8px 10px;font-weight:400;min-height:0}
+.bonecard[aria-pressed=true]{border-color:var(--ink);background:var(--panel);box-shadow:0 0 0 3px var(--tape)}
+.bonecard .tag{display:flex;justify-content:space-between;gap:6px;font-size:14px;align-items:center}
+.bonecard .tag b{font:800 15px/1 var(--display)}
+.bonecard .st{font:700 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:4px 7px;border-radius:10px;background:var(--line);color:var(--ink);white-space:nowrap}
+.bonecard .st.ok{background:var(--ok);color:#fff}
+.bonecard .st.part{background:var(--tape);color:var(--tapeInk)}
+.bonecard svg{width:100%;height:auto}
+.bo{fill:var(--boneEdge);stroke:var(--boneEdge);stroke-width:.32;stroke-linejoin:round}
+.bf{fill:var(--bone)}
+.bsh{fill:none;stroke:#d8caa6;stroke-width:.25;stroke-linecap:round}
+.ws{display:grid;gap:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.steps span{font:700 13.5px/1.2 var(--text);padding:8px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--soft)}
+.steps span.now{background:var(--manila);color:var(--manilaInk);border-color:var(--manila)}
+.steps span.done{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.boardsvg{width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.boardsvg .bd{fill:var(--board);stroke:var(--boardEdge);stroke-width:.12}
+.rule{fill:var(--rule);stroke:var(--boardEdge);stroke-width:.08}
+.tk{stroke:var(--ruleInk);stroke-width:.06}
+.tl{font-family:var(--text);font-size:1.15px;fill:var(--ruleInk);text-anchor:middle;font-weight:700}
+.tl.sm{font-size:.8px;font-weight:400}
+.fixed{fill:var(--stop)}
+.mov rect.blk{fill:var(--stop)}
+.mov.over rect.blk{fill:var(--hair);opacity:.8}
+.mov .grip{fill:var(--tape);stroke:var(--tapeInk);stroke-width:.1}
+.mov .hairline{stroke:var(--hair);stroke-width:.12}
+.boardsvg g[role=slider]:focus{outline:none}
+.boardsvg g[role=slider]:focus-visible .grip{stroke:var(--hair);stroke-width:.3}
+.measure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:14px;align-items:start}
+.loupe{border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--board)}
+.loupe svg{width:100%;height:auto}
+.loupe .cap{font:700 13px/1.2 var(--mono);background:var(--ink);color:var(--bg);padding:6px 10px;display:flex;justify-content:space-between;gap:8px}
+.lp .tl{font-size:.42px}
+.lp .tk{stroke-width:.025}
+.lp .bo{stroke-width:.06}
+.lp .hairline{stroke-width:.04}
+.readout{font:800 28px/1 var(--display);font-variant-numeric:tabular-nums}
+.nudge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nudge button{padding:6px 4px;font-family:var(--mono)}
+.classify{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.classify span{background:var(--manila);color:var(--manilaInk);border-radius:6px;padding:5px 10px;font-weight:700;font-size:15px}
+.locked{opacity:.5;pointer-events:none}
+.calcrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.calcrow input{width:150px}
+/* charts */
+.chart{width:100%;height:auto}
+.chart text{font-family:var(--text);fill:var(--soft);font-size:13px}
+.chart .axis{stroke:var(--ink);stroke-width:1.5}
+.chart .gridl{stroke:var(--line)}
+.chart .lbl{fill:var(--ink);font-weight:700}
+.chart .mk text{fill:#fff;font:800 14px var(--display);text-anchor:middle;dominant-baseline:central}
+.gbtn{display:flex;gap:4px;flex-wrap:wrap}
+.gbtn button{min-width:40px;min-height:40px;padding:4px 8px;border-width:2px;border-color:var(--line);font-family:var(--display)}
+.gbtn button[aria-pressed=true]{color:#fff;border-color:transparent}
+.mplegend{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 12px;font-size:14.5px}
+.mplegend b{font-family:var(--display)}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px}
+/* persons */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.person{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--manila);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;position:relative}
+.person.drop{outline:3px dashed var(--accent);outline-offset:2px}
+.person h4{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.person h4 small{font:700 12px/1 var(--mono);color:var(--soft);letter-spacing:.06em}
+.person dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:15px}
+.person dt{color:var(--soft)}
+.person dd{margin:0;font-weight:700}
+.person .marks{font-size:14.5px}
+.person .asg{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.person .who{display:flex;gap:6px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;font:700 14px/1.2 var(--text);color:#fff}
+.indivs{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
+.indiv{border:2px solid var(--c);border-left-width:10px;background:var(--panel);text-align:left;font-weight:400;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.indiv b{font-family:var(--display);display:block;font-size:16px}
+.indiv[aria-pressed=true]{background:var(--tape);color:var(--tapeInk);box-shadow:0 0 0 3px var(--c)}
+.dragghost{position:fixed;z-index:100;pointer-events:none;padding:8px 12px;border-radius:8px;color:#fff;font:700 15px var(--text);box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translate(-50%,-120%)}
+.report{border:2px solid var(--ink);border-radius:10px;padding:14px 16px;background:var(--panel)}
+.report table td,.report table th{font-size:15px}
+.presump{display:inline-block;font:800 12px/1 var(--mono);letter-spacing:.08em;color:var(--accent);border:2px solid currentColor;border-radius:4px;padding:3px 6px;transform:rotate(-3deg)}
+.navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font-size:14px;color:var(--soft)}
+footer .btns button{min-height:40px;font-size:14px;padding:6px 12px;border-width:1px;border-color:var(--line)}
+footer button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.teacherbar{display:none;background:var(--accent);color:#fff;border-radius:8px;padding:8px 12px;font-weight:700;margin-bottom:12px;font-size:15px}
+body.teacher .teacherbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.teacherbar button{background:#fff;color:#000;border-color:#fff;min-height:38px;font-size:14px;padding:4px 12px}
+details{margin:8px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:900px){.grid2,.measure,.skelwrap{grid-template-columns:1fr}.loupe{max-width:300px;width:100%;margin:0 auto}}
+@media(max-width:760px){header.top{grid-template-columns:1fr}.stamp{justify-self:start}
+ .tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.tab{flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:12px;padding:6px 2px;min-height:58px;gap:4px}
+ .tab .lbl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .bench{grid-template-columns:repeat(2,minmax(0,1fr))}.steps span{font-size:12px;padding:6px}}
+@media(max-width:560px){body{font-size:16px}.tl{font-size:2.3px}.tl.sm{display:none}.bench{grid-template-columns:1fr}.tab .lbl{display:none}.tab{min-height:48px}
+ .t2 td.cell button{font-size:13px;padding:6px 4px;white-space:normal}
+ .t2 td,.t2 th{padding:4px}.tw table{font-size:14px}
+ th,td{padding:6px 6px}
+ /* Table 1: let headers wrap, tighter cells */
+ #t1 th,#t1 td{padding:6px 5px}#t1 .t1tag{display:none}#t1 input{width:76px!important}
+ /* Table 3 + group table: one stacked row per bone, no sideways scrolling */
+ .tw.stackable{overflow-x:visible}
+ .stackable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .stackable tbody,.stackable table{display:block}
+ #t3 tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto 82px;grid-template-areas:"n type len ht" "n race sex key";column-gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+ #t3 tr:last-child{border-bottom:none}
+ #t3 tr.hl{background:color-mix(in srgb,var(--tape) 28%,transparent)}#t3 tr.hl th,#t3 tr.hl td{background:none}
+ #t3 th,#t3 td{display:block;border:none;padding:0;text-align:left}
+ #t3 th.key,#t3 td.key{display:none}
+ #t3 [data-c=n]{grid-area:n;font:800 18px/1.2 var(--display)}
+ #t3 [data-c=type]{grid-area:type;font-weight:700}
+ #t3 [data-c=len]{grid-area:len;text-align:right}
+ #t3 [data-c=len]::after{content:" cm"}
+ #t3 [data-c=race]{grid-area:race;color:var(--soft);font-size:13.5px}
+ #t3 [data-c=sex]{grid-area:sex;color:var(--soft);font-size:13.5px;text-align:right}
+ #t3 [data-c=ht]{grid-area:ht;text-align:right;align-self:center}
+ #t3 [data-c=ht]::before{content:"Height (cm)";display:block;font:700 12px/1.2 var(--text);color:var(--soft)}
+ #t3 [data-c=ht] b{font:800 18px/1.2 var(--display)}
+ body.teacher #t3 th.key,body.teacher #t3 td.key{display:block;grid-area:key;text-align:right;font-size:13px;color:var(--accent)}
+ #t3 td.key::before{content:"Key "}
+ #grptbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"bone est" "grp grp";column-gap:8px;row-gap:6px;padding:10px;border-bottom:1px solid var(--line)}
+ #grptbl tr:last-child{border-bottom:none}
+ #grptbl th,#grptbl td{display:block;border:none;padding:0}
+ #grptbl [data-c=bone]{grid-area:bone}#grptbl [data-c=est]{grid-area:est;font-weight:700;align-self:start}#grptbl [data-c=grp]{grid-area:grp}
+ .gbtn{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ .gbtn button{min-width:0;min-height:46px;padding:4px;font-size:17px}
+ .chart text{font-size:13px}.chart .mk text{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media print{.tabs,.navbtns,footer,.teacherbar,button{display:none!important}.panel[hidden]{display:block}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="teacherbar" role="status"><span>Teacher mode is on: answer keys are visible and every step is unlocked.</span><button type="button" id="autofill">Fill in the whole bone bench (demo)</button></div>
+  <header class="top">
+    <div>
+      <div class="kicker">Lab Activity #1 · Forensic Anthropology</div>
+      <h1>No Bones About It</h1>
+      <p class="sub">Bones were found at a construction site. Learn where height formulas come from, measure each bone, estimate how tall each person was, and compare the results with a missing persons database.</p>
+    </div>
+    <div class="stamp" aria-hidden="true">Case file<small>Construction site remains</small></div>
+  </header>
+
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <p class="progtxt" id="progtxt" aria-live="polite"></p>
+  <div class="tabs" role="tablist" aria-label="Lab parts" id="tabs"></div>
+
+  <!-- ============ PART 1 ============ -->
+  <section class="panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0" tabindex="-1">
+    <h2>Part 1 · Where do the formulas come from?</h2>
+    <p class="lead">Forensic anthropologists use formulas to estimate a person's height from the length of one long bone. To see where those formulas come from, your class collects its own data and looks for a pattern.</p>
+    <div class="grid2">
+      <div class="card file">
+        <p class="eyebrow">Procedure (packet p. 25) · Materials: metric ruler, calculator</p>
+        <ol class="small" style="padding-left:20px;margin:0 0 8px">
+          <li>Using a metric ruler, measure the length of your <b>femur</b> (thigh bone) in centimeters, from your hip socket to your knee cap.</li>
+          <li>Have a partner measure your actual height in centimeters.</li>
+          <li>Collect femur length and height from several classmates. Leave “calculated height” blank for now.</li>
+          <li>Graph the data: femur length on the x-axis, height on the y-axis.</li>
+          <li>What relationship is there between the length of someone's femur and their height?</li>
+        </ol>
+        <div class="note warn"><b>Adults only.</b> The packet's formulas were designed for people about 23–30 years old. Before ages 18–23, bones have not fully <b>ossified</b> (ossification is the natural replacement of cartilage with bone, and it drives nearly all bone growth). Teen bones are still growing, so class data only applies to your own age group, not to adults.</div>
+      </div>
+      <div class="card">
+        <h3>Add your own measurement</h3>
+        <p class="small muted">Optional: add yourself or classmates. You can also turn on “Tap the graph to add points”.</p>
+        <div class="row">
+          <label class="f" style="flex:1 1 120px">Name<input id="p1name" autocomplete="off" placeholder="Me"></label>
+          <label class="f" style="flex:1 1 100px">Femur (cm)<input id="p1fem" inputmode="decimal" placeholder="e.g. 45.0"></label>
+          <label class="f" style="flex:1 1 100px">Height (cm)<input id="p1ht" inputmode="decimal" placeholder="e.g. 172"></label>
+          <button type="button" id="p1add" class="go">Add</button>
+        </div>
+        <div class="fb" id="p1addfb" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h3>Graph: femur length vs. height</h3>
+        <div class="btns">
+          <button type="button" class="sm ghost" id="p1mode" aria-pressed="false">Tap the graph to add points</button>
+          <button type="button" class="sm ghost" id="p1ls" aria-pressed="false">Show computer best-fit line</button>
+        </div>
+      </div>
+      <p class="small muted">Drag the two yellow handles (or focus one and use ↑ ↓) to place your own line of best fit through the points.</p>
+      <svg class="plot" id="p1plot" viewBox="0 0 640 400" role="group" aria-label="Scatter plot of femur length in centimeters against height in centimeters, with an adjustable best-fit line"></svg>
+      <div class="legendrow"><span><i style="background:var(--gA)"></i>Sample class data</span><span><i style="background:var(--accent)"></i>Points you added</span><span><i style="background:var(--tape);border:2px solid var(--tapeInk)"></i>Your line handles</span><span id="p1lsleg" hidden><i style="background:var(--ok)"></i>Computer best fit (least squares)</span></div>
+      <div class="stat" aria-live="polite" id="p1stat"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Table 1: Classroom measurements</h3>
+        <p class="small muted">Rows marked “sample” are <b>made-up example data</b>, not real students. They are only there so the graph has points. Add your class's real measurements.</p>
+        <div class="tw"><table id="t1"></table></div>
+        <p class="small muted" style="margin-top:8px">For your own rows, fill in “Calculated height” in Part 2 using a Table 2 femur formula. Those formulas were built for <b>adults aged 23–30</b>, so for teenagers they may not match well: class data only applies to your own age group.</p>
+      </div>
+      <div class="card">
+        <h3>Question 5</h3>
+        <p>What relationship is there between the length of someone's femur bone and their height?</p>
+        <div id="q5opts" role="group" aria-label="Choose the best description"></div>
+        <div class="fb" id="q5fb" aria-live="polite"></div>
+        <label class="f" style="margin-top:10px">Explain in your own words<textarea id="q5text" data-save="p1q5"></textarea></label>
+        <div class="btns" style="margin-top:8px"><button type="button" class="sm ghost" data-reveal="p1q5">Compare with a sample answer</button></div>
+        <div class="sample" data-ans="p1q5" hidden><p class="eyebrow">Sample answer</p><p>There is a <b>positive, roughly linear relationship</b>: the longer the femur, the taller the person. The points fall close to a straight line, so height ≈ (slope × femur length) + intercept. That straight-line equation is exactly the kind of formula in Table 2.</p></div>
+      </div>
+    </div>
+    <div class="navbtns"><span></span><button type="button" class="go" data-goto="1">Next: Part 2 · Table 2 formulas →</button></div>
+  </section>
+
+  <!-- ============ PART 2 ============ -->
+  <section class="panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="-1" hidden>
+    <h2>Part 2 · Formulas for calculating height</h2>
+    <p class="lead">Anthropologists have done hundreds of calculations like the one you just did. A person's height can be estimated from any long bone: the <b>femur, tibia and fibula</b> in the leg, and the <b>ulna, radius and humerus</b> in the arm. The relationship differs for men and women and for different reference groups.</p>
+    <div class="note"><b>About the “Race” column.</b> Table 2 labels these formula groups “Race”, using the terms from its 1987 source, so the table here matches your packet. Today anthropologists describe this as estimating <b>population affinity</b>: comparing measurements with reference samples. These formulas are statistical estimates, not a statement about a person's identity.</div>
+
+    <div class="grid2">
+      <div class="card file">
+        <h3>Table 2: Formulas for calculating height</h3>
+        <p class="small muted">Tap a formula to load it into the calculator.</p>
+        <div class="tw"><table class="t2" id="t2full"></table></div>
+        <p class="foot">*These formulas are calculated for <b>adult</b> males and females. (from Bass, W.M. (1987) Human Osteology: A Laboratory and Field Manual (3rd ed.). Missouri Archeaological Society, Columbia.)</p>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3>Height calculator</h3>
+          <div class="row" style="margin-top:8px">
+            <label class="f" style="flex:1 1 120px">Bone<select id="cBone" autocomplete="off"></select></label>
+            <label class="f" style="flex:1 1 160px">Race (formula group)<select id="cGrp" autocomplete="off"></select></label>
+            <label class="f" style="flex:1 1 100px">Sex<select id="cSex" autocomplete="off"><option value="M">Male</option><option value="F">Female</option></select></label>
+            <label class="f" style="flex:1 1 110px">Length (cm)<input id="cLen" inputmode="decimal" value="45.0" autocomplete="off"></label>
+          </div>
+          <div id="cOut" aria-live="polite"></div>
+        </div>
+        <div class="card">
+          <h3>Keep in mind</h3>
+          <ul class="small" style="padding-left:20px;margin:0">
+            <li>These formulas give <b>approximations</b> of height. They are not exact.</li>
+            <li>They were designed for adults about <b>23–30 years old</b>, whose bones have fully ossified.</li>
+            <li>Height is affected by age, sex, health and the reference sample the formula came from.</li>
+            <li>Table 2 gives no ± error ranges, but every estimate has some error.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>Long bones of the human skeleton</h3>
+      <p class="small">Tap a bone name, then tap the numbered box it belongs to. The labeled bones are on the person's right side (your left as you look at the figure).</p>
+      <div class="skelwrap">
+        <svg class="skel" id="skel" viewBox="0 0 380 540" role="group" aria-label="Skeleton diagram with six numbered label boxes"></svg>
+        <div>
+          <p class="eyebrow">Labels</p>
+          <div class="chips" id="chips" role="group" aria-label="Bone name labels"></div>
+          <div class="fb" id="skelfb" aria-live="polite"></div>
+          <button type="button" class="sm ghost" id="skelreset" style="margin-top:10px">Clear labels</button>
+          <div class="note small"><b>Tips.</b> The radius is on the thumb side of the forearm. The ulna is on the pinky side. The tibia (shin bone) is the thick inner lower-leg bone. The fibula is the thin outer one.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Back to Table 1</h3>
+      <p>Use the table to fill in the “Calculated Height” row on Table 1. <b>Are the results close to the actual heights? What are some possible sources of error?</b></p>
+      <textarea id="p2q" data-save="p2q" aria-label="Your answer: are the results close, and what are possible sources of error?"></textarea>
+      <div class="btns" style="margin-top:8px"><button type="button" class="sm ghost" data-reveal="p2q">Compare with a sample answer</button></div>
+      <div class="sample" data-ans="p2q" hidden><p class="eyebrow">Sample answer</p><p>The calculated heights are usually close to the measured heights (often within a few cm), but not exact. Possible sources of error: measuring the femur through skin and muscle instead of on bare bone; finding the hip and knee landmarks; measuring height (posture, shoes, hair); rounding; the formulas were built for <b>adults about 23–30</b> whose bones have fully ossified, while teens are still growing; and choosing a formula group (sex and reference sample) that may not fit an individual well.</p></div>
+    </div>
+    <div class="navbtns"><button type="button" class="ghost" data-goto="0">← Part 1</button><button type="button" class="go" data-goto="2">Next: Part 3 · Bone bench →</button></div>
+  </section>
+
+  <!-- ============ PART 3 ============ -->
+  <section class="panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="-1" hidden>
+    <h2>Part 3 · The bone bench</h2>
+    <p class="lead">These bones were recovered from the construction site. A fellow forensic anthropologist has already classified them by sex and “race” (the packet's term). Using the formulas from Table 2, calculate the approximate height of each individual.</p>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3>Recovered bones (drawn to scale)</h3>
+        <span class="small muted" id="benchcount"></span>
+      </div>
+      <div class="bench" id="bench" role="group" aria-label="Recovered bones. Choose one to analyze."></div>
+    </div>
+
+    <div class="card file" id="ws" aria-labelledby="wsTitle"></div>
+
+    <div class="card">
+      <h3>Table 3: Analysis of bones from construction site</h3>
+      <p class="small muted">Lengths, type, race and sex are from the packet. The last column fills in as you finish each bone.</p>
+      <div class="tw stackable"><table id="t3"></table></div>
+    </div>
+
+    <div class="card" id="cmpcard">
+      <h3>Compare the height estimates</h3>
+      <p>Each dot is one bone, placed at its estimated height. Bones from the <b>same person</b> should give similar heights <i>and</i> have the same sex and reference group. Put bones that could belong to the same person in the same group (A–F). A person has only one of most bones, but two femurs (left and right).</p>
+      <div id="cmplock" class="note warn" hidden>Finish all six bones above to plot every estimate. Bones you've finished are plotted already.</div>
+      <svg class="chart" id="cmpchart" viewBox="0 0 680 380" role="img" aria-label="Chart of estimated heights for each bone"></svg>
+      <div class="tw stackable" style="margin-top:10px"><table id="grptbl"></table></div>
+      <div class="btns" style="margin-top:10px"><button type="button" class="go" id="grpcheck">Check my groups</button></div>
+      <div class="fb" id="grpfb" aria-live="polite"></div>
+      <div class="key keybox">Bones <b>1, 4, 6</b> (Caucasian male; 188.5, 187.1, 187.7 cm) could be one person. Bones <b>2 and 5</b> (African-American female femurs; 160.1, 159.9 cm) could be the left and right femur of one person. Bone <b>3</b> (Caucasian male; 171.1 cm) stands alone.</div>
+    </div>
+
+    <div class="card">
+      <h3>How many bodies?</h3>
+      <div class="row">
+        <label class="f">Minimum number of bodies<input id="mmMin" inputmode="numeric" style="width:120px"></label>
+        <label class="f">Maximum number of bodies<input id="mmMax" inputmode="numeric" style="width:120px"></label>
+        <button type="button" class="go" id="mmcheck">Check</button>
+      </div>
+      <div class="fb" id="mmfb" aria-live="polite"></div>
+      <div class="key keybox">Minimum <b>3</b>, maximum <b>6</b>.</div>
+    </div>
+
+    <div class="card">
+      <h3>Part 3 questions</h3>
+      <div class="q"><p>1. Is it possible any of these bones came from the same person? Which bones?</p>
+        <textarea data-save="p3q0" aria-label="Answer to question 1"></textarea>
+        <div class="btns" style="margin-top:6px"><button type="button" class="sm ghost" data-reveal="p3q0">Compare with a sample answer</button></div>
+        <div class="sample" data-ans="p3q0" hidden><p class="eyebrow">Sample answer</p><p>Yes. Bones <b>1, 4 and 6</b> are all Caucasian male and give 188.5, 187.1 and 187.7 cm, within 1.4 cm of each other. They are a humerus, a femur and a tibia (no repeats), so they could be one man. Bones <b>2 and 5</b> are both African-American female femurs giving 160.1 and 159.9 cm, so they could be the left and right femur of one woman. Bone <b>3</b> (Caucasian male, 171.1 cm) does not match any other bone.</p></div></div>
+      <div class="q"><p>2. What is the minimum number of bodies buried at this site? What is the maximum number of bodies?</p>
+        <textarea data-save="p3q1" aria-label="Answer to question 2"></textarea>
+        <div class="btns" style="margin-top:6px"><button type="button" class="sm ghost" data-reveal="p3q1">Compare with a sample answer</button></div>
+        <div class="sample" data-ans="p3q1" hidden><p class="eyebrow">Sample answer</p><p>Minimum <b>3</b>: one person for bones 1, 4, 6; one for bones 2 and 5; one for bone 3. Bone 3 can't belong with 1, 4, 6 because its estimate is about 16–17 cm shorter, and bones 2 and 5 are female. Maximum <b>6</b>: based on the bones recovered, each bone could have come from a different person.</p></div></div>
+      <div class="q"><p>3. Do all bones from the same body give exactly the same height? If not, why would the heights be different?</p>
+        <textarea data-save="p3q2" aria-label="Answer to question 3"></textarea>
+        <div class="btns" style="margin-top:6px"><button type="button" class="sm ghost" data-reveal="p3q2">Compare with a sample answer</button></div>
+        <div class="sample" data-ans="p3q2" hidden><p class="eyebrow">Sample answer</p><p>No. Bones 1, 4 and 6 give 187.1 to 188.5 cm. Each formula is a statistical estimate based on averages from a reference sample, so it has error. Real people have different body proportions (relatively long arms or legs, for example). Measurements and rounding add small errors too. So bones from one body give similar, but not identical, heights.</p></div></div>
+    </div>
+    <div class="navbtns"><button type="button" class="ghost" data-goto="1">← Part 2</button><button type="button" class="go" data-goto="3">Next: Part 4 · Missing persons →</button></div>
+  </section>
+
+  <!-- ============ PART 4 ============ -->
+  <section class="panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" tabindex="-1" hidden>
+    <h2>Part 4 · Missing persons database</h2>
+    <p class="lead">Another forensic anthropologist on the team estimates the remains have been buried <b>three to four years</b>. A search of the local missing persons database shows that these people disappeared during that time.</p>
+    <div class="card">
+      <h3>Bone estimates vs. reported heights</h3>
+      <svg class="chart" id="mpchart" viewBox="0 0 680 420" role="img" aria-label="Chart comparing bone height estimates with missing persons' reported heights"></svg>
+      <ul class="mplegend" id="mplegend" hidden></ul>
+    </div>
+    <div class="card file">
+      <h3>Match each individual to a missing person</h3>
+      <div id="p4lock" class="note warn" hidden></div>
+      <p class="small" id="p4how">Tap an individual, then tap “Match here” on a missing person card. You can also drag an individual onto a card.</p>
+      <div class="indivs" id="indivs" role="group" aria-label="Individuals identified from the bones"></div>
+      <div class="fb" id="p4fb" aria-live="polite"></div>
+      <div class="key keybox">Bones 1, 4, 6 → <b>#4 Wayne Aughney</b> (188.0 cm). Bones 2, 5 → <b>#5 Crystal Wilson</b> (160.0 cm). Bone 3 → <b>#7 Herman Arbas</b> (172.7 cm). Discussion: Devon Bailey is also 172.7 cm but is listed as African-American while bone 3 was classified Caucasian. Rosalyn Fairbanks (170.2 cm) is female. All identifications are presumptive.</div>
+    </div>
+    <div class="people" id="people"></div>
+    <div class="navbtns" style="margin-top:18px"><button type="button" class="ghost" data-goto="2">← Part 3</button><button type="button" class="go" data-goto="4">Next: Part 5 · Final analysis →</button></div>
+  </section>
+
+  <!-- ============ PART 5 ============ -->
+  <section class="panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4" tabindex="-1" hidden>
+    <h2>Part 5 · Final analysis</h2>
+    <div class="report" id="report" style="margin-bottom:18px"></div>
+    <div class="card">
+      <div class="q"><p>1. Using the database, can you determine the possible identities of the people buried at the site?</p>
+        <textarea data-save="p5q0" aria-label="Answer to final analysis question 1"></textarea>
+        <div class="btns" style="margin-top:6px"><button type="button" class="sm ghost" data-reveal="p5q0">Compare with a sample answer</button></div>
+        <div class="sample" data-ans="p5q0" hidden><p class="eyebrow">Sample answer</p><p>Yes, but only as <b>possible (presumptive)</b> identities. Bones 1, 4 and 6 (Caucasian male, 187.1–188.5 cm) fit <b>Wayne Aughney</b> (6′2″, 188.0 cm). Bones 2 and 5 (African-American female, 159.9–160.1 cm) fit <b>Crystal Wilson</b> (5′3″, 160.0 cm). Bone 3 (Caucasian male, 171.1 cm) best fits <b>Herman Arbas</b> (5′8″, 172.7 cm). Devon Bailey has the same listed height as Herman but is listed as African-American, and Rosalyn Fairbanks (170.2 cm) is female, so they fit less well.</p></div></div>
+      <div class="q"><p>2. Are the heights exactly what you expected them to be? Why or why not?</p>
+        <textarea data-save="p5q1" aria-label="Answer to final analysis question 2"></textarea>
+        <div class="btns" style="margin-top:6px"><button type="button" class="sm ghost" data-reveal="p5q1">Compare with a sample answer</button></div>
+        <div class="sample" data-ans="p5q1" hidden><p class="eyebrow">Sample answer</p><p>No, they are close but not exact. Bone 3 gives 171.1 cm while Herman Arbas is listed at 172.7 cm, and the three bones from one man range from 187.1 to 188.5 cm. The formulas are statistical estimates from reference samples and people's proportions vary. The formulas were designed for adults about 23–30, but Wayne (36) and Crystal (47) are older, and people can lose some height with age. Database heights are usually self-reported and rounded to the nearest inch.</p></div></div>
+      <div class="q"><p>3. What are some possible sources of error in your identification?</p>
+        <textarea data-save="p5q2" aria-label="Answer to final analysis question 3"></textarea>
+        <div class="btns" style="margin-top:6px"><button type="button" class="sm ghost" data-reveal="p5q2">Compare with a sample answer</button></div>
+        <div class="sample" data-ans="p5q2" hidden><p class="eyebrow">Sample answer</p><ul style="margin:0;padding-left:20px"><li>Height formulas are approximations, and bone measurements can be off.</li><li>The colleague's sex or population-affinity classification could be wrong, which would mean using the wrong formula.</li><li>Database heights may be self-reported, rounded, or out of date.</li><li>More than one person can fit: Devon Bailey and Herman Arbas are both 172.7 cm.</li><li>The victim might not be in the database, or the burial-time estimate could be wrong.</li><li>We assumed which bones belong together; that grouping could be wrong.</li><li>Soft-tissue clues (tattoos, scars, hair and eye color) can't be checked on bones.</li></ul></div></div>
+      <div class="q"><p>4. What other forensic tests could you do to test your deductions?</p>
+        <textarea data-save="p5q3" aria-label="Answer to final analysis question 4"></textarea>
+        <div class="btns" style="margin-top:6px"><button type="button" class="sm ghost" data-reveal="p5q3">Compare with a sample answer</button></div>
+        <div class="sample" data-ans="p5q3" hidden><p class="eyebrow">Sample answer</p><ul style="margin:0;padding-left:20px"><li><b>DNA</b> from bone or teeth compared with relatives or personal items (toothbrush, hairbrush).</li><li><b>Dental records</b> if a skull or teeth are found.</li><li><b>X-ray comparison</b> with medical records: healed fractures, surgical hardware, bone shape.</li><li>Check for <b>skeletal evidence of past injuries</b>, for example from a construction or car accident.</li><li>Confirm <b>sex and age at death</b> from the pelvis, skull or other bones.</li><li>Look for personal effects, clothing or ID buried with the remains.</li></ul></div></div>
+    </div>
+    <details class="card"><summary>Side note from packet p. 24: identify two bones</summary><p class="small">Page 24 of your packet shows a photo of two bones with healed damage and asks you to <i>“Identify these two bones and discuss the anatomy/pathology of each.”</i> Use your packet's photo for this. Healed fractures and other pathology are exactly the kind of evidence that can confirm an identification when compared with X-rays or medical records.</p></details>
+    <div class="navbtns"><button type="button" class="ghost" data-goto="3">← Part 4</button><button type="button" class="go" id="printbtn">Print my case report</button></div>
+  </section>
+
+  <footer>
+    <span>No Bones About It · Forensic Science Curriculum Guide, Lab Activity #1 (pp. 24–32). Formulas: Bass (1987).</span>
+    <div class="btns">
+      <button type="button" id="teacherbtn" aria-pressed="false">Teacher mode</button>
+      <button type="button" id="resetbtn">Reset</button>
+    </div>
+  </footer>
+</div>
+<div class="sr" aria-live="assertive" id="srlive"></div>
+
+<script>
+(()=>{
+"use strict";
+/* ================= DATA (from the packet) ================= */
+const BONES=["Femur","Tibia","Fibula","Humerus","Ulna","Radius"];
+const GRPS=["Caucasian","African-American","Asian"];
+// Table 2: [slope, intercept]; null = Not Available. Bass (1987), packet p. 27.
+const T2={
+ Femur:{"Caucasian":{M:[2.32,65.53],F:[2.47,54.13]},"African-American":{M:[2.10,72.22],F:[2.28,59.76]},"Asian":{M:[2.15,72.57],F:null}},
+ Tibia:{"Caucasian":{M:[2.42,81.93],F:[2.90,61.53]},"African-American":{M:[2.19,85.36],F:[2.45,72.56]},"Asian":{M:[2.39,81.45],F:null}},
+ Fibula:{"Caucasian":{M:[2.60,75.50],F:[2.93,59.61]},"African-American":{M:[2.34,80.07],F:[2.49,70.90]},"Asian":{M:[2.40,80.56],F:null}},
+ Humerus:{"Caucasian":{M:[2.89,78.10],F:[3.36,57.97]},"African-American":{M:[2.88,75.48],F:[3.08,64.67]},"Asian":{M:[2.68,83.19],F:null}},
+ Ulna:{"Caucasian":{M:[3.76,75.55],F:[4.27,57.76]},"African-American":{M:[3.20,82.77],F:[3.31,75.38]},"Asian":{M:[3.48,77.45],F:null}},
+ Radius:{"Caucasian":{M:[3.79,79.42],F:[4.74,54.93]},"African-American":{M:[3.32,85.43],F:[3.67,71.79]},"Asian":{M:[3.54,82.00],F:null}}
+};
+// Table 3 (packet p. 29)
+const CASE=[
+ {n:1,type:"Humerus",len:38.2,grp:"Caucasian",sex:"M"},
+ {n:2,type:"Femur",len:44.0,grp:"African-American",sex:"F"},
+ {n:3,type:"Ulna",len:25.4,grp:"Caucasian",sex:"M"},
+ {n:4,type:"Femur",len:52.4,grp:"Caucasian",sex:"M"},
+ {n:5,type:"Femur",len:43.9,grp:"African-American",sex:"F"},
+ {n:6,type:"Tibia",len:43.7,grp:"Caucasian",sex:"M"}];
+const EXPECTED=[188.5,160.1,171.1,187.1,159.9,187.7]; // verified by hand
+const KEYGROUPS=[[1,4,6],[2,5],[3]];
+const KEYMATCH=[3,4,6]; // indexes into PEOPLE for KEYGROUPS
+// Missing persons (packet pp. 30–31)
+const PEOPLE=[
+ {n:1,name:"Dana Grant",ft:5,inch:0,age:27,sex:"F",grp:"African-American",hair:"Black",eyes:"Brown",marks:"Small rose tattoo on left ankle; appendectomy scar"},
+ {n:2,name:"Rosalyn Fairbanks",ft:5,inch:7,age:36,sex:"F",grp:"Caucasian",hair:"Black",eyes:"Green",marks:"Wears glasses or corrective lenses"},
+ {n:3,name:"Devon Bailey",ft:5,inch:8,age:45,sex:"M",grp:"African-American",hair:"Black",eyes:"Brown",marks:"None"},
+ {n:4,name:"Wayne Aughney",ft:6,inch:2,age:36,sex:"M",grp:"Caucasian",hair:"Black",eyes:"Brown",marks:"Tattoo of a dragon on upper right arm"},
+ {n:5,name:"Crystal Wilson",ft:5,inch:3,age:47,sex:"F",grp:"African-American",hair:"Black",eyes:"Brown",marks:"Large birthmark on upper back"},
+ {n:6,name:"Jessie Anderson",ft:5,inch:4,age:46,sex:"M",grp:"African-American",hair:"Black",eyes:"Brown",marks:"Surgical scars on the back and legs due to injuries in an automobile accident"},
+ {n:7,name:"Herman Arbas",ft:5,inch:8,age:29,sex:"M",grp:"Caucasian",hair:"Blond",eyes:"Brown",marks:"Scars on the forehead and right cheek from construction accident"}];
+PEOPLE.forEach(p=>{p.cm=r1((p.ft*12+p.inch)*2.54)});
+// Sample class data (clearly labeled as sample): plausible teen femur lengths and heights
+const SAMPLE=[[39.0,155.5],[40.5,158.0],[41.5,161.0],[42.0,166.5],[43.0,163.0],[44.0,168.0],[44.5,171.5],[45.5,170.0],[46.5,176.0],[47.0,178.5],[48.0,180.0],[49.5,185.0]];
+
+/* ================= helpers ================= */
+function r1(x){return Math.round((x+1e-9)*10)/10}
+function f1(x){return r1(x).toFixed(1)}
+function f2(x){return x.toFixed(2)}
+function heightOf(type,grp,sex,L){const f=T2[type][grp][sex];return f?f[0]*L+f[1]:null}
+function ftin(cm){let t=Math.round(cm/2.54);return `${Math.floor(t/12)}′${t%12}″`}
+const SEXW={M:"Male",F:"Female"};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{if(v==null)return NaN;v=String(v).trim().replace(",",".");return v===""?NaN:Number(v)};
+const LETTERS=["A","B","C","D","E","F"];
+const gcol=l=>`var(--g${l})`;
+function say(msg){const n=$("#srlive");n.textContent="";setTimeout(()=>{n.textContent=msg},30)}
+function fb(el,kind,html){el.className="fb "+(kind||"");el.innerHTML=html||""}
+
+/* self-test: every formula and the six heights */
+(function verify(){
+ const ref="Femur Caucasian 2.32 65.53 2.47 54.13|Femur African-American 2.10 72.22 2.28 59.76|Femur Asian 2.15 72.57 NA|Tibia Caucasian 2.42 81.93 2.90 61.53|Tibia African-American 2.19 85.36 2.45 72.56|Tibia Asian 2.39 81.45 NA|Fibula Caucasian 2.60 75.50 2.93 59.61|Fibula African-American 2.34 80.07 2.49 70.90|Fibula Asian 2.40 80.56 NA|Humerus Caucasian 2.89 78.10 3.36 57.97|Humerus African-American 2.88 75.48 3.08 64.67|Humerus Asian 2.68 83.19 NA|Ulna Caucasian 3.76 75.55 4.27 57.76|Ulna African-American 3.20 82.77 3.31 75.38|Ulna Asian 3.48 77.45 NA|Radius Caucasian 3.79 79.42 4.74 54.93|Radius African-American 3.32 85.43 3.67 71.79|Radius Asian 3.54 82.00 NA";
+ const got=[];BONES.forEach(b=>GRPS.forEach(g=>{const m=T2[b][g].M,f=T2[b][g].F;got.push(`${b} ${g} ${f2(m[0])} ${f2(m[1])} ${f?f2(f[0])+" "+f2(f[1]):"NA"}`)}));
+ const ok1=got.join("|")===ref;
+ const ok2=CASE.every((c,i)=>f1(heightOf(c.type,c.grp,c.sex,c.len))===EXPECTED[i].toFixed(1));
+ window.__noBonesVerify={formulas:ok1,heights:ok2,values:CASE.map(c=>f1(heightOf(c.type,c.grp,c.sex,c.len)))};
+ if(!ok1||!ok2)console.warn("No Bones self-test mismatch",window.__noBonesVerify);
+})();
+
+/* ================= state ================= */
+const KEY="noBonesSim.v1";
+function fresh(){return{tab:0,teacher:false,
+ p1:{added:[],line:[150,190],ls:false,addMode:false,q5:null},
+ p2:{calc:{bone:"Femur",grp:"Caucasian",sex:"M",len:"45.0"},labels:{},sel:null,skelDone:false},
+ p3:{sel:0,bones:CASE.map(()=>({pos:56,measured:false,fKey:null,fOk:false,h:"",hOk:false,work:false,tries:0})),groups:{},grpOk:false,min:"",max:"",mmOk:false},
+ p4:{match:{},active:null},
+ text:{},shown:{}}}
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.p3&&o.p3.bones&&o.p3.bones.length===6)S=Object.assign(fresh(),o)}}catch(e){}
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},150)}
+
+/* ================= tabs & progress ================= */
+const TABN=["Derive the formula","Table 2 formulas","Bone bench","Missing persons","Final analysis"];
+function partDone(i){
+ if(i===0)return S.p1.q5===0;
+ if(i===1)return S.p2.skelDone;
+ if(i===2)return S.p3.bones.every(b=>b.hOk)&&S.p3.grpOk&&S.p3.mmOk;
+ if(i===3)return p4AllCorrect();
+ if(i===4)return [0,1,2,3].every(k=>(S.text["p5q"+k]||"").trim().length>=10);
+}
+function renderTabs(){
+ const t=$("#tabs");
+ if(!t.children.length){t.innerHTML=TABN.map((n,i)=>`<button class="tab" role="tab" id="tab-${i}" aria-controls="panel-${i}"><span class="n">${i+1}</span><span class="lbl">${n}</span></button>`).join("");
+  $$(".tab").forEach((b,i)=>{b.addEventListener("click",()=>go(i));b.addEventListener("keydown",e=>{let k=e.key,j=null;if(k==="ArrowRight")j=(i+1)%5;if(k==="ArrowLeft")j=(i+4)%5;if(k==="Home")j=0;if(k==="End")j=4;if(j!=null){e.preventDefault();go(j);$("#tab-"+j).focus()}})})}
+ $$(".tab").forEach((b,i)=>{const on=i===S.tab,d=partDone(i);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;b.classList.toggle("done",!!d);b.querySelector(".n").textContent=d?"✓":i+1;b.setAttribute("aria-label",`Part ${i+1}: ${TABN[i]}${d?" (complete)":""}`)});
+ $$(".panel").forEach((p,i)=>p.hidden=i!==S.tab);
+ const done=[0,1,2,3,4].filter(partDone).length;
+ $("#prog").innerHTML=[0,1,2,3,4].map(i=>`<span class="${partDone(i)?"done":""} ${i===S.tab?"now":""}"></span>`).join("");
+ $("#progtxt").textContent=`Case progress: ${done} of 5 parts complete. You're on Part ${S.tab+1}.`;
+}
+function go(i,focusPanel){S.tab=i;save();renderTabs();renderPart(i);if(focusPanel){const p=$("#panel-"+i);p.focus({preventScroll:true});$("#tabs").scrollIntoView({block:"start"})}}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g)go(+g.dataset.goto,true)});
+function renderPart(i){[renderP1,renderP2,renderP3,renderP4,renderP5][i]();renderTabs()}
+
+/* ================= reveal + text saving ================= */
+function syncReveals(){$$("[data-reveal]").forEach(b=>{const id=b.dataset.reveal,txt=(S.text[id]||"").trim();const can=S.teacher||txt.length>=10||id==="p1q5"&&S.p1.q5!=null;b.disabled=!can;b.title=can?"":"Write an answer first (at least a few words).";b.textContent=S.shown[id]||S.teacher?"Sample answer shown":"Compare with a sample answer";$(`[data-ans="${id}"]`).hidden=!(S.shown[id]||S.teacher)})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-reveal]");if(!b)return;S.shown[b.dataset.reveal]=true;save();syncReveals();$(`[data-ans="${b.dataset.reveal}"]`).focus?.()});
+$$("[data-save]").forEach(t=>{t.value=S.text[t.dataset.save]||"";t.addEventListener("input",()=>{S.text[t.dataset.save]=t.value;save();syncReveals();if(t.dataset.save.startsWith("p5"))renderTabs()})});
+$$("[data-ans]").forEach(a=>a.tabIndex=-1);
+
+/* ================= PART 1 ================= */
+const P1={W:640,H:400,l:62,r:18,t:16,b:52,x0:34,x1:56,y0:140,y1:200,hx:[35,55]};
+const xs=v=>P1.l+(v-P1.x0)/(P1.x1-P1.x0)*(P1.W-P1.l-P1.r), ys=v=>P1.t+(P1.y1-v)/(P1.y1-P1.y0)*(P1.H-P1.t-P1.b);
+const xinv=px=>P1.x0+(px-P1.l)/(P1.W-P1.l-P1.r)*(P1.x1-P1.x0), yinv=py=>P1.y1-(py-P1.t)/(P1.H-P1.t-P1.b)*(P1.y1-P1.y0);
+function p1data(){return SAMPLE.map((d,i)=>({name:`Sample student ${i+1}`,f:d[0],h:d[1],sample:true})).concat(S.p1.added.map((d,i)=>({...d,idx:i})))}
+function lsq(pts){const n=pts.length;if(n<2)return null;let sx=0,sy=0,sxx=0,sxy=0,syy=0;pts.forEach(p=>{sx+=p.f;sy+=p.h;sxx+=p.f*p.f;sxy+=p.f*p.h;syy+=p.h*p.h});const d=n*sxx-sx*sx;if(!d)return null;const m=(n*sxy-sx*sy)/d,b=(sy-m*sx)/n;const r=(n*sxy-sx*sy)/Math.sqrt(d*(n*syy-sy*sy));return{m,b,r}}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function renderP1(){
+ const svg=$("#p1plot"),pts=p1data();let g="";
+ for(let x=34;x<=56;x+=2)g+=`<line class="gridl" x1="${xs(x)}" x2="${xs(x)}" y1="${P1.t}" y2="${P1.H-P1.b}"/><text x="${xs(x)}" y="${P1.H-P1.b+20}" text-anchor="middle" font-size="13">${x}</text>`;
+ for(let y=140;y<=200;y+=10)g+=`<line class="gridl" x1="${P1.l}" x2="${P1.W-P1.r}" y1="${ys(y)}" y2="${ys(y)}"/><text x="${P1.l-8}" y="${ys(y)+4}" text-anchor="end" font-size="13">${y}</text>`;
+ g+=`<line class="axis" x1="${P1.l}" x2="${P1.W-P1.r}" y1="${P1.H-P1.b}" y2="${P1.H-P1.b}"/><line class="axis" x1="${P1.l}" x2="${P1.l}" y1="${P1.t}" y2="${P1.H-P1.b}"/>`;
+ g+=`<text x="${(P1.l+P1.W-P1.r)/2}" y="${P1.H-8}" text-anchor="middle" font-size="14" style="fill:var(--ink);font-weight:700">Femur length (cm)</text><text transform="translate(16 ${(P1.t+P1.H-P1.b)/2}) rotate(-90)" text-anchor="middle" font-size="14" style="fill:var(--ink);font-weight:700">Height (cm)</text>`;
+ g+=`<defs><clipPath id="p1clip"><rect x="${P1.l}" y="${P1.t}" width="${P1.W-P1.l-P1.r}" height="${P1.H-P1.t-P1.b}"/></clipPath></defs><g clip-path="url(#p1clip)">`;
+ const fit=lsq(pts);
+ if(S.p1.ls&&fit)g+=`<line class="ls" x1="${xs(34)}" y1="${ys(fit.m*34+fit.b)}" x2="${xs(56)}" y2="${ys(fit.m*56+fit.b)}"/>`;
+ pts.forEach(p=>{g+=`<circle class="pt${p.sample?"":" mine"}" cx="${xs(p.f)}" cy="${ys(p.h)}" r="7"><title>${esc(p.name)}: femur ${p.f} cm, height ${p.h} cm</title></circle>`});
+ const [ya,yb]=S.p1.line,[xa,xb]=P1.hx,m=(yb-ya)/(xb-xa);
+ g+=`<line class="fit" x1="${xs(34)}" y1="${ys(ya+m*(34-xa))}" x2="${xs(56)}" y2="${ys(ya+m*(56-xa))}"/></g>`;
+ [0,1].forEach(i=>{g+=`<g role="slider" tabindex="0" data-h="${i}" aria-label="${i?"Right":"Left"} line handle, height at femur ${P1.hx[i]} cm" aria-valuemin="140" aria-valuemax="200" aria-valuenow="${S.p1.line[i].toFixed(1)}" aria-valuetext="${S.p1.line[i].toFixed(1)} centimeters"><circle class="hit" cx="${xs(P1.hx[i])}" cy="${ys(S.p1.line[i])}" r="24"/><circle class="hdl" cx="${xs(P1.hx[i])}" cy="${ys(S.p1.line[i])}" r="11"/></g>`});
+ const focused=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.h:null;
+ svg.innerHTML=g;
+ if(focused!=null&&svg.contains(document.activeElement)===false&&svg.dataset.focusH===focused){svg.querySelector(`[data-h="${focused}"]`).focus()}
+ svg.classList.toggle("adding",S.p1.addMode);
+ $("#p1mode").setAttribute("aria-pressed",S.p1.addMode);$("#p1mode").textContent=S.p1.addMode?"Adding points: tap the graph (on)":"Tap the graph to add points";
+ $("#p1ls").setAttribute("aria-pressed",S.p1.ls);$("#p1ls").textContent=S.p1.ls?"Hide computer best-fit line":"Show computer best-fit line";$("#p1lsleg").hidden=!S.p1.ls;
+ const b=ya-m*xa;
+ $("#p1stat").innerHTML=`<div><small>Your line</small><b>height = ${m.toFixed(2)} × femur ${b>=0?"+":"−"} ${Math.abs(b).toFixed(1)}</b></div><div><small>Slope</small><b>${m.toFixed(2)} cm per cm</b></div><div><small>Intercept</small><b>${b.toFixed(1)} cm</b></div>`+(S.p1.ls&&fit?`<div><small>Computer best fit (${pts.length} points)</small><b>height = ${fit.m.toFixed(2)} × femur + ${fit.b.toFixed(1)}</b></div>`:"")+`<div><small>Compare: Table 2 adult femur slopes</small><b>2.10 to 2.47</b></div>`;
+ // Table 1
+ let t=`<thead><tr><th>Name</th><th class="num">Femur length (cm)</th><th class="num">Height (cm)</th><th>Calculated height (cm)</th><th><span class="sr">Remove</span></th></tr></thead><tbody>`;
+ pts.forEach(p=>{t+=`<tr><th>${esc(p.name)}${p.sample?` <span class="muted small t1tag">(sample)</span>`:""}</th><td class="num">${p.f.toFixed(1)}</td><td class="num">${p.h.toFixed(1)}</td><td>${p.sample?`<span class="muted">—</span>`:`<input aria-label="Calculated height for ${esc(p.name)}" data-calc="${p.idx}" value="${esc(p.calc||"")}" inputmode="decimal" style="width:110px;min-height:38px;padding:6px 8px">`}</td><td>${p.sample?"":`<button type="button" class="sm ghost" data-del="${p.idx}" aria-label="Remove ${esc(p.name)}">✕</button>`}</td></tr>`});
+ $("#t1").innerHTML=t+"</tbody>";
+ // Q5
+ const OPTS=["Positive, roughly linear: the longer the femur, the taller the person.","Negative: the longer the femur, the shorter the person.","No relationship: femur length tells you nothing about height.","Height is always exactly 4 × the femur length."];
+ $("#q5opts").innerHTML=OPTS.map((o,i)=>`<button type="button" class="choice" data-q5="${i}" aria-pressed="${S.p1.q5===i}"><span class="dot"></span><span>${o}</span></button>`).join("");
+ const q=S.p1.q5,fbel=$("#q5fb");
+ if(q==null)fb(fbel);else if(q===0)fb(fbel,"ok",`<b class="t">Yes.</b> The points rise from left to right and lie close to a straight line. A line like this, height = slope × length + intercept, is exactly what the Table 2 formulas are.`);
+ else if(q===1)fb(fbel,"no",`<b class="t">Look again.</b> As you move right on the x-axis (longer femurs), do the points go up or down?`);
+ else if(q===2)fb(fbel,"no",`<b class="t">Not quite.</b> The points aren't scattered randomly. They follow a clear trend. Try the best-fit line.`);
+ else fb(fbel,"no",`<b class="t">Not exactly.</b> Check a point: 45 × 4 = 180, but the sample student with a 45.5 cm femur is 170 cm tall. The relationship is a line with an intercept, not just a multiple, and it is never exact for everyone.`);
+ syncReveals();
+}
+(function p1events(){
+ const svg=$("#p1plot");let drag=null;
+ svg.addEventListener("pointerdown",e=>{const h=e.target.closest("[data-h]");
+  if(h){drag=+h.dataset.h;svg.dataset.focusH=drag;svg.setPointerCapture(e.pointerId);h.focus();e.preventDefault();return}
+  if(S.p1.addMode){const p=svgPt(svg,e);const f=r1(xinv(p.x)),ht=r1(yinv(p.y));if(f<P1.x0||f>P1.x1||ht<P1.y0||ht>P1.y1)return;S.p1.added.push({name:`Added point ${S.p1.added.length+1}`,f,h:ht});save();renderP1();say(`Added point: femur ${f} centimeters, height ${ht} centimeters`)}});
+ svg.addEventListener("pointermove",e=>{if(drag==null)return;const p=svgPt(svg,e);S.p1.line[drag]=Math.max(140,Math.min(200,r1(yinv(p.y))));renderP1();const h=svg.querySelector(`[data-h="${drag}"]`);h&&h.focus()});
+ const end=()=>{if(drag!=null){drag=null;save()}};svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+ svg.addEventListener("keydown",e=>{const h=e.target.closest("[data-h]");if(!h)return;const i=+h.dataset.h;let d=0;if(e.key==="ArrowUp"||e.key==="ArrowRight")d=.5;if(e.key==="ArrowDown"||e.key==="ArrowLeft")d=-.5;if(e.key==="PageUp")d=5;if(e.key==="PageDown")d=-5;if(!d)return;if(e.shiftKey)d*=10;e.preventDefault();S.p1.line[i]=Math.max(140,Math.min(200,r1(S.p1.line[i]+d)));save();svg.dataset.focusH=i;renderP1();svg.querySelector(`[data-h="${i}"]`).focus()});
+ $("#p1mode").addEventListener("click",()=>{S.p1.addMode=!S.p1.addMode;save();renderP1()});
+ $("#p1ls").addEventListener("click",()=>{S.p1.ls=!S.p1.ls;save();renderP1()});
+ $("#p1add").addEventListener("click",()=>{const f=num($("#p1fem").value),h=num($("#p1ht").value),nm=$("#p1name").value.trim()||`My point ${S.p1.added.length+1}`;const el=$("#p1addfb");
+  if(!(f>=20&&f<=70)){fb(el,"no","Enter a femur length in centimeters (most femurs are about 35–55 cm). Did you measure in inches?");return}
+  if(!(h>=100&&h<=230)){fb(el,"no","Enter a height in centimeters (for example 170). 1 inch = 2.54 cm.");return}
+  S.p1.added.push({name:nm.slice(0,30),f:r1(f),h:r1(h)});save();fb(el,"ok",`Added ${esc(nm)} to Table 1 and the graph.`);$("#p1fem").value="";$("#p1ht").value="";renderP1()});
+ $("#t1").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(!d)return;S.p1.added.splice(+d.dataset.del,1);S.p1.added.forEach((a,i)=>{});save();renderP1();$("#p1name").focus()});
+ $("#t1").addEventListener("input",e=>{const c=e.target.closest("[data-calc]");if(!c)return;S.p1.added[+c.dataset.calc].calc=c.value;save()});
+ $("#q5opts").addEventListener("click",e=>{const c=e.target.closest("[data-q5]");if(!c)return;S.p1.q5=+c.dataset.q5;save();renderP1();renderTabs();$(`[data-q5="${S.p1.q5}"]`).focus()});
+})();
+
+/* ================= PART 2 ================= */
+function t2html(mode){ // mode "full" (load calc) or "pick" (part 3)
+ let h=`<thead><tr><th>Bone</th><th>Race</th><th>Male equation</th><th>Female equation</th></tr></thead><tbody>`;
+ BONES.forEach(b=>GRPS.forEach((g,gi)=>{
+  h+=`<tr class="${gi===0?"grpbone":""}" data-row="${b}|${g}">${gi===0?`<th rowspan="3" class="grpbone">${b}</th>`:""}<td><b>${g}</b></td>`;
+  ["M","F"].forEach(s=>{const f=T2[b][g][s];const k=`${b}|${g}|${s}`;
+   h+=f?`<td class="cell"><button type="button" data-f="${k}" aria-label="${b}, ${g}, ${SEXW[s]}: ${f2(f[0])} times length plus ${f2(f[1])} centimeters">${f2(f[0])} × L + ${f2(f[1])}</button></td>`:`<td class="na">Not Available</td>`});
+  h+="</tr>"}));
+ return h+"</tbody>";
+}
+function renderP2(){
+ const t=$("#t2full");if(!t.innerHTML)t.innerHTML=t2html("full");
+ if(!S.p2.calc||!BONES.includes(S.p2.calc.bone)||!GRPS.includes(S.p2.calc.grp)||!SEXW[S.p2.calc.sex])S.p2.calc=fresh().p2.calc;
+ const c=S.p2.calc;
+ const sb=$("#cBone"),sg=$("#cGrp");if(!sb.options.length){sb.innerHTML=BONES.map(b=>`<option>${b}</option>`).join("");sg.innerHTML=GRPS.map(g=>`<option>${g}</option>`).join("")}
+ sb.value=c.bone;sg.value=c.grp;$("#cSex").value=c.sex;if(document.activeElement!==$("#cLen"))$("#cLen").value=c.len;
+ $$("#t2full [data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===`${c.bone}|${c.grp}|${c.sex}`));
+ const f=T2[c.bone][c.grp][c.sex],L=num(c.len),out=$("#cOut");
+ if(!f)out.innerHTML=`<div class="fb mid"><b class="t">Not Available</b>Table 2 has no female formula for the Asian reference group. In real casework the anthropologist would choose another published formula and report the larger uncertainty.</div>`;
+ else if(!(L>0&&L<100))out.innerHTML=`<div class="eq">Height = ${f2(f[0])} × length + ${f2(f[1])} cm</div><p class="small muted">Enter a bone length in centimeters.</p>`;
+ else{const p=f[0]*L,h=p+f[1];out.innerHTML=`<div class="eq">Height = ${f2(f[0])} × ${L} + ${f2(f[1])}<br>= ${+p.toFixed(4)} + ${f2(f[1])}<br>= <span class="res">${+h.toFixed(4)} ≈ ${f1(h)} cm</span> <span class="muted" style="font-weight:400">(about ${ftin(h)})</span></div><p class="small muted">${c.bone}, ${c.grp} ${SEXW[c.sex].toLowerCase()} formula. This is an estimate, not an exact height.</p>`}
+ renderSkel();syncReveals();
+}
+(function p2events(){
+ const upd=()=>{S.p2.calc={bone:$("#cBone").value,grp:$("#cGrp").value,sex:$("#cSex").value,len:$("#cLen").value};save();renderP2()};
+ ["#cBone","#cGrp","#cSex"].forEach(s=>$(s).addEventListener("change",upd));$("#cLen").addEventListener("input",upd);
+ $("#t2full").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;const[bone,grp,sex]=b.dataset.f.split("|");Object.assign(S.p2.calc,{bone,grp,sex});save();renderP2();say(`Loaded ${bone} ${grp} ${SEXW[sex]} formula into the calculator`)});
+})();
+
+/* skeleton labeling */
+const SLOTS=[ // slot index -> {bone, box y, target point}
+ {bone:"Humerus",y:118,tx:116,ty:150},{bone:"Radius",y:192,tx:90,ty:240},{bone:"Ulna",y:256,tx:107,ty:262},
+ {bone:"Femur",y:322,tx:150,ty:330},{bone:"Fibula",y:400,tx:150,ty:430},{bone:"Tibia",y:464,tx:172,ty:452}];
+const SHUF=["Femur","Ulna","Tibia","Humerus","Fibula","Radius"];
+function renderSkel(){
+ const L=S.p2.labels,sel=S.p2.sel;
+ const bn=(cls,d)=>`<path class="b ${cls||""}" d="${d}"/>`;
+ // figure centred at x=240; person's right side on viewer's left
+ let g=`<g class="ghost">`;
+ g+=`<ellipse class="b" cx="240" cy="44" rx="27" ry="32"/><path class="b" d="M222 70 Q240 92 258 70 L254 84 Q240 96 226 84Z"/>`;
+ g+=bn("","M236 88 h8 v170 h-8Z");
+ g+=bn("","M190 104 Q240 92 290 104 L292 112 Q240 102 188 112Z");
+ for(let i=0;i<6;i++){const y=116+i*16,w=46-i*1.5;g+=`<path class="b" d="M240 ${y} Q${240-w} ${y-2} ${240-w+4} ${y+12} Q${240-w+8} ${y+5} 240 ${y+8}Z"/><path class="b" d="M240 ${y} Q${240+w} ${y-2} ${240+w-4} ${y+12} Q${240+w-8} ${y+5} 240 ${y+8}Z"/>`}
+ g+=bn("","M200 250 Q186 286 214 296 Q232 278 240 300 Q248 278 266 296 Q294 286 280 250 Q240 262 200 250Z");
+ // viewer-right (person's left) arm & leg, ghosted
+ g+=bn("","M292 110 l9 -2 l8 82 l-8 3Z")+bn("","M303 196 l6 -1 l14 84 l-5 1Z")+bn("","M311 195 l5 0 l17 82 l-5 2Z")+`<ellipse class="b" cx="330" cy="294" rx="9" ry="14"/>`;
+ g+=bn("","M262 290 l13 -2 l8 118 l-12 2Z")+`<ellipse class="b" cx="278" cy="414" rx="9" ry="7"/>`+bn("","M272 422 l10 0 l2 100 l-9 0Z")+bn("","M286 424 l5 0 l2 98 l-5 0Z")+`<path class="b" d="M270 524 h22 l8 10 h-32Z"/>`;
+ g+=`</g>`;
+ // targets on person's right (viewer left)
+ const T={
+  Humerus:`M188 110 l-9 -2 l-9 84 l9 3Z`,
+  Radius:`M168 197 l-6 -1 l-15 84 l6 1Z`,
+  Ulna:`M176 197 l-5 -1 l-14 84 l5 2Z`,
+  Femur:`M218 290 l-13 -2 l-8 118 l12 2Z`,
+  Tibia:`M209 422 l-11 0 l-1 100 l9 0Z`,
+  Fibula:`M193 424 l-5 0 l-3 98 l5 0Z`};
+ g+=`<ellipse class="b ghost" cx="183" cy="104" rx="9" ry="8"/><ellipse class="b ghost" cx="151" cy="294" rx="9" ry="14"/><ellipse class="b ghost" cx="202" cy="414" rx="9" ry="7"/><path class="b ghost" d="M210 524 h-22 l-8 10 h32Z"/>`;
+ Object.entries(T).forEach(([b,d])=>{const slot=SLOTS.findIndex(s=>s.bone===b);g+=`<g class="tgt ${L[slot]===b?"on":""}" data-t="${slot}">${bn("",d)}</g>`});
+ SLOTS.forEach((s,i)=>{const v=L[i];const cls=v?(v===s.bone?"filled":"wrong"):"";
+  const midx={Humerus:179,Radius:155,Ulna:164,Femur:208,Fibula:189,Tibia:204}[s.bone],midy={Humerus:150,Radius:240,Ulna:258,Femur:345,Fibula:470,Tibia:458}[s.bone];
+  g+=`<line class="lead" x1="112" y1="${s.y+18}" x2="${midx}" y2="${midy}"/>`;
+  g+=`<g class="slot ${cls}" role="button" tabindex="0" data-slot="${i}" aria-label="Label box ${i+1}${v?`: ${v}${v===s.bone?", correct":", incorrect"}`:", empty"}"><rect x="6" y="${s.y}" width="106" height="36" rx="6"/><text class="num" x="14" y="${s.y+23}">${i+1}</text><text x="32" y="${s.y+23}">${v||(sel?"tap here":"")}</text></g>`});
+ $("#skel").innerHTML=g;
+ const used=new Set(SLOTS.map((s,i)=>L[i]===s.bone?s.bone:null));
+ $("#chips").innerHTML=SHUF.map(b=>`<button type="button" class="chip ${used.has(b)?"used":""}" data-chip="${b}" aria-pressed="${sel===b}" ${used.has(b)?"disabled":""}>${b}</button>`).join("");
+ const nOk=SLOTS.filter((s,i)=>L[i]===s.bone).length;
+ if(nOk===6&&!S.p2.skelDone){S.p2.skelDone=true;save();renderTabs()}
+ if(nOk===6)fb($("#skelfb"),"ok",`<b class="t">All six long bones labeled.</b> Arm: humerus, radius, ulna. Leg: femur, tibia, fibula.`);
+ if(S.teacher&&nOk<6)fb($("#skelfb"),"mid",`<span class="keybox" style="display:block;margin:0">1 Humerus · 2 Radius · 3 Ulna · 4 Femur · 5 Fibula · 6 Tibia</span>`);
+}
+const SKELHINT={Humerus:"The humerus is the single bone of the upper arm, from shoulder to elbow.",Radius:"The radius is the forearm bone on the thumb side (the outer side in this figure).",Ulna:"The ulna is the forearm bone on the pinky side, closer to the body in this figure.",Femur:"The femur is the thigh bone, the longest bone in the body.",Tibia:"The tibia is the thick shin bone on the inner side of the lower leg.",Fibula:"The fibula is the thin bone on the outer side of the lower leg."};
+(function skelEvents(){
+ const place=(i)=>{const sel=S.p2.sel;if(!sel){fb($("#skelfb"),"mid","First tap a bone name, then tap a numbered box.");return}
+  const s=SLOTS[i];S.p2.labels[i]=sel;
+  if(sel===s.bone){S.p2.sel=null;fb($("#skelfb"),"ok",`<b class="t">Correct: box ${i+1} is the ${sel}.</b>${SKELHINT[sel]}`)}
+  else fb($("#skelfb"),"no",`<b class="t">Box ${i+1} isn't the ${sel}.</b>${SKELHINT[sel]} Try another box.`);
+  save();renderSkel();const n=$(`[data-slot="${i}"]`);n&&n.focus()};
+ $("#chips").addEventListener("click",e=>{const c=e.target.closest("[data-chip]");if(!c)return;S.p2.sel=S.p2.sel===c.dataset.chip?null:c.dataset.chip;save();renderSkel();const n=$(`[data-chip="${c.dataset.chip}"]`);n&&n.focus();if(S.p2.sel)say(`${S.p2.sel} selected. Now choose a numbered box.`)});
+ $("#skel").addEventListener("click",e=>{const s=e.target.closest("[data-slot],[data-t]");if(!s)return;place(+(s.dataset.slot??s.dataset.t))});
+ $("#skel").addEventListener("keydown",e=>{const s=e.target.closest("[data-slot]");if(s&&(e.key==="Enter"||e.key===" ")){e.preventDefault();place(+s.dataset.slot)}});
+ $("#skelreset").addEventListener("click",()=>{S.p2.labels={};S.p2.sel=null;save();fb($("#skelfb"));renderSkel()});
+})();
+
+/* ================= PART 3 ================= */
+// Bone outlines in centimetre units: x runs exactly from 0 to L.
+function boneShapes(type,L){
+ const P=[];const c=(x,y,r)=>P.push(`<circle cx="${x}" cy="${y}" r="${r}"/>`),e=(x,y,rx,ry)=>P.push(`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`),p=d=>P.push(`<path d="${d}"/>`);
+ const shaft=(x1,x2,w1,w2)=>{const m=(x1+x2)/2,wm=(w1+w2)/2*.8;p(`M${x1} ${-w1}Q${m} ${-wm} ${x2} ${-w2}L${x2} ${w2}Q${m} ${wm} ${x1} ${w1}Z`)};
+ let sheen="";
+ if(type==="Femur"){c(2.3,-1.5,2.3);p(`M2.6 -3 L6.2 -1.4 L6.8 1.3 L2.8 .1Z`);e(6.8,-1.1,2,1.5);e(8.6,1.4,.9,.6);shaft(6.5,L-6,1.6,1.55);p(`M${L-7.5} -1.5L${L-3.2} -3.1L${L-3.2} 3.1L${L-7.5} 1.5Z`);e(L-2.4,-1.6,2.4,1.5);e(L-2.4,1.6,2.4,1.5);sheen=`M9 -.6Q${L/2} -.9 ${L-8} -.5`}
+ else if(type==="Humerus"){c(2.1,.2,2.1);e(4.4,-1.1,1.5,1.2);shaft(3.5,L-4.5,1.25,1.0);p(`M${L-6.5} -1L${L-2.2} -2.6L${L-1.4} -2.9L${L-1} 2.4L${L-2.2} 2.4L${L-6.5} 1Z`);e(L-1.2,-1.1,1.2,1.2);e(L-1.1,1,1.1,1.1);e(L-2,-2.8,.8,.5);sheen=`M6 -.45Q${L/2} -.6 ${L-7} -.4`}
+ else if(type==="Ulna"){p(`M0 -.4Q0 -1.9 1.6 -1.9L3.4 -1.2L3.2 .1Q2.4 -.6 1.9 .2L2.6 1.3L1.6 1.6Q.2 1.2 0 -.4Z`);e(2.9,1,.8,.55);shaft(2.6,L-1.2,.85,.45);c(L-.7,.1,.6);e(L-.45,-.3,.45,.22);sheen=`M4 -.3Q${L/2} -.35 ${L-2} -.2`}
+ else if(type==="Tibia"){p(`M.6 -3.2Q0 -3.2 0 -2.6L0 2.6Q0 3.2 .6 3.2L2.6 3L4 1.6L4 -1.6L2.6 -3Z`);e(4.3,-.9,1.4,.9);shaft(3.5,L-3,1.45,1.0);p(`M${L-3.6} -1.1L${L-.8} -1.8L${L-.8} 1.9L${L-3.6} 1.1Z`);e(L-.8,1.2,.8,.75);e(L-.8,-1,.5,.8);sheen=`M6 -.5Q${L/2} -.7 ${L-5} -.4`}
+ return{shapes:P.join(""),sheen};
+}
+function boneSVG(type,L){const{shapes,sheen}=boneShapes(type,L);return `<g class="bo">${shapes}</g><g class="bf">${shapes}</g><path class="bsh" d="${sheen}"/>`}
+const BOARDMAX=56;
+function renderBench(){
+ const done=S.p3.bones.filter(b=>b.hOk).length;$("#benchcount").textContent=`${done} of 6 bones analyzed`;
+ $("#bench").innerHTML=CASE.map((c,i)=>{const b=S.p3.bones[i];const st=b.hOk?["ok","Done"]:b.measured?["part","In progress"]:["","Not started"];
+  return `<button type="button" class="bonecard" data-bone="${i}" aria-pressed="${S.p3.sel===i}" aria-label="Bone ${c.n}, ${c.type}. ${st[1]}."><span class="tag"><b>Bone #${c.n}</b><span class="st ${st[0]}">${st[1]}</span></span><svg viewBox="-0.5 -3.6 54 7.2" aria-hidden="true">${boneSVG(c.type,c.len)}</svg><span class="small muted">Evidence tag ${String(c.n).padStart(2,"0")} · ${b.measured?c.type+" · "+c.len.toFixed(1)+" cm":"length not yet verified"}</span></button>`}).join("");
+}
+function renderWS(){
+ const i=S.p3.sel,c=CASE[i],b=S.p3.bones[i],ws=$("#ws");
+ const step=b.hOk?3:b.fOk?2:b.measured?1:0;
+ const stp=(k,t)=>`<span class="${step>k?"done":step===k?"now":""}">${step>k?"✓ ":""}${k+1}. ${t}</span>`;
+ let h=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h3 id="wsTitle">Analyzing bone #${c.n}</h3><div class="btns"><button type="button" class="sm ghost" id="wsPrev" ${i===0?"disabled":""}>← Bone ${i}</button><button type="button" class="sm ghost" id="wsNext" ${i===5?"disabled":""}>Bone ${i+2} →</button></div></div>`;
+ h+=`<div class="steps">${stp(0,"Measure on the board")}${stp(1,"Choose the Table 2 formula")}${stp(2,"Calculate the height")}</div>`;
+ // step 1: board
+ h+=`<div class="ws"><div><h4>Step 1 · Measure the length on the osteometric board</h4><p class="small">The bone's end rests against the fixed end-board at 0. Slide the yellow-handled end-board until it just touches the other end of the bone, then read the scale. Drag it, or focus it and use ← → (0.1 cm steps; hold Shift for 1 cm).</p>
+ <div class="measure"><div><svg class="boardsvg" id="board" viewBox="-2.6 -7.4 61.2 16.4" aria-label="Osteometric board with bone ${c.n}"></svg>
+ <div class="nudge" role="group" aria-label="Fine adjust the end-board"><button type="button" data-nudge="-1">−1 cm</button><button type="button" data-nudge="-0.1">−0.1</button><button type="button" data-nudge="0.1">+0.1</button><button type="button" data-nudge="1">+1 cm</button></div></div>
+ <div class="loupe"><div class="cap"><span>Magnified view</span><span id="lpread"></span></div><svg class="lp" id="loupe" viewBox="0 0 6 6.6" aria-hidden="true"></svg></div></div>
+ <div class="row" style="margin-top:10px;align-items:center"><div><small class="muted">End-board reads</small><div class="readout" id="bread" aria-live="off"></div></div><button type="button" class="go" id="recLen" ${b.measured?"disabled":""}>${b.measured?"Length recorded ✓":"Record this length"}</button></div>
+ <div class="fb" id="lenfb" aria-live="polite"></div></div>`;
+ // step 2: formula
+ h+=`<div class="${step<1&&!S.teacher?"locked":""}" ${step<1&&!S.teacher?'aria-disabled="true"':""}><h4>Step 2 · Choose the matching Table 2 formula</h4>
+ <p class="small">Your colleague's classification for this bone:</p><div class="classify"><span>Type: ${c.type}</span><span>Race (formula group): ${c.grp}</span><span>Sex: ${SEXW[c.sex]}</span></div>
+ <details ${step===1?"open":""}><summary>Table 2: tap the formula that matches bone #${c.n}</summary><div class="tw"><table class="t2" id="t2pick">${t2html("pick")}</table></div></details>
+ <div class="fb" id="ffb" aria-live="polite"></div></div>`;
+ // step 3
+ const f=T2[c.type][c.grp][c.sex];
+ h+=`<div class="${step<2&&!S.teacher?"locked":""}" ${step<2&&!S.teacher?'aria-disabled="true"':""}><h4>Step 3 · Calculate the height</h4>
+ ${b.fOk||S.teacher?`<div class="eq">Height = ${f2(f[0])} × length + ${f2(f[1])} cm</div>`:""}
+ <div class="calcrow"><label class="f">Calculated height (cm, 1 decimal)<input id="hIn" inputmode="decimal" value="${esc(b.h)}" ${b.hOk?"readonly":""}></label><button type="button" class="go" id="hCheck" ${b.hOk?"disabled":""}>${b.hOk?"Correct ✓":"Check"}</button><button type="button" class="ghost" id="showWork" aria-expanded="${b.work||S.teacher}">${b.work||S.teacher?"Hide":"Show"} the work step by step</button></div>
+ <div class="fb" id="hfb" aria-live="polite"></div>
+ <div class="work" id="work" ${b.work||S.teacher?"":"hidden"}>${b.tries>0||b.hOk||S.teacher?workHTML(i):`<p class="small muted">Try the calculation once first, then the worked steps will appear here.</p>`}</div></div></div>`;
+ ws.innerHTML=h;
+ $("#t2pick").querySelectorAll("[data-f]").forEach(btn=>{btn.setAttribute("aria-pressed",btn.dataset.f===b.fKey&&b.fOk);if(btn.dataset.f===b.fKey&&!b.fOk)btn.classList.add("bad")});
+ if(b.fOk)fb($("#ffb"),"ok",`<b class="t">Correct formula.</b>${c.type} · ${c.grp} · ${SEXW[c.sex]}: ${f2(f[0])} × L + ${f2(f[1])}`);
+ else if(b.fKey)fb($("#ffb"),"no",formulaFeedback(c,b.fKey));
+ if(b.hOk)fb($("#hfb"),"ok",`<b class="t">${f1(heightOf(c.type,c.grp,c.sex,c.len))} cm. Correct!</b>That's about ${ftin(heightOf(c.type,c.grp,c.sex,c.len))}. Table 3 is updated.${S.p3.bones.every(x=>x.hOk)?" All six bones are done. Scroll down to compare them.":""}`);
+ if(b.measured)fb($("#lenfb"),"ok",`<b class="t">Recorded: ${c.len.toFixed(1)} cm.</b>This matches the packet's Table 3.`);
+ drawBoard();
+}
+function workHTML(i){const c=CASE[i],f=T2[c.type][c.grp][c.sex],p=f[0]*c.len,h=p+f[1];
+ return `<ol><li>Find the row in Table 2: <b>${c.type}</b>, <b>${c.grp}</b>, <b>${SEXW[c.sex]}</b> → <code>${f2(f[0])} × length + ${f2(f[1])}</code></li><li>Substitute the length: ${f2(f[0])} × ${c.len.toFixed(1)} + ${f2(f[1])}</li><li>Multiply first: ${f2(f[0])} × ${c.len.toFixed(1)} = <b>${+p.toFixed(4)}</b></li><li>Then add: ${+p.toFixed(4)} + ${f2(f[1])} = <b>${+h.toFixed(4)}</b></li><li>Round to one decimal: <b>${f1(h)} cm</b> (about ${ftin(h)})</li></ol>`}
+function formulaFeedback(c,key){const[b,g,s]=key.split("|");const issues=[];
+ if(b!==c.type)issues.push(`this is a <b>${b}</b> formula, but bone #${c.n} is a <b>${c.type}</b>`);
+ if(g!==c.grp)issues.push(`this row is for the <b>${g}</b> reference group, but the colleague classified it as <b>${c.grp}</b>`);
+ if(s!==c.sex)issues.push(`this is the <b>${SEXW[s].toLowerCase()}</b> column, but the bone was classified as <b>${SEXW[c.sex].toLowerCase()}</b>`);
+ return `<b class="t">Not that one.</b>Check it: ${issues.join("; ")}.`}
+function heightFeedback(c,v){
+ const L=c.len,f=T2[c.type][c.grp][c.sex],ok=heightOf(c.type,c.grp,c.sex,L),near=(a,t=.15)=>Math.abs(v-a)<=t;
+ if(near(f[0]*L))return `You found ${f2(f[0])} × ${L.toFixed(1)} = ${f1(f[0]*L)} but didn't <b>add ${f2(f[1])}</b>.`;
+ if(near(f[0]*(L+f[1]),.5))return `It looks like you added before multiplying. Multiply first: ${f2(f[0])} × ${L.toFixed(1)}, <i>then</i> add ${f2(f[1])}.`;
+ if(near(f[1]*L+f[0],.5))return `It looks like the two numbers were swapped. Multiply the length by <b>${f2(f[0])}</b>, then add <b>${f2(f[1])}</b>.`;
+ for(const b of BONES)for(const g of GRPS)for(const s of ["M","F"]){const ff=T2[b][g][s];if(!ff||(b===c.type&&g===c.grp&&s===c.sex))continue;if(near(ff[0]*L+ff[1]))return `That's what the <b>${b} · ${g} · ${SEXW[s]}</b> formula gives. Bone #${c.n} needs the <b>${c.type} · ${c.grp} · ${SEXW[c.sex]}</b> formula.`}
+ if(Math.abs(v-ok)<2)return `Close, but check your arithmetic and rounding. Round to one decimal place.`;
+ return `Recheck: height = ${f2(f[0])} × ${L.toFixed(1)} + ${f2(f[1])}. Multiply first, then add.`}
+function drawBoard(){
+ const i=S.p3.sel,c=CASE[i],b=S.p3.bones[i],svg=$("#board");if(!svg)return;const pos=b.measured?c.len:b.pos;
+ let g=`<rect class="bd" x="-2.5" y="-5.2" width="61" height="9.6" rx=".4"/>`;
+ g+=`<rect class="rule" x="0" y="4.4" width="${BOARDMAX}" height="4.4"/>`;
+ for(let k=0;k<=BOARDMAX*10;k++){const x=k/10,len=k%10===0?1.6:k%5===0?1.05:.6;g+=`<line class="tk" x1="${x}" x2="${x}" y1="4.4" y2="${4.4+len}"/>`;if(k%50===0)g+=`<text class="tl" x="${x}" y="8.1">${x}</text>`;}
+ g+=`<text class="tl" x="${BOARDMAX+1.6}" y="8.1">cm</text>`;
+ g+=`<rect class="fixed" x="-1.2" y="-5.6" width="1.2" height="10"/>`;
+ g+=`<g transform="translate(0 0)">${boneSVG(c.type,c.len)}</g>`;
+ const over=pos<c.len-1e-6;
+ g+=`<g class="mov${over?" over":""}" id="mov" role="slider" tabindex="0" aria-label="Movable end-board for bone ${c.n}" aria-valuemin="0" aria-valuemax="${BOARDMAX}" aria-valuenow="${pos.toFixed(1)}" aria-valuetext="${pos.toFixed(1)} centimeters${over?", pressing into the bone":""}" transform="translate(${pos} 0)"><rect class="blk" x="0" y="-5.6" width="1.2" height="10"/><line class="hairline" x1="0" x2="0" y1="-5.6" y2="7"/><rect class="grip" x="-.5" y="-7.3" width="2.2" height="2" rx=".4"/><line x1=".1" x2=".1" y1="-6.9" y2="-5.7" stroke="var(--tapeInk)" stroke-width=".1"/><line x1=".6" x2=".6" y1="-6.9" y2="-5.7" stroke="var(--tapeInk)" stroke-width=".1"/><line x1="1.1" x2="1.1" y1="-6.9" y2="-5.7" stroke="var(--tapeInk)" stroke-width=".1"/></g>`;
+ const hadFocus=document.activeElement&&document.activeElement.id==="mov";
+ svg.innerHTML=g;if(hadFocus)$("#mov").focus();
+ // loupe: 6 cm window centred on the end-board
+ const x0=pos-3;let l=`<rect x="0" y="0" width="6" height="6.6" style="fill:var(--board)"/><g transform="translate(${-x0} 3.3)">`;
+ l+=`<g transform="translate(0 -0.6)">${boneSVG(c.type,c.len)}</g>`;
+ l+=`<rect class="rule" x="${Math.max(0,x0)}" y="1.6" width="${Math.min(BOARDMAX,x0+6)-Math.max(0,x0)}" height="1.7"/>`;
+ for(let k=Math.max(0,Math.ceil(x0*10));k<=Math.min(BOARDMAX*10,Math.floor((x0+6)*10));k++){const x=k/10,len=k%10===0?.75:k%5===0?.5:.3;l+=`<line class="tk" x1="${x}" x2="${x}" y1="1.6" y2="${1.6+len}"/>`;if(k%10===0)l+=`<text class="tl" x="${x}" y="3.05">${x}</text>`}
+ if(x0<0)l+=`<rect class="fixed" x="-1.2" y="-3.3" width="1.2" height="6.6"/>`;
+ l+=`<g class="mov${over?" over":""}" transform="translate(${pos} 0)"><rect class="blk" x="0" y="-3.3" width="1.2" height="4.9"/><line class="hairline" x1="0" x2="0" y1="-3.3" y2="3.3"/></g></g>`;
+ $("#loupe").innerHTML=l;
+ const gap=r1(pos-c.len);
+ $("#bread").textContent=`${pos.toFixed(1)} cm`;
+ $("#lpread").textContent=b.measured?"touching ✓":over?"pressing into bone":gap===0?"touching":`gap ${gap.toFixed(1)} cm`;
+}
+function setPos(v){const i=S.p3.sel,b=S.p3.bones[i];if(b.measured)return;b.pos=Math.max(0,Math.min(BOARDMAX,r1(v)));drawBoard();save()}
+function recordLen(){const i=S.p3.sel,c=CASE[i],b=S.p3.bones[i],el=$("#lenfb");const d=r1(b.pos-c.len);
+ if(d===0){b.measured=true;save();renderP3();say(`Recorded ${c.len} centimeters`);setTimeout(()=>{const s=$("#t2pick");s&&s.closest("details").querySelector("summary").focus()},0);return}
+ if(d>0)fb(el,"no",`<b class="t">There's still a gap.</b>The end-board isn't touching the bone yet (about ${d.toFixed(1)} cm away). Slide it closer. Use the magnified view for the last few millimeters.`);
+ else fb(el,"no",`<b class="t">Too far.</b>The end-board is pressing ${Math.abs(d).toFixed(1)} cm into the bone, which is impossible on a real board. Slide it back until it just touches.`)}
+function renderT3(){
+ let h=`<thead><tr><th>Bone #</th><th>Type of bone</th><th class="num">Length (cm)</th><th>Race</th><th>Sex</th><th class="num">Calculated height (cm)</th><th class="key num">Key</th></tr></thead><tbody>`;
+ CASE.forEach((c,i)=>{const b=S.p3.bones[i];h+=`<tr class="${S.p3.sel===i?"hl":""}"><th data-c="n">${c.n}.</th><td data-c="type">${c.type}</td><td class="num" data-c="len">${c.len.toFixed(1)}${b.measured?` <span class="ok-t" title="verified on the board">✓</span>`:""}</td><td data-c="race">${c.grp}</td><td data-c="sex">${SEXW[c.sex]}</td><td class="num" data-c="ht">${b.hOk?`<b>${f1(heightOf(c.type,c.grp,c.sex,c.len))}</b>`:`<span class="muted" aria-label="not calculated yet">—</span>`}</td><td class="key num">${EXPECTED[i].toFixed(1)}</td></tr>`});
+ $("#t3").innerHTML=h+"</tbody>";
+}
+/* comparison chart & grouping */
+const CY={t:30,b:330,lo:150,hi:195};const cy=v=>CY.b-(v-CY.lo)/(CY.hi-CY.lo)*(CY.b-CY.t);
+function axisHeights(W,left,right,lo,hi,yfn,step,noFt){let g="";for(let v=lo;v<=hi;v+=step){g+=`<line class="gridl" x1="${left}" x2="${W-right}" y1="${yfn(v)}" y2="${yfn(v)}"/><text x="${left-8}" y="${yfn(v)+4}" text-anchor="end">${v}</text>`}
+ // ft/in on the right
+ for(let inch=Math.ceil(lo/2.54);inch<=Math.floor(hi/2.54);inch++){if(inch%2||noFt)continue;const y=yfn(inch*2.54);g+=`<line x1="${W-right}" x2="${W-right+6}" y1="${y}" y2="${y}" class="axis"/><text x="${W-right+10}" y="${y+4}">${Math.floor(inch/12)}′${inch%12}″</text>`}
+ g+=`<line class="axis" x1="${left}" x2="${left}" y1="${yfn(hi)}" y2="${yfn(lo)}"/><line class="axis" x1="${W-right}" x2="${W-right}" y1="${yfn(hi)}" y2="${yfn(lo)}"/>`;
+ g+=`<text x="${left-8}" y="${yfn(hi)-12}" text-anchor="end" class="lbl">cm</text>${noFt?"":`<text x="${W-right+10}" y="${yfn(hi)-12}" class="lbl">ft/in</text>`}`;return g}
+const NARROW=matchMedia("(max-width:560px)");
+const SHORT={Humerus:"Hum.",Femur:"Femur",Ulna:"Ulna",Tibia:"Tibia",Fibula:"Fib.",Radius:"Rad."};
+function renderCmpNarrow(){ // phone layout: ~1:1 scale, no ft/in axis, value labels above markers
+ const W=340,H=380,left=40,right=8,T=34,B=316,yf=v=>B-(v-CY.lo)/(CY.hi-CY.lo)*(B-T);
+ let g=axisHeights(W,left,right,CY.lo,CY.hi,yf,5,true);const colW=(W-left-right)/6;
+ CASE.forEach((c,i)=>{const b=S.p3.bones[i],x=left+colW*(i+.5);g+=`<text x="${x}" y="${B+19}" text-anchor="middle" class="lbl">#${c.n}</text><text x="${x}" y="${B+35}" text-anchor="middle">${SHORT[c.type]}</text><text x="${x}" y="${B+51}" text-anchor="middle">${c.sex}</text>`;
+  if(!(b.hOk||S.teacher))return;const h=heightOf(c.type,c.grp,c.sex,c.len),y=yf(h),L=S.p3.groups[c.n];
+  g+=`<g class="mk"><line x1="${x-colW*.42}" x2="${x+colW*.42}" y1="${y}" y2="${y}" style="stroke:${L?gcol(L):"var(--soft)"};stroke-width:2"/><circle cx="${x}" cy="${y}" r="12" style="fill:${L?gcol(L):"var(--soft)"}"/><text x="${x}" y="${y}">${L||c.n}</text></g><text x="${x}" y="${y-17}" class="lbl" text-anchor="middle">${f1(h)}</text>`});
+ const svg=$("#cmpchart");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+function renderCmp(){
+ const all=S.p3.bones.every(b=>b.hOk)||S.teacher;$("#cmplock").hidden=all;
+ if(NARROW.matches)renderCmpNarrow();else{
+ $("#cmpchart").setAttribute("viewBox","0 0 680 380");
+ const W=680,left=56,right=66;let g=axisHeights(W,left,right,CY.lo,CY.hi,cy,5);
+ const colW=(W-left-right)/6;
+ CASE.forEach((c,i)=>{const b=S.p3.bones[i],x=left+colW*(i+.5);g+=`<text x="${x}" y="${CY.b+20}" text-anchor="middle" class="lbl">Bone ${c.n}</text><text x="${x}" y="${CY.b+36}" text-anchor="middle">${c.type} · ${c.sex}</text>`;
+  if(!(b.hOk||S.teacher))return;const h=heightOf(c.type,c.grp,c.sex,c.len),y=cy(h),L=S.p3.groups[c.n];
+  g+=`<g class="mk"><line x1="${x-colW*.35}" x2="${x+colW*.35}" y1="${y}" y2="${y}" style="stroke:${L?gcol(L):"var(--soft)"};stroke-width:2"/><circle cx="${x}" cy="${y}" r="15" style="fill:${L?gcol(L):"var(--soft)"}"/><text x="${x}" y="${y}">${L||c.n}</text></g><text x="${i===5?x-19:x+19}" y="${y-8}" class="lbl" text-anchor="${i===5?"end":"start"}">${f1(h)}</text>`});
+ $("#cmpchart").innerHTML=g;}
+ $("#cmpchart").setAttribute("aria-label","Estimated heights: "+CASE.map((c,i)=>S.p3.bones[i].hOk||S.teacher?`bone ${c.n} ${f1(heightOf(c.type,c.grp,c.sex,c.len))} cm`:`bone ${c.n} not yet calculated`).join(", "));
+ let t=`<thead><tr><th>Bone</th><th class="num">Estimate</th><th>Group</th></tr></thead><tbody>`;
+ CASE.forEach((c,i)=>{const b=S.p3.bones[i],can=b.hOk||S.teacher;t+=`<tr><th data-c="bone">${c.n}. ${c.type}<br><span class="small muted" style="font-weight:400">${SEXW[c.sex]} · ${c.grp}</span></th><td class="num" data-c="est">${can?f1(heightOf(c.type,c.grp,c.sex,c.len))+" cm":"—"}</td><td data-c="grp"><div class="gbtn" role="group" aria-label="Group for bone ${c.n}">${LETTERS.map(L=>`<button type="button" data-g="${c.n}|${L}" aria-pressed="${S.p3.groups[c.n]===L}" style="${S.p3.groups[c.n]===L?`background:${gcol(L)}`:""}" ${can?"":"disabled"} aria-label="Group ${L}">${L}</button>`).join("")}</div></td></tr>`});
+ $("#grptbl").innerHTML=t+"</tbody>";
+ $("#grpcheck").disabled=!all;
+ if(S.p3.grpOk)fb($("#grpfb"),"ok",grpOkMsg());
+ $("#mmMin").value=S.p3.min;$("#mmMax").value=S.p3.max;
+}
+function grpOkMsg(){return `<b class="t">That grouping works.</b>Bones 1, 4, 6 (Caucasian male, 187.1–188.5 cm) could be one person. Bones 2 and 5 (African-American female, 159.9–160.1 cm) could be one person's left and right femurs. Bone 3 (171.1 cm) is on its own. Remember: these are possible groupings, not proof.`}
+function checkGroups(){
+ const G=S.p3.groups,el=$("#grpfb");
+ if(CASE.some(c=>!G[c.n])){fb(el,"mid","Give every bone a group letter first.");return}
+ const parts={};CASE.forEach(c=>{(parts[G[c.n]]=parts[G[c.n]]||[]).push(c)});
+ const msgs=[];
+ Object.entries(parts).forEach(([L,cs])=>{if(cs.length<2)return;
+  if(new Set(cs.map(c=>c.sex)).size>1)msgs.push(`Group ${L} mixes male and female bones. Your colleague classified them differently, so they can't be from one person.`);
+  else if(new Set(cs.map(c=>c.grp)).size>1)msgs.push(`Group ${L} mixes bones from different reference groups (Table 2 “Race”), so they can't be from one person.`);
+  else{const hs=cs.map(c=>heightOf(c.type,c.grp,c.sex,c.len));if(Math.max(...hs)-Math.min(...hs)>5)msgs.push(`Group ${L}'s estimates range from ${f1(Math.min(...hs))} to ${f1(Math.max(...hs))} cm. That's ${f1(Math.max(...hs)-Math.min(...hs))} cm apart, too far to be one person.`)}
+  const types=cs.map(c=>c.type);types.forEach(t=>{const n=types.filter(x=>x===t).length;if(n>(t==="Femur"?2:1))msgs.push(`Group ${L} has ${n} ${t.toLowerCase()}s. A person has only ${t==="Femur"?"two femurs":"two of each arm bone, one per side"}.`)});
+ });
+ if(msgs.length){S.p3.grpOk=false;fb(el,"no",`<b class="t">Some bones in a group can't be from the same person.</b>${[...new Set(msgs)].join(" ")}`);save();renderTabs();return}
+ const same=(a,b)=>G[a]===G[b];
+ const miss=[];
+ if(!(same(1,4)&&same(4,6)))miss.push("Bones 1, 4 and 6 are all Caucasian male, and their estimates are within 1.4 cm of each other. Could they be one person?");
+ if(!same(2,5))miss.push("Bones 2 and 5 are both African-American female femurs, only 0.2 cm apart. A person has a left and a right femur.");
+ if(miss.length){S.p3.grpOk=false;fb(el,"mid",`<b class="t">Nothing impossible, but you haven't found the matches.</b>${miss.join(" ")}`)}
+ else{S.p3.grpOk=true;fb(el,"ok",grpOkMsg())}
+ save();renderTabs();
+}
+function checkMM(){const mn=num(S.p3.min),mx=num(S.p3.max),el=$("#mmfb");const m=[];
+ if(isNaN(mn)||isNaN(mx)){fb(el,"mid","Enter both numbers.");return}
+ let okMin=mn===3,okMax=mx===6;
+ if(!okMin){if(mn<3)m.push(`<b>Minimum:</b> ${mn} is too few. Bone 3 (171.1 cm) is far shorter than bones 1, 4, 6, and bones 2 and 5 are female, so you need at least three people.`);else m.push(`<b>Minimum:</b> ${mn} is more than necessary. Group bones that could share a body; what's the smallest number of people that explains all six bones?`)}
+ if(!okMax){if(mx>6)m.push(`<b>Maximum:</b> only six bones were recovered. Based on these bones, how many different people could they come from at most?`);else m.push(`<b>Maximum:</b> could every bone have come from a different person? Nothing proves any two bones share a body.`)}
+ S.p3.mmOk=okMin&&okMax;
+ if(S.p3.mmOk)fb(el,"ok",`<b class="t">Minimum 3, maximum 6.</b>At least three people (1-4-6, 2-5, 3), and at most six if every bone came from a different person.`);
+ else fb(el,"no",m.join("<br>"));save();renderTabs()}
+function renderP3(){renderBench();renderWS();renderT3();renderCmp();syncReveals()}
+(function p3events(){
+ $("#bench").addEventListener("click",e=>{const c=e.target.closest("[data-bone]");if(!c)return;S.p3.sel=+c.dataset.bone;save();renderP3();$(`[data-bone="${S.p3.sel}"]`).focus();say(`Bone ${S.p3.sel+1} selected for analysis`)});
+ const ws=$("#ws");let drag=false;
+ ws.addEventListener("pointerdown",e=>{const svg=e.target.closest("#board");if(!svg||S.p3.bones[S.p3.sel].measured)return;drag=true;svg.setPointerCapture(e.pointerId);e.preventDefault();setPos(svgPt(svg,e).x);$("#mov").focus()});
+ ws.addEventListener("pointermove",e=>{if(!drag)return;const svg=$("#board");setPos(svgPt(svg,e).x)});
+ const end=()=>{drag=false};ws.addEventListener("pointerup",end);ws.addEventListener("pointercancel",end);
+ ws.addEventListener("keydown",e=>{if(e.target.id!=="mov")return;const b=S.p3.bones[S.p3.sel];let d=0;if(e.key==="ArrowRight"||e.key==="ArrowUp")d=.1;if(e.key==="ArrowLeft"||e.key==="ArrowDown")d=-.1;if(e.key==="PageUp")d=1;if(e.key==="PageDown")d=-1;if(e.key==="Home"){e.preventDefault();setPos(0);return}if(e.key==="End"){e.preventDefault();setPos(BOARDMAX);return}if(e.key==="Enter"){e.preventDefault();recordLen();return}if(!d)return;if(e.shiftKey)d*=10;e.preventDefault();setPos(b.pos+d)});
+ ws.addEventListener("click",e=>{const t=e.target;
+  const n=t.closest("[data-nudge]");if(n){setPos(S.p3.bones[S.p3.sel].pos+Number(n.dataset.nudge));return}
+  if(t.closest("#recLen")){recordLen();return}
+  if(t.closest("#wsPrev")){S.p3.sel--;save();renderP3();$("#wsNext").focus();return}
+  if(t.closest("#wsNext")){S.p3.sel++;save();renderP3();$("#wsNext").disabled?$("#wsPrev").focus():$("#wsNext").focus();return}
+  const f=t.closest("#t2pick [data-f]");if(f){const i=S.p3.sel,c=CASE[i],b=S.p3.bones[i];if(!b.measured&&!S.teacher)return;b.fKey=f.dataset.f;b.fOk=b.fKey===`${c.type}|${c.grp}|${c.sex}`;if(b.fOk&&!b.measured)b.measured=true;save();renderP3();if(b.fOk){$("#hIn").focus();say("Correct formula. Now calculate the height.")}else{const x=$(`#t2pick [data-f="${b.fKey}"]`);x&&x.focus()}return}
+  if(t.closest("#hCheck")){const i=S.p3.sel,c=CASE[i],b=S.p3.bones[i];b.h=$("#hIn").value;const v=num(b.h);
+   if(isNaN(v)){fb($("#hfb"),"mid","Type your calculated height in centimeters.");return}
+   b.tries++;const exact=heightOf(c.type,c.grp,c.sex,c.len);
+   if(Math.abs(v-exact)<=0.1+1e-9){b.hOk=true;if(!b.fOk){b.fOk=true;b.fKey=`${c.type}|${c.grp}|${c.sex}`}b.measured=true;save();renderP3();renderTabs();$("#hCheck").focus();say(`Correct. ${f1(exact)} centimeters.`)}
+   else{save();const msg=heightFeedback(c,v);fb($("#hfb"),"no",`<b class="t">Not quite.</b>${msg}`);if(b.work)$("#work").innerHTML=workHTML(i)}return}
+  if(t.closest("#showWork")){const b=S.p3.bones[S.p3.sel];b.work=!b.work;save();renderWS();$("#showWork").focus();return}
+ });
+ ws.addEventListener("input",e=>{if(e.target.id==="hIn"){S.p3.bones[S.p3.sel].h=e.target.value;save()}});
+ ws.addEventListener("keydown",e=>{if(e.target.id==="hIn"&&e.key==="Enter"){e.preventDefault();$("#hCheck").click()}});
+ $("#grptbl").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;const[n,L]=b.dataset.g.split("|");S.p3.groups[n]=S.p3.groups[n]===L?undefined:L;if(!S.p3.groups[n])delete S.p3.groups[n];S.p3.grpOk=false;fb($("#grpfb"));save();renderCmp();renderTabs();$(`[data-g="${n}|${L}"]`).focus()});
+ $("#grpcheck").addEventListener("click",checkGroups);
+ $("#mmMin").addEventListener("input",e=>{S.p3.min=e.target.value;save()});$("#mmMax").addEventListener("input",e=>{S.p3.max=e.target.value;save()});
+ $("#mmcheck").addEventListener("click",checkMM);
+})();
+
+/* ================= PART 4 ================= */
+function individuals(){ // derived from the student's correct grouping (or the key in teacher mode)
+ if(!(S.p3.grpOk||S.teacher))return null;
+ return KEYGROUPS.map((bs,k)=>{const L=S.p3.grpOk?S.p3.groups[bs[0]]:LETTERS[k];const cs=bs.map(n=>CASE[n-1]);const hs=cs.map(c=>heightOf(c.type,c.grp,c.sex,c.len));return{k,L,bones:bs,sex:cs[0].sex,grp:cs[0].grp,lo:Math.min(...hs),hi:Math.max(...hs),mean:hs.reduce((a,b)=>a+b,0)/hs.length}});
+}
+function p4AllCorrect(){return KEYGROUPS.every((_,k)=>S.p4.match[k]===KEYMATCH[k])&&!!individuals()}
+const rng=ind=>ind.lo===ind.hi?`${f1(ind.lo)} cm`:`${f1(ind.lo)}–${f1(ind.hi)} cm`;
+function matchFeedback(ind,pi){const p=PEOPLE[pi],d=p.cm-ind.mean,ok=KEYMATCH[ind.k]===pi;const name=`Individual ${ind.L}`;
+ if(ok){const extra={0:"Wayne's listed height (188.0 cm) sits right inside the estimates from bones 1, 4 and 6.",1:"Crystal's listed height (160.0 cm) is almost exactly the estimate from the two femurs.",2:"Herman is 1.6 cm taller than the estimate. That's close, and he's the only Caucasian male near this height. (Devon Bailey has the same listed height, but he's listed as African-American, while bone 3 was classified Caucasian.)"}[ind.k];
+  return["ok",`<b class="t">${name} → ${p.name}: a strong presumptive match.</b>${extra} Sex and reference group match. This is still only a <i>presumptive</i> identification.`]}
+ const why=[];
+ if(p.sex!==ind.sex)why.push(`${p.name} is ${SEXW[p.sex].toLowerCase()}, but ${name}'s bones were classified ${SEXW[ind.sex].toLowerCase()}`);
+ if(p.grp!==ind.grp)why.push(`${p.name} is listed as ${p.grp}, but the bones were classified ${ind.grp}, so a different formula would apply`);
+ if(Math.abs(d)>2.5)why.push(`${p.name}'s height (${p.cm.toFixed(1)} cm) is ${f1(Math.abs(d))} cm ${d>0?"taller":"shorter"} than the estimate (${rng(ind)})`);
+ if(!why.length)why.push(`there's a better match in the database`);
+ return["no",`<b class="t">${name} → ${p.name}? Probably not.</b>${why.join("; ")}.`]}
+function personColor(i,inds){const m=Object.entries(S.p4.match).find(([k,v])=>v===i);return{m,col:m&&inds?gcol(inds[+m[0]].L):"var(--ink)"}}
+function mpChartNarrow(inds){ // phone layout: short "#n" line labels (same heights share one label) + legend list under the chart
+ const W=340,H=420,left=40,right=8,T=30,B=360,lo=145,hi=195,yf=v=>B-(v-lo)/(hi-lo)*(B-T);
+ let g=axisHeights(W,left,right,lo,hi,yf,5,true);
+ g+=`<text x="${left+4}" y="${B+32}" class="lbl">Bone estimates</text><text x="${W-right}" y="${B+32}" text-anchor="end" class="lbl">Missing persons</text>`;
+ CASE.forEach((c,i)=>{if(!(S.p3.bones[i].hOk||S.teacher))return;const h=heightOf(c.type,c.grp,c.sex,c.len),x=left+16+i*22;const ind=inds&&inds.find(d=>d.bones.includes(c.n));const col=ind?gcol(ind.L):"var(--soft)";g+=`<g class="mk"><circle cx="${x}" cy="${yf(h)}" r="10" style="fill:${col}"/><text x="${x}" y="${yf(h)}" style="font-size:12px">${c.n}</text></g>`});
+ const groups=[];PEOPLE.map((p,i)=>({...p,i})).sort((a,b)=>b.cm-a.cm||a.n-b.n).forEach(p=>{const last=groups[groups.length-1];if(last&&last.cm===p.cm)last.ps.push(p);else groups.push({cm:p.cm,ps:[p]})});
+ const x1=left+146,x2=W-right-62,xl=x2+8;let lastY=-99;
+ groups.forEach(gr=>{const y=yf(gr.cm),ly=Math.max(y,lastY+17);lastY=ly;
+  gr.ps.forEach(p=>{const{m,col}=personColor(p.i,inds);g+=`<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" style="stroke:${col};stroke-width:2;stroke-dasharray:${m?"0":"5 4"}"/>`});
+  g+=`<line x1="${x2}" x2="${xl-2}" y1="${y}" y2="${ly}" style="stroke:var(--soft)"/><text x="${xl}" y="${ly+4}" style="font-weight:700">${gr.ps.map(p=>`<tspan style="fill:${personColor(p.i,inds).col}">#${p.n}</tspan>`).join(", ")}</text>`});
+ const svg=$("#mpchart");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=g;
+ const lg=$("#mplegend");lg.hidden=false;
+ lg.innerHTML=PEOPLE.map((p,i)=>{const{m,col}=personColor(i,inds);return`<li><b style="color:${col}">#${p.n}</b> ${p.name.split(" ")[0]} · ${p.ft}′${p.inch}″ · ${p.cm.toFixed(1)} cm${m?" ✓":""}</li>`}).join("");
+}
+function renderP4(){
+ const inds=individuals();
+ if(NARROW.matches)mpChartNarrow(inds);else{$("#mplegend").hidden=true;$("#mpchart").setAttribute("viewBox","0 0 680 420");
+ // overlay chart
+ const W=680,left=56,right=66,T=30,B=360,lo=145,hi=195,yf=v=>B-(v-lo)/(hi-lo)*(B-T);
+ let g=axisHeights(W,left,right,lo,hi,yf,5);
+ g+=`<text x="${left+12}" y="${B+30}" class="lbl">Bone estimates</text><text x="${W-right-10}" y="${B+30}" text-anchor="end" class="lbl">Missing persons (reported height)</text>`;
+ CASE.forEach((c,i)=>{if(!(S.p3.bones[i].hOk||S.teacher))return;const h=heightOf(c.type,c.grp,c.sex,c.len),x=left+30+i*30;const ind=inds&&inds.find(d=>d.bones.includes(c.n));const col=ind?gcol(ind.L):"var(--soft)";g+=`<g class="mk"><circle cx="${x}" cy="${yf(h)}" r="12" style="fill:${col}"/><text x="${x}" y="${yf(h)}" style="font-size:12px">${c.n}</text></g>`});
+ const ps=PEOPLE.map((p,i)=>({...p,i})).sort((a,b)=>b.cm-a.cm);let lastY=-99;
+ ps.forEach(p=>{const y=yf(p.cm);let ly=Math.max(y,lastY+17);lastY=ly;const m=Object.entries(S.p4.match).find(([k,v])=>v===p.i);const col=m&&inds?gcol(inds[+m[0]].L):"var(--ink)";
+  g+=`<line x1="${left+210}" x2="${W-right-150}" y1="${y}" y2="${y}" style="stroke:${col};stroke-width:2;stroke-dasharray:${m?"0":"5 4"}"/><line x1="${W-right-150}" x2="${W-right-144}" y1="${y}" y2="${ly}" style="stroke:${col}"/><text x="${W-right-140}" y="${ly+4}" style="fill:${col};font-weight:700">#${p.n} ${p.name.split(" ")[0]} ${p.cm.toFixed(1)}</text>`});
+ $("#mpchart").innerHTML=g;}
+ $("#mpchart").setAttribute("aria-label","Reported heights: "+PEOPLE.map(p=>`${p.name} ${p.cm.toFixed(1)} cm`).join(", ")+". Bone estimates: "+CASE.map((c,i)=>S.p3.bones[i].hOk||S.teacher?`bone ${c.n} ${f1(heightOf(c.type,c.grp,c.sex,c.len))} cm`:null).filter(Boolean).join(", "));
+ // lock
+ const lock=$("#p4lock");
+ if(!inds){lock.hidden=false;lock.innerHTML=`<b>First finish grouping the bones in Part 3.</b> Once you've found which bones could belong to the same person, those individuals will appear here to match. <button type="button" class="sm" data-goto="2" style="margin-left:6px">Go to Part 3</button>`;$("#indivs").innerHTML="";$("#p4how").hidden=true}
+ else{lock.hidden=true;$("#p4how").hidden=false;
+  $("#indivs").innerHTML=inds.map(d=>`<button type="button" class="indiv" style="--c:${gcol(d.L)}" data-ind="${d.k}" aria-pressed="${S.p4.active===d.k}"><b>Individual ${d.L}</b>Bones ${d.bones.join(", ")} · ${SEXW[d.sex]} · ${d.grp}<br>Estimate ${rng(d)} (≈ ${ftin(d.mean)})${S.p4.match[d.k]!=null?`<br>→ matched to #${PEOPLE[S.p4.match[d.k]].n} ${PEOPLE[S.p4.match[d.k]].name}`:""}</button>`).join("")}
+ // people
+ const act=S.p4.active!=null&&inds?inds[S.p4.active]:null;
+ $("#people").innerHTML=PEOPLE.map((p,i)=>{const m=inds?inds.filter(d=>S.p4.match[d.k]===i):[];
+  return `<article class="person" data-person="${i}" aria-label="Missing person ${p.n}, ${p.name}"><h4>${p.name}<small>MISSING #${p.n}</small></h4><dl><dt>Height</dt><dd>${p.ft}′${p.inch}″ (${p.cm.toFixed(1)} cm)</dd><dt>Age</dt><dd>${p.age}</dd><dt>Sex</dt><dd>${p.sex}</dd><dt>Race</dt><dd>${p.grp}</dd><dt>Hair · Eyes</dt><dd>${p.hair} · ${p.eyes}</dd></dl><p class="marks"><span class="muted">Distinguishing marks:</span> ${p.marks}</p>
+  <div class="asg">${m.map(d=>`<span class="pill" style="background:${gcol(d.L)}">Individual ${d.L}</span><button type="button" class="sm ghost" data-unmatch="${d.k}" aria-label="Remove Individual ${d.L} from ${p.name}">✕</button>`).join("")}${inds?`<button type="button" class="sm ${act?"go":"ghost"}" data-matchto="${i}" ${act?"":"disabled"}>${act?`Match Individual ${act.L} here`:"Select an individual first"}</button>`:""}</div></article>`}).join("");
+ // feedback summary
+ if(inds){const lines=inds.filter(d=>S.p4.match[d.k]!=null).map(d=>{const[k,h]=matchFeedback(d,S.p4.match[d.k]);return`<div class="fb ${k}" style="margin-top:6px">${h}</div>`});
+  const all=p4AllCorrect();$("#p4fb").className="";$("#p4fb").innerHTML=lines.join("")+(all?`<div class="fb ok"><b class="t">All three individuals matched.</b>These are <b>presumptive identifications</b>: good leads based on height, sex and reference group. They must be confirmed with other evidence such as DNA or dental records. Go on to Part 5.</div>`:"")}
+ else $("#p4fb").innerHTML="";
+}
+function assign(k,pi){Object.keys(S.p4.match).forEach(kk=>{if(S.p4.match[kk]===pi&&+kk!==k)delete S.p4.match[kk]});S.p4.match[k]=pi;S.p4.active=null;save();renderP4();renderTabs();const d=individuals()[k];const[kind]=matchFeedback(d,pi);say(`Individual ${d.L} matched to ${PEOPLE[pi].name}. ${kind==="ok"?"Strong presumptive match.":"Probably not a match; see feedback."}`);const n=$(`[data-ind="${k}"]`);n&&n.focus()}
+(function p4events(){
+ const box=$("#panel-3");let dr=null;
+ box.addEventListener("click",e=>{const m=e.target.closest("[data-matchto]");if(m&&S.p4.active!=null){assign(S.p4.active,+m.dataset.matchto);return}
+  const u=e.target.closest("[data-unmatch]");if(u){delete S.p4.match[+u.dataset.unmatch];save();renderP4();renderTabs();return}});
+ $("#indivs").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-ind]");if(!b)return;dr={k:+b.dataset.ind,x:e.clientX,y:e.clientY,moved:false,ghost:null,id:e.pointerId,el:b}});
+ window.addEventListener("pointermove",e=>{if(!dr||e.pointerId!==dr.id)return;if(!dr.moved&&Math.hypot(e.clientX-dr.x,e.clientY-dr.y)>8){dr.moved=true;const d=individuals()[dr.k];dr.ghost=document.createElement("div");dr.ghost.className="dragghost";dr.ghost.style.background=gcol(d.L);dr.ghost.textContent=`Individual ${d.L}`;document.body.appendChild(dr.ghost);try{dr.el.setPointerCapture(e.pointerId)}catch(_){}}
+  if(dr.moved){e.preventDefault();dr.ghost.style.left=e.clientX+"px";dr.ghost.style.top=e.clientY+"px";$$(".person").forEach(p=>p.classList.remove("drop"));const t=document.elementFromPoint(e.clientX,e.clientY);const p=t&&t.closest(".person");p&&p.classList.add("drop")}},{passive:false});
+ window.addEventListener("pointerup",e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;$$(".person").forEach(p=>p.classList.remove("drop"));
+  if(d.moved){d.ghost.remove();const t=document.elementFromPoint(e.clientX,e.clientY);const p=t&&t.closest("[data-person]");if(p)assign(d.k,+p.dataset.person)}
+  else{S.p4.active=S.p4.active===d.k?null:d.k;save();renderP4();const n=$(`[data-ind="${d.k}"]`);n&&n.focus();if(S.p4.active!=null)say(`Individual ${individuals()[d.k].L} selected. Now choose Match here on a missing person card.`)}});
+ window.addEventListener("pointercancel",()=>{if(dr&&dr.ghost)dr.ghost.remove();dr=null});
+ $("#indivs").addEventListener("keydown",e=>{const b=e.target.closest("[data-ind]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const k=+b.dataset.ind;S.p4.active=S.p4.active===k?null:k;save();renderP4();$(`[data-ind="${k}"]`).focus()}});
+})();
+
+/* ================= PART 5 ================= */
+function renderP5(){
+ const inds=individuals();
+ let h=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Case report: construction site remains</h3><span class="presump">PRESUMPTIVE</span></div><p class="small muted">Built from your work in Parts 3 and 4. Identifications from height, sex and reference group are <b>presumptive</b>. They point investigators toward a person but must be confirmed with other evidence.</p>`;
+ h+=`<div class="tw"><table><thead><tr><th>Individual</th><th>Bones</th><th>Sex · Race</th><th class="num">Estimated height</th><th>Possible identity</th></tr></thead><tbody>`;
+ if(inds)inds.forEach(d=>{const m=S.p4.match[d.k];h+=`<tr><th><span class="swatch" style="background:${gcol(d.L)}"></span> ${d.L}</th><td>${d.bones.join(", ")}</td><td>${SEXW[d.sex]} · ${d.grp}</td><td class="num">${rng(d)}</td><td>${m!=null?`${PEOPLE[m].name} (${PEOPLE[m].cm.toFixed(1)} cm)${m===KEYMATCH[d.k]?"":` <span class="no-t">(recheck in Part 4)</span>`}`:`<span class="muted">not matched yet</span>`}</td></tr>`});
+ else h+=`<tr><td colspan="5" class="muted">Finish Parts 3 and 4 to fill in this report.</td></tr>`;
+ h+=`</tbody></table></div>`;
+ $("#report").innerHTML=h;syncReveals();
+}
+$("#printbtn").addEventListener("click",()=>window.print());
+
+/* ================= teacher / reset / autofill ================= */
+function applyTeacher(){document.body.classList.toggle("teacher",S.teacher);$("#teacherbtn").setAttribute("aria-pressed",S.teacher);$("#teacherbtn").textContent=S.teacher?"Teacher mode: on":"Teacher mode"}
+$("#teacherbtn").addEventListener("click",()=>{S.teacher=!S.teacher;save();applyTeacher();renderPart(S.tab);say(S.teacher?"Teacher mode on. Answer keys visible.":"Teacher mode off.")});
+$("#resetbtn").addEventListener("click",()=>{if(!confirm("Reset the whole lab? This clears your measurements, answers and matches on this device."))return;const t=S.teacher;S=fresh();S.teacher=t;try{localStorage.removeItem(KEY)}catch(e){}
+ $$("[data-save]").forEach(x=>x.value="");$$(".fb").forEach(x=>fb(x));applyTeacher();go(0,true);say("Lab reset.")});
+function autofill(){S.p3.bones.forEach((b,i)=>{const c=CASE[i];Object.assign(b,{pos:c.len,measured:true,fKey:`${c.type}|${c.grp}|${c.sex}`,fOk:true,h:f1(heightOf(c.type,c.grp,c.sex,c.len)),hOk:true,tries:1})});save();renderPart(S.tab)}
+$("#autofill").addEventListener("click",()=>{autofill();say("Bone bench filled in.")});
+
+/* ================= init ================= */
+{const m=location.hash.match(/^#part([1-5])$/);if(m)S.tab=+m[1]-1}
+applyTeacher();
+[renderP1,renderP2,renderP3,renderP4,renderP5].forEach(f=>f());
+renderTabs();
+/* sticky tab bar: publish its height for scroll-padding, and nudge focused elements out from under it */
+{const tb=$("#tabs"),setH=()=>document.documentElement.style.setProperty("--tabsH",tb.offsetHeight+"px");setH();
+ if(window.ResizeObserver)new ResizeObserver(setH).observe(tb);else addEventListener("resize",setH);
+ document.addEventListener("focusin",e=>{const el=e.target;if(tb.contains(el)||el.classList.contains("panel"))return;requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),bar=tb.getBoundingClientRect().bottom;if(r.top<bar+4&&r.bottom>0)scrollBy({top:r.top-bar-12,behavior:"auto"})})});}
+NARROW.addEventListener("change",()=>{renderCmp();renderP4()});
+addEventListener("pageshow",e=>{if(e.persisted)renderP2()});
+
+/* automated self-test (open with #selftest) */
+if(location.hash==="#selftest"){
+ const out=[];const T=(n,c)=>out.push((c?"PASS ":"FAIL ")+n);
+ S=fresh();
+ T("formulas match packet",window.__noBonesVerify.formulas);T("six heights match verified values",window.__noBonesVerify.heights);
+ out.push("heights: "+window.__noBonesVerify.values.join(", "));
+ PEOPLE.forEach(p=>out.push(`person ${p.n} ${p.cm.toFixed(1)}`));
+ go(2);
+ CASE.forEach((c,i)=>{S.p3.sel=i;renderP3();setPos(c.len+0.3);recordLen();T(`bone ${c.n} gap refused`,!S.p3.bones[i].measured);setPos(c.len-0.1);recordLen();T(`bone ${c.n} overlap refused`,!S.p3.bones[i].measured);
+  setPos(56);for(let k=0;k<Math.round((56-c.len)*10);k++)$("#mov").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft",bubbles:true}));
+  T(`bone ${c.n} reachable by arrow keys (${S.p3.bones[i].pos})`,S.p3.bones[i].pos===c.len);recordLen();T(`bone ${c.n} recorded`,S.p3.bones[i].measured);
+  const wrong=$(`#t2pick [data-f="${c.type}|${c.grp}|${c.sex==="M"?"F":"M"}"]`)||$(`#t2pick [data-f="Radius|Caucasian|M"]`);wrong.click();T(`bone ${c.n} wrong formula refused`,!S.p3.bones[i].fOk);
+  $(`#t2pick [data-f="${c.type}|${c.grp}|${c.sex}"]`).click();T(`bone ${c.n} right formula`,S.p3.bones[i].fOk);
+  const f=T2[c.type][c.grp][c.sex];$("#hIn").value=String(r1(f[0]*c.len));$("#hCheck").click();T(`bone ${c.n} no-intercept refused: ${$("#hfb").textContent.slice(0,40)}`,!S.p3.bones[i].hOk);
+  $("#hIn").value=String(EXPECTED[i]);$("#hCheck").click();T(`bone ${c.n} height ${EXPECTED[i]} accepted`,S.p3.bones[i].hOk)});
+ [[1,"A"],[2,"B"],[3,"C"],[4,"A"],[5,"B"],[6,"A"]].forEach(([n,L])=>$(`[data-g="${n}|${L}"]`).click());checkGroups();T("grouping accepted",S.p3.grpOk);
+ S.p3.min="3";S.p3.max="6";checkMM();T("min/max accepted",S.p3.mmOk);
+ go(3);assign(0,2);T("Devon for indiv A rejected",!p4AllCorrect());assign(0,3);assign(1,4);assign(2,6);T("all matches correct",p4AllCorrect());
+ T("part 3 complete",partDone(2));T("part 4 complete",partDone(3));
+ go(4);T("report rendered",$("#report").textContent.includes("Wayne Aughney"));
+ const pre=document.createElement("pre");pre.id="selftest";pre.textContent=out.join("\n");document.body.appendChild(pre);
+ try{localStorage.removeItem(KEY)}catch(e){}
+}
+})();
+</script>
+</body>
+</html>
