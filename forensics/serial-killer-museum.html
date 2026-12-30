@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow the Evidence: Serial Killers &amp; Forensic Investigation | A Virtual Museum</title>
+<style>
+:root{
+  --bg:#121318;--bg2:#1a1c23;--panel:#22252e;--panel2:#2a2e39;--line:#4a4f60;
+  --ink:#ece8df;--mute:#b3afa4;--brass:#c9a54a;--brass2:#e6c872;
+  --red:#d0675a;--green:#5fb878;--paper:#efe6d2;--paperInk:#2b2620;--wc:#c9a54a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#2a2633 0%,var(--bg) 55%) fixed;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:normal;letter-spacing:.2px}
+h1{font-size:34px;margin:0 0 6px}
+h2{font-size:26px;margin:0 0 6px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:6px 0}
+a{color:var(--brass2)}
+button,select{font-family:inherit}
+:focus-visible{outline:3px solid var(--brass2);outline-offset:2px}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:8px;top:-60px;z-index:60;background:var(--brass);color:#1b1608;padding:8px 12px;border-radius:8px;font-weight:700}
+.skip:focus{top:8px}
+/* header */
+#top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 14px;background:rgba(12,13,17,.95);border-bottom:1px solid var(--line)}
+#top .brand{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px 6px;border-radius:8px;margin-right:auto;text-align:left;min-width:0}
+#top .brand b{font-family:Georgia,serif;font-weight:normal;font-size:19px;letter-spacing:.5px}
+#top .brand small{color:var(--mute);font-size:12px;display:block;line-height:1.1}
+.nav{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer}
+.nav:hover{border-color:var(--brass)}
+.nav.on{background:var(--brass);color:#1b1608;border-color:var(--brass)}
+.nav .pill{display:inline-block;background:#00000040;border-radius:999px;padding:0 7px;margin-left:4px;font-weight:700}
+@media (max-width:600px){#top{padding:6px 8px;gap:4px}.nav{padding:5px 9px;font-size:13px}#top .brand small{display:none}}
+main{max-width:1260px;margin:0 auto;padding:14px 18px 50px}
+main:focus{outline:none}
+@media (max-width:600px){main{padding:12px 12px 40px}h1{font-size:28px}}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--brass);color:#1b1608;border:0;border-radius:9px;padding:9px 16px;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 2px 0 #7c6424;text-align:left}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--brass)}
+.btn.small{padding:6px 11px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--wc);font-weight:700}
+/* toast */
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;transition:.35s;background:#1d1f27;border:1px solid var(--brass);color:var(--ink);padding:11px 18px;border-radius:12px;z-index:50;box-shadow:0 10px 30px #0008;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* welcome */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:center;margin-top:10px}
+@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:44px;line-height:1.05}
+@media (max-width:600px){.hero h1{font-size:32px}}
+.hero .tag{color:var(--brass2);font-size:15px;letter-spacing:3px;text-transform:uppercase}
+.advisory{border-left:4px solid var(--brass);background:#1b1c22;padding:10px 14px;border-radius:8px;font-size:14.5px}
+.advisory.cn{border-left-color:#b48ad6}
+input.text,textarea,select.sel{background:#14161b;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;width:100%;min-width:0}
+input.text:focus,textarea:focus,select.sel:focus{border-color:var(--brass2);outline:2px solid var(--brass2);outline-offset:1px}
+textarea{min-height:92px;resize:vertical;font-size:15px}
+.namebox{display:flex;gap:10px}
+@media (max-width:520px){.namebox{flex-direction:column}}
+/* lobby */
+.lobby-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.floor{display:grid;grid-template-columns:1fr 1fr 1.15fr 1fr 1fr;gap:0;border:6px solid #3a3530;border-radius:14px;background:#191a1f;box-shadow:inset 0 0 0 2px #00000060,0 14px 40px #0007;overflow:hidden}
+.room{position:relative;min-height:178px;padding:12px 12px 10px;border:3px solid #3a3530;background:linear-gradient(180deg,#22242c,#1b1c22);color:var(--ink);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:background .2s;font:inherit;min-width:0}
+.room:hover,.room:focus-visible{background:linear-gradient(180deg,#2c2f39,#20222a)}
+.room .num{font-family:Georgia,serif;font-size:13px;color:var(--rc);letter-spacing:2px}
+.room .ttl{font-family:Georgia,serif;font-size:19px;line-height:1.15;padding-right:40px}
+.room .sub{font-size:13px;color:var(--mute)}
+.room .ico{width:46px;height:46px;margin-top:auto}
+.room .door{position:absolute;bottom:-3px;left:50%;width:44px;height:6px;margin-left:-22px;background:#191a1f}
+.room .st{position:absolute;right:9px;top:9px;width:42px;height:42px}
+.room .time{position:absolute;right:10px;bottom:9px;font-size:12px;color:var(--mute)}
+.rotunda{grid-column:3;grid-row:1 / span 2;border:3px solid #3a3530;background:radial-gradient(circle at 50% 40%,#2d2a22,#1b1b20 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;gap:8px}
+.rotunda h3{color:var(--brass2)}
+@media (max-width:900px){.floor{grid-template-columns:1fr 1fr}.rotunda{grid-column:1 / span 2;grid-row:auto}}
+@media (max-width:420px){.room .ttl{font-size:17px}.room{min-height:168px;padding:10px 8px}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+/* wing */
+.wing-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:2px solid var(--wc);padding-bottom:8px;margin-bottom:12px;flex-wrap:wrap}
+.wing-head h1{font-size:32px}
+.wing-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+@media (max-width:1000px){.wing-grid{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:12px;position:sticky;top:64px}
+@media (max-width:1000px){.side{position:static}}
+.plaques{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-bottom:12px}
+.plaque{background:var(--bg2);border-left:4px solid var(--wc);padding:9px 12px;border-radius:8px;font-size:15px}
+.plaque .pt{color:var(--wc);display:block;font-family:Georgia,serif;font-weight:normal;font-size:17px;margin-bottom:2px}
+.plaque ul{margin:4px 0 0 18px;padding:0}
+.ix{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--wc);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+@media (max-width:600px){.ix{padding:12px 10px}}
+.ix-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ix-title h3{margin:0}
+.hands{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;background:var(--wc);color:#14130f;padding:3px 9px;border-radius:999px;font-weight:800}
+.progress{font-size:13px;color:var(--mute)}
+.done-banner{background:#1d3326;border:1px solid var(--green);color:#c9f0d4;border-radius:9px;padding:8px 12px;margin-top:10px;font-size:14px}
+.spark{background:linear-gradient(160deg,#2f2a1c,#22252e 60%);border:1px solid var(--brass);border-radius:12px;padding:12px 14px}
+.spark h3{color:var(--brass2);display:flex;align-items:center;gap:7px;font-size:18px}
+.spark ol{margin:6px 0 8px 18px;padding:0;font-size:14.5px}
+.spark li{margin-bottom:5px}
+.terms{display:flex;flex-wrap:wrap;gap:5px}
+.term{font-size:12.5px;background:#14161b;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:#e9dcb5;cursor:pointer;text-align:left}
+.term:hover{border-color:var(--brass)}
+.note-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.note-box h3{font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.star{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer;font-size:13px}
+.star.on{color:#1b1608;background:var(--brass2);border-color:var(--brass2);font-weight:700}
+.saved{font-size:12px;color:var(--green);min-height:16px}
+.wing-nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+/* choice */
+.opt{display:block;width:100%;text-align:left;background:#191b21;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:9px 12px;margin:6px 0;font-size:15px;cursor:pointer}
+.opt:hover{border-color:var(--wc)}
+.opt.right{border-color:var(--green);background:#1b2e22}
+.opt.wrong{border-color:var(--red);background:#331d1b}
+.fb{font-size:14.5px;margin-top:6px;min-height:20px}
+.fb.ok{color:#9be3b0}.fb.no{color:#f2a99f}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg .btn{font-size:13.5px;padding:6px 11px}
+.seg .btn.right{background:#2f7a48;color:#fff;box-shadow:none}
+.seg .btn.wrong{background:#7a2f28;color:#fff;box-shadow:none}
+.sortq{background:#191b21;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.sortq.ok{border-color:var(--green)}
+.sortq .q{font-size:15px}
+.ixsec{margin:14px 0 4px;color:var(--wc);font-size:17px}
+/* myth cards */
+.myths{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.mcard{perspective:900px}
+.mface{border-radius:12px;padding:12px 14px;min-height:190px;display:flex;flex-direction:column;gap:6px}
+.mface.front{background:linear-gradient(160deg,#2a2e39,#1d1f27);border:1px solid var(--line)}
+.mface.back{background:var(--paper);color:var(--paperInk);border:1px solid #b9a77a}
+.mcard.anim .back{animation:flipIn .55s ease}
+@keyframes flipIn{from{transform:rotateY(-90deg);opacity:.3}to{transform:rotateY(0);opacity:1}}
+.mface .n{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--wc);font-weight:700}
+.mface.back .n{color:#5a4a2c}
+.mface .stmt{font-family:Georgia,serif;font-size:19px;line-height:1.25;flex:1}
+.mface.back .stmt{font-size:14px;font-style:italic;flex:none;color:#4a4032}
+.verdict{display:inline-block;font-family:Georgia,serif;font-size:22px;letter-spacing:3px;border:3px solid;padding:0 10px;border-radius:6px;transform:rotate(-3deg);align-self:flex-start}
+.verdict.myth{color:#8b2a1e;border-color:#8b2a1e}
+.verdict.truth{color:#1f5e34;border-color:#1f5e34}
+.mface.back p{font-size:14.5px;margin:2px 0}
+.mface .you{font-size:13px;font-weight:700}
+.mface .you.ok{color:#1f5e34}.mface .you.no{color:#8b2a1e}
+.mface .mbtns{display:flex;gap:8px}
+.mface .mbtns .btn{flex:1;justify-content:center}
+.scorebar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.score{font-family:Georgia,serif;font-size:24px;color:var(--brass2)}
+.except{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:8px}
+.except div{background:var(--bg2);border-top:3px solid var(--wc);border-radius:9px;padding:9px 11px;font-size:14.5px}
+.except>div>b{display:block;font-family:Georgia,serif;font-weight:normal;font-size:16px;color:#cfe0f5}
+.claims{columns:2;column-gap:20px;margin:6px 0 0 18px;padding:0;font-size:15px}
+@media (max-width:600px){.claims{columns:1}}
+/* case files */
+.files{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:-2px}
+.ftab{background:#b9ab8a;color:#1f1b15;border:0;border-radius:8px 8px 0 0;padding:7px 12px;font-weight:700;font-size:13.5px;cursor:pointer}
+.ftab.on{background:var(--paper)}
+.ftab.seen:not(.on){background:#d6c9a8}
+.ftab .ck{color:#1f5e34}
+.folder{background:var(--paper);color:var(--paperInk);border-radius:0 10px 10px 10px;padding:14px 16px;min-height:200px;font-size:15px;position:relative}
+@media (max-width:600px){.folder{padding:12px 10px}}
+.folder h3{font-family:Georgia,serif;color:#5b1d16;font-size:22px;padding-right:120px}
+@media (max-width:600px){.folder h3{padding-right:0}}
+.folder .status{position:absolute;right:14px;top:12px;border:2px solid #8b2a1e;color:#8b2a1e;padding:1px 8px;font-weight:800;letter-spacing:1px;transform:rotate(3deg);font-size:12.5px;background:#efe6d2}
+@media (max-width:600px){.folder .status{position:static;display:inline-block;margin-bottom:6px}}
+.folder .lab{font-weight:800;margin-top:10px;font-size:12.5px;letter-spacing:1px;text-transform:uppercase;color:#5e4f3a}
+.folder p{margin:3px 0}
+.folder ol{margin:4px 0 0 20px;padding:0;font-family:"Courier New",Courier,monospace;font-size:14.5px}
+.folder ol li{margin-bottom:5px}
+.fhead{display:flex;gap:12px;align-items:center}
+.fhead svg{flex:none;width:64px;height:64px}
+.chips2{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.chips2 span{font-size:12.5px;background:#2b2620;color:#f1e6c8;border-radius:999px;padding:2px 9px}
+.caution{background:#f7d9c9;border:2px solid #8b2a1e;border-radius:9px;padding:8px 11px;margin-top:10px;font-size:14.5px;color:#3a1410}
+.caution b{color:#7a1f14}
+.srccheck{background:#dbe6f3;border:2px solid #2f4f7a;border-radius:9px;padding:8px 11px;margin-top:10px;font-size:14.5px;color:#14243a}
+.projline{background:#e4dcc4;border-left:5px solid #6b5a2c;border-radius:6px;padding:7px 11px;margin-top:10px;font-size:14.5px}
+.selfcheck{background:#fff8e6;border:1px dashed #8a7444;border-radius:9px;padding:8px 11px;margin-top:10px}
+.selfcheck .opt{background:#fffdf6;color:#2b2620;border-color:#b9a77a;font-size:14.5px;padding:7px 10px;margin:5px 0}
+.selfcheck .opt.right{background:#d8eedd;border-color:#2f7a48}
+.selfcheck .opt.wrong{background:#f6d6d1;border-color:#a8392c}
+.selfcheck .fb.ok{color:#1f5e34}.selfcheck .fb.no{color:#8b2a1e}
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:8px}
+.tool{background:#191b21;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tool.ok{border-color:var(--green)}
+.tool.bad{border-color:var(--red)}
+.tool .tag{font-size:11.5px;letter-spacing:1.5px;color:var(--wc);font-weight:800;text-transform:uppercase}
+.tool p{font-size:14.5px;margin:4px 0 6px}
+.toolbox{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.toolbox span{font-size:12.5px;border:1px solid var(--wc);color:#c8efe9;border-radius:999px;padding:2px 9px}
+.timeline-mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.timeline-mini div{flex:1 1 140px;background:var(--bg2);border-radius:9px;padding:8px 10px;border-top:3px solid var(--wc);font-size:14px}
+.timeline-mini b{display:block;color:var(--wc);font-family:Georgia,serif;font-weight:normal;font-size:18px}
+/* memorial */
+.memorial{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;background:#0e0f13;border-radius:10px;padding:14px;border:1px solid #2b2d35}
+.candle{background:linear-gradient(180deg,#1b1c22,#15161b);border:1px solid #4a4c57;border-radius:10px;color:var(--ink);padding:10px 10px 12px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:190px;font:inherit}
+.candle:hover{border-color:var(--wc)}
+.candle.lit{border-color:#8a7436;background:radial-gradient(circle at 50% 18%,#3a3020 0,#1b1c22 55%)}
+.candle .nm{font-family:Georgia,serif;font-size:17px;line-height:1.15}
+.candle .meta{font-size:12.5px;color:var(--mute)}
+.candle .mem{font-size:13.5px;line-height:1.35;color:#efe8d6;margin-top:4px}
+.flame{transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1,1)}40%{transform:scale(.92,1.06)}70%{transform:scale(1.05,.95)}}
+.helpers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:8px}
+.helpers div{background:var(--bg2);border-left:4px solid var(--green);border-radius:8px;padding:8px 11px;font-size:14.5px}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+/* passport */
+.passport{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;background:#1f2a3a;border:2px solid #3d4f6b;border-radius:16px;padding:18px}
+@media (max-width:800px){.passport{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:10px}}
+.pslot{background:#f1ead8;color:#2b2620;border-radius:10px;padding:10px;text-align:center;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:none;cursor:pointer;font:inherit}
+.pslot svg{width:110px;height:110px;max-width:100%}
+.pslot small{font-size:12px;color:#5e4f3a}
+/* notebook */
+.nb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.nb .note-box textarea{min-height:80px}
+/* desk / worksheet */
+.ws-sec{margin-top:16px;border:1px solid var(--line);border-top:3px solid var(--wc);border-radius:12px;background:var(--panel);padding:10px 14px}
+.ws-sec h2{font-size:21px;color:var(--wc);margin:2px 0}
+.ws-head,.ws-row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.5fr) minmax(0,.95fr);gap:10px}
+.ws-head{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);font-weight:700;padding:6px 0;border-bottom:1px solid var(--line)}
+.ws-row{padding:10px 0;border-bottom:1px solid #33374a;align-items:start}
+.ws-row:last-child{border-bottom:0}
+.ws-row .q{font-size:15px}
+.ws-row .q .hint{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
+.ws-row.rec{background:#2a2617;border-radius:9px;padding:10px;border:1px dashed var(--brass)}
+.ws-row textarea{min-height:64px;font-size:14.5px}
+.ws-row .lbl2{display:none;font-size:12px;color:var(--mute);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+@media (max-width:800px){.ws-head{display:none}.ws-row{grid-template-columns:minmax(0,1fr)}.ws-row .lbl2{display:block}}
+.checklist{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px}
+.checklist label{display:flex;gap:9px;align-items:flex-start;background:#191b21;border:1px solid var(--line);border-radius:9px;padding:8px 10px;cursor:pointer;font-size:14.5px}
+.checklist input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--brass)}
+.due{display:inline-block;background:#3a1e1a;border:2px solid var(--red);color:#ffd9d2;border-radius:9px;padding:6px 12px;font-weight:700}
+.tips{margin:4px 0 0 20px;padding:0}
+.tips li{margin-bottom:4px}
+/* quiz */
+.quiz{max-width:780px;margin:0 auto}
+.qbar{display:flex;gap:4px;margin:8px 0 14px}
+.qbar i{flex:1;height:7px;border-radius:4px;background:#3a3e4b}
+.qbar i.r{background:var(--green)}.qbar i.w{background:var(--red)}.qbar i.c{background:var(--brass)}
+/* certificate */
+.cert{max-width:900px;margin:10px auto;background:var(--paper);color:var(--paperInk);border-radius:6px;padding:30px 44px;position:relative;box-shadow:0 14px 40px #0009;border:12px double #9a7b2f;font-family:Georgia,"Times New Roman",serif;text-align:center}
+@media (max-width:600px){.cert{padding:18px 12px;border-width:8px}.cert .nm{font-size:28px!important;padding:0 8px 4px!important}.cert ul{grid-template-columns:1fr!important}.cert .seal{display:none}.cert .foot{padding-right:0!important;flex-direction:column}}
+.cert h1{font-size:32px;color:#4a3410;margin:4px 0}
+.cert .nm{font-size:40px;border-bottom:2px solid #9a7b2f;display:inline-block;padding:0 30px 4px;margin:8px 0;color:#1d1a15;max-width:100%;overflow-wrap:anywhere}
+.cert .lbl{font-family:Arial,sans-serif;font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:#6b5636}
+.cert .focus{font-size:20px;font-style:italic;margin:4px 0 10px}
+.cert ul{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;text-align:left;font-family:Arial,sans-serif;font-size:13.5px}
+.cert .seal{position:absolute;right:26px;bottom:20px;width:110px;height:110px}
+.cert .foot{padding-right:120px;display:flex;justify-content:space-between;font-family:Arial,sans-serif;font-size:12.5px;margin-top:16px;color:#4d3e27;text-align:left;gap:12px}
+/* teacher */
+.tn table{border-collapse:collapse;width:100%;font-size:14.5px}
+.tn td,.tn th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tn th{color:var(--brass2);font-weight:600}
+.tn h3{color:var(--brass2);margin-top:14px}
+.tn ul{margin:4px 0 8px 20px;padding:0}
+.tn li{margin-bottom:3px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+kbd{background:#2c2f39;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* print */
+#printArea{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff!important;color:#000}
+  #top,main,#toast,.skip{display:none!important}
+  #printArea{display:block!important;color:#000;font-family:Arial,sans-serif}
+  #printArea .cert{box-shadow:none;margin:0 auto;padding:18px 30px;border-width:8px;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea .cert h1{font-size:28px}#printArea .cert .nm{font-size:32px}#printArea .cert .seal{width:90px;height:90px;right:16px;bottom:14px}
+  #printArea h1{font-family:Georgia,serif;font-size:22px;margin:0 0 4px}
+  #printArea h2{font-family:Georgia,serif;margin:14px 0 4px;font-size:17px}
+  #printArea pre{white-space:pre-wrap;font-family:Arial,sans-serif;font-size:12px;border:1px solid #999;padding:6px 8px;border-radius:4px;min-height:34px;margin:2px 0}
+  #printArea table{border-collapse:collapse;width:100%;font-size:11.5px;page-break-inside:auto}
+  #printArea th,#printArea td{border:1px solid #777;padding:5px 6px;vertical-align:top;text-align:left}
+  #printArea tr{page-break-inside:avoid}
+  #printArea td.blank{height:46px}
+  #printArea th{background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<a href="#main" class="skip" id="skipLink">Skip to content</a>
+<header id="top">
+  <button class="brand" data-go="lobby" aria-label="Museum map (home)">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12 16 4l13 8z" fill="#c9a54a"/><rect x="5" y="13" width="22" height="2" fill="#c9a54a"/><g fill="#e6c872"><rect x="7" y="16" width="3" height="10"/><rect x="14.5" y="16" width="3" height="10"/><rect x="22" y="16" width="3" height="10"/></g><rect x="4" y="27" width="24" height="2.5" fill="#c9a54a"/></svg>
+    <span><b>FOLLOW THE EVIDENCE</b><small>Serial Killers &amp; Forensic Investigation · A Virtual Museum</small></span>
+  </button>
+  <nav aria-label="Museum sections" class="row" style="gap:6px">
+  <button class="nav" data-go="lobby">Museum Map</button>
+  <button class="nav" data-go="passport">Passport <span class="pill" id="stampCount">0/7</span></button>
+  <button class="nav" data-go="notebook">Field Notebook</button>
+  <button class="nav" data-go="desk">Planning Desk</button>
+  <button class="nav" data-go="teacher">Teacher Notes</button>
+  </nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="printArea"></div>
+<script>
+"use strict";
+/* ================= State ================= */
+const KEY='skMuseum.v1';
+/* Edit this one line if the due date changes. */
+const DUE='Friday Jan 14th';
+function defState(){return {name:'',stamps:{},visited:{},stars:{},notes:{},prog:{},quiz:null,started:false,ws:{subject:'',other:'',partner:'',rows:{}},check:{}};}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return defState();const d=defState();const m=Object.assign(d,s);m.ws=Object.assign(defState().ws,s.ws||{});m.ws.rows=m.ws.rows||{};return m;}catch(e){return defState();}}
+let S=load();
+let saveTimer=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(save,250);}
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function P(id){if(!S.prog[id])S.prog[id]={};return S.prog[id];}
+function toast(msg){const t=$('#toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
+function say(msg){const l=$('#live');l.textContent='';setTimeout(()=>{l.textContent=msg;},30);}
+
+/* ================= Icons (inline SVG) ================= */
+const ICON={
+ door:c=>`<svg viewBox="0 0 48 48" class="ico" aria-hidden="true"><path d="M8 44V20a16 16 0 0 1 32 0v24z" fill="#2a2620" stroke="${c}" stroke-width="2.5"/><path d="M15 44V22a9 9 0 0 1 18 0v22z" fill="#0d0e12"/><rect x="4" y="43" width="40" height="3" fill="${c}"/><circle cx="24" cy="12" r="2.5" fill="${c}"/></svg>`,
+ cards:c=>`<svg viewBox="0 0 48 48" class="ico" aria-hidden="true"><rect x="5" y="9" width="22" height="30" rx="3" fill="#2a2e39" stroke="${c}" stroke-width="2" transform="rotate(-8 16 24)"/><text x="15" y="30" font-family="Georgia" font-size="16" fill="${c}" text-anchor="middle" transform="rotate(-8 16 24)">?</text><rect x="21" y="9" width="22" height="30" rx="3" fill="#efe6d2" stroke="${c}" stroke-width="2" transform="rotate(8 32 24)"/><text x="33" y="30" font-family="Georgia" font-size="14" fill="#8b2a1e" text-anchor="middle" transform="rotate(8 32 24)">✓</text></svg>`,
+ folder:c=>`<svg viewBox="0 0 48 48" class="ico" aria-hidden="true"><path d="M5 12h14l4 4h20v24H5z" fill="#efe6d2"/><path d="M5 18h38v22H5z" fill="#d8caa8"/><circle cx="22" cy="28" r="6" fill="none" stroke="${c}" stroke-width="2.5"/><path d="M26.5 32.5 33 39" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`,
+ dna:c=>`<svg viewBox="0 0 48 48" class="ico" aria-hidden="true"><path d="M16 4c0 10 16 10 16 20S16 34 16 44" fill="none" stroke="${c}" stroke-width="3"/><path d="M32 4c0 10-16 10-16 20s16 10 16 20" fill="none" stroke="#e6c872" stroke-width="3"/><g stroke="#aaa69b" stroke-width="2"><path d="M18 9h12M21 14h6M21 34h6M18 39h12M17 24h14"/></g></svg>`,
+ candle:c=>`<svg viewBox="0 0 48 48" class="ico" aria-hidden="true"><ellipse cx="24" cy="44" rx="14" ry="3" fill="#00000060"/><rect x="18" y="20" width="12" height="23" rx="2" fill="#efe6d2"/><path d="M24 7c4 5 5 8 0 12-5-4-4-7 0-12z" fill="${c}"/><rect x="23.3" y="17" width="1.4" height="4" fill="#333"/></svg>`,
+ check:c=>`<svg viewBox="0 0 48 48" class="ico" aria-hidden="true"><rect x="9" y="7" width="30" height="37" rx="3" fill="#efe6d2"/><rect x="17" y="4" width="14" height="6" rx="2" fill="${c}"/><g stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"><path d="M14 19l3 3 5-6M14 29l3 3 5-6M14 39l3 3"/></g><g stroke="#8a7a5c" stroke-width="2"><path d="M26 20h9M26 30h9M26 40h9"/></g></svg>`,
+ desk:c=>`<svg viewBox="0 0 48 48" class="ico" aria-hidden="true"><rect x="4" y="30" width="40" height="5" fill="#6b4a2b"/><rect x="8" y="35" width="4" height="10" fill="#6b4a2b"/><rect x="36" y="35" width="4" height="10" fill="#6b4a2b"/><rect x="11" y="10" width="20" height="20" fill="#efe6d2" transform="rotate(-6 21 20)"/><g stroke="#8a7a5c" stroke-width="1.5"><path d="M14 16h13M14 20h13M14 24h9" transform="rotate(-6 21 20)"/></g><path d="M30 28 40 8l3 1.5-10 20z" fill="${c}"/></svg>`,
+ ribbon:c=>`<svg viewBox="0 0 48 48" class="ico" aria-hidden="true"><path d="M16 26 10 44l7-3 4 6 5-17zM32 26l6 18-7-3-4 6-5-17z" fill="#8b2a1e"/><circle cx="24" cy="20" r="14" fill="${c}"/><circle cx="24" cy="20" r="9" fill="none" stroke="#fff8e0" stroke-width="2" stroke-dasharray="2 2"/></svg>`,
+ bulb:`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#e6c872"/><rect x="8.5" y="19" width="7" height="2" rx="1" fill="#e6c872"/></svg>`
+};
+/* evidence illustrations for case files */
+const EVI={
+ car:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="10" fill="#2b2620"/><path d="M10 40c0-10 8-18 22-18s22 8 22 18z" fill="#c9a54a"/><path d="M20 30c3-4 7-6 12-6s9 2 12 6z" fill="#9fc3d9"/><rect x="8" y="38" width="48" height="6" rx="3" fill="#a8893a"/><circle cx="20" cy="45" r="5" fill="#111" stroke="#ddd" stroke-width="2"/><circle cx="44" cy="45" r="5" fill="#111" stroke="#ddd" stroke-width="2"/><text x="32" y="59" font-size="7" font-family="Arial" fill="#efe6d2" text-anchor="middle">TRAFFIC STOP</text></svg>`,
+ cuff:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="10" fill="#2b2620"/><circle cx="22" cy="30" r="10" fill="none" stroke="#c7ccd6" stroke-width="4"/><circle cx="42" cy="30" r="10" fill="none" stroke="#c7ccd6" stroke-width="4" stroke-dasharray="40 30"/><path d="M30 30h4" stroke="#c7ccd6" stroke-width="3"/><text x="32" y="56" font-size="7" font-family="Arial" fill="#efe6d2" text-anchor="middle">SURVIVOR ESCAPED</text></svg>`,
+ receipt:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="10" fill="#2b2620"/><path d="M18 8h28v40l-4-3-4 3-4-3-4 3-4-3-4 3-4-3z" fill="#f4ecd8"/><g stroke="#8a7a5c" stroke-width="2"><path d="M22 16h20M22 22h14M22 28h20M22 34h10"/></g><text x="32" y="59" font-size="7" font-family="Arial" fill="#efe6d2" text-anchor="middle">PHOTO RECEIPT</text></svg>`,
+ tube:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="10" fill="#2b2620"/><rect x="18" y="8" width="10" height="36" rx="5" fill="#dfe8ef"/><rect x="18" y="26" width="10" height="18" rx="5" fill="#b85c5c"/><rect x="36" y="8" width="10" height="36" rx="5" fill="#dfe8ef"/><rect x="36" y="26" width="10" height="18" rx="5" fill="#b85c5c"/><text x="23" y="21" font-size="9" font-family="Arial" font-weight="bold" fill="#2b2620" text-anchor="middle">A</text><text x="41" y="21" font-size="8" font-family="Arial" font-weight="bold" fill="#2b2620" text-anchor="middle">AB</text><text x="32" y="58" font-size="7" font-family="Arial" fill="#efe6d2" text-anchor="middle">BLOOD TYPING</text></svg>`,
+ envelope:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="10" fill="#2b2620"/><rect x="8" y="16" width="48" height="30" fill="#f4ecd8"/><path d="M8 16l24 16 24-16" fill="none" stroke="#8a7a5c" stroke-width="2"/><rect x="11" y="19" width="22" height="7" fill="none" stroke="#2f4f7a" stroke-width="1.2"/><text x="22" y="24.5" font-size="4.3" font-family="Arial" font-weight="bold" fill="#2f4f7a" text-anchor="middle">N.Y.P.C.B.A.</text><text x="32" y="57" font-size="7" font-family="Arial" fill="#efe6d2" text-anchor="middle">STATIONERY</text></svg>`,
+ fiber:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="10" fill="#2b2620"/><circle cx="32" cy="28" r="20" fill="#14302d" stroke="#6fc9bd" stroke-width="2"/><path d="M32 13c5 0 6 7 4 11 4-2 11-1 10 5s-8 5-11 2c1 4-1 11-6 10s-5-8-2-11c-4 2-10 0-9-5s8-5 11-2c-2-4-2-10 3-10z" fill="#d98b3c" stroke="#ffd2a8" stroke-width="1.2"/><text x="32" y="58" font-size="7" font-family="Arial" fill="#efe6d2" text-anchor="middle">TRILOBAL FIBER</text></svg>`,
+ tree:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="10" fill="#2b2620"/><g stroke="#c9a54a" stroke-width="2" fill="none"><path d="M32 14v8M16 22h32M16 22v8M48 22v8M10 30h12M42 30h12M10 30v6M22 30v6M42 30v6M54 30v6"/></g><g fill="#efe6d2"><circle cx="32" cy="11" r="4"/><circle cx="10" cy="39" r="3.5"/><circle cx="22" cy="39" r="3.5"/><circle cx="42" cy="39" r="3.5"/></g><circle cx="54" cy="39" r="4" fill="#d0675a"/><text x="32" y="57" font-size="7" font-family="Arial" fill="#efe6d2" text-anchor="middle">FAMILY TREE + DNA</text></svg>`
+};
+function stampSVG(w,on,date){
+  const c=on?w.wc:'#8f8572';
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(${on?(-8+w.n*3):0} 60 60)" opacity="${on?1:.75}">
+  <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="${on?5:2}" ${on?'':'stroke-dasharray="6 5"'}/>
+  <circle cx="60" cy="60" r="44" fill="none" stroke="${c}" stroke-width="1.5"/>
+  <g transform="translate(36 30)">${ICON[w.icon](c).replace('class="ico"','width="48" height="48"')}</g>
+  <text x="60" y="94" text-anchor="middle" font-family="Georgia" font-size="11" fill="${c}">${on?'VISITED':'ROOM '+w.n}</text>
+  ${on?`<text x="60" y="106" text-anchor="middle" font-family="Arial" font-size="8" fill="${c}">${esc(date||'')}</text>`:''}
+  </g></svg>`;
+}
+
+/* ================= Rooms ================= */
+const WINGS=[
+ {id:'entrance',n:1,title:'The Entrance',sub:'What Is a Serial Killer?',wc:'#c9a54a',min:5,icon:'door',
+  sparks:['How does the FBI define serial murder, and why do some researchers use a different number?','How is serial murder different from mass murder and spree murder?','Which motive types fit your killer, and do they overlap?'],
+  terms:['FBI Serial Murder Multi-Disciplinary Perspectives for Investigators','serial vs mass vs spree murder definitions','visionary mission-oriented hedonistic power/control serial killer types'],
+  part1:'Part 1, Q1–Q3 (general profile, types, how a profile changes by type)'},
+ {id:'myths',n:2,title:'Myth or Truth',sub:'Gallery of Claims',wc:'#7fa7e6',min:6,icon:'cards',
+  sparks:['Which "typical profile" claims hold up, and which are stereotypes?','What do researchers say about the childhoods of serial killers? Is a pattern the same as a cause?','Does your killer fit the stereotype, or is he or she an exception?'],
+  terms:['FBI serial murder myths and misconceptions','serial killer typical profile stereotype research','serial killers comfort zone geographic area'],
+  part1:'Part 1, Q1 (general profile), Q4 (typical childhood), Q7 (biological and environmental factors)'},
+ {id:'cases',n:3,title:'Case Gallery',sub:'How They Were Caught',wc:'#e07a6c',min:10,icon:'folder',
+  sparks:['What single break led to your killer\'s identification: a witness, a survivor, a traffic stop, or lab evidence?','Which evidence in your case would hold up today, and which would be questioned?','Where do your sources disagree (numbers, dates, evidence)? How will you show that in your slides?'],
+  terms:['FBI famous cases serial killers','bite mark analysis PCAST 2016','Wayne Williams fiber evidence trial','Golden State Killer GEDmatch 2018'],
+  part1:'Parts 2–3 (your killer) and the "How were they caught?" research angle'},
+ {id:'science',n:4,title:'The Science of Catching Them',sub:'Profiling, Databases & DNA',wc:'#3fb6a8',min:6,icon:'dna',
+  sparks:['What do criminologists use to build a profile, and what are its limits?','How do ViCAP and CODIS help link crimes across cities and states?','Should police be able to search genealogy websites? What about relatives\' privacy?'],
+  terms:['FBI ViCAP Violent Criminal Apprehension Program','CODIS NDIS DNA Identification Act 1994','investigative genetic genealogy privacy','organized disorganized offender criticism'],
+  part1:'Part 1, Q3 and Q8 (what criminologists use to build a profile)'},
+ {id:'memorial',n:5,title:'In Memoriam',sub:'The Victims',wc:'#d9b55a',min:4,icon:'candle',
+  sparks:['Who were the victims in your case as people? What do sources say about their lives?','How were families and communities affected, and what have they asked for since?','How will your slides honor victims without sensational detail?'],
+  terms:['how to write about crime victims respectfully','unidentified victims forensic identification','Atlanta child murders families review'],
+  part1:'Every part: writing respectfully about real people'},
+ {id:'challenge',n:6,title:'Curator\'s Challenge',sub:'Exit Quiz',wc:'#b48ad6',min:6,icon:'check',route:'quiz'},
+ {id:'desk',n:7,title:'Project Planning Desk',sub:'Worksheet, Checklist & Certificate',wc:'#8fbf5a',min:6,icon:'desk',route:'desk'}
+];
+const W=id=>WINGS.find(w=>w.id===id);
+const ROOMS=WINGS.filter(w=>!w.route);
+const routeOf=w=>w.route||('wing/'+w.id);
+</script>
+<script>
+"use strict";
+/* ================= Room content ================= */
+const WR={};
+const pl=(arr)=>`<div class="plaques">${arr.map(([b,t])=>`<div class="plaque"><b class="pt">${b}</b>${t}</div>`).join('')}</div>`;
+function ixBox(title,prog,inner,done){
+  return `<div class="ix-title"><h3>${title}</h3><span class="row"><span class="hands">Hands-on</span><span class="progress">${prog}</span></span></div>${inner}${done?`<div class="done-banner" role="status">✓ Exhibit complete. Your passport is stamped! Jot a note on the right, then head to the next room.</div>`:''}`;
+}
+function segBtns(act,i,opts,pick,ans){
+  return `<div class="seg" role="group">${opts.map((o,j)=>`<button class="btn ghost ${pick===j?(j===ans?'right':'wrong'):''}" data-act="${act}" data-arg="${i}:${j}" aria-pressed="${pick===j}">${esc(o)}</button>`).join('')}</div>`;
+}
+
+/* ---------- 1 ENTRANCE ---------- */
+const SORT=[
+ {sec:'A. Serial, mass, or spree?',opts:['Serial','Mass','Spree'],items:[
+  {q:'One offender. Two victims, killed in separate events months apart.',a:0,why:'Separate events by the same offender fits the FBI\'s 2008 definition of serial murder ("two or more victims ... in separate events").'},
+  {q:'Several victims are killed in a single event at one location.',a:1,why:'Mass murder: multiple victims in one event, usually one place.'},
+  {q:'Victims are killed at several locations during one continuous event, with no break in between.',a:2,why:'Spree murder: several locations, one continuous event. Serial murder has separate events.'},
+  {q:'One offender. Four victims over three years, each in a separate event.',a:0,why:'Separate events over time = serial. This meets both the FBI "two or more" definition and the "three or more" baseline some researchers use.'}]},
+ {sec:'B. Which motive type?',opts:['Visionary','Mission-oriented','Hedonistic','Power/control'],items:[
+  {q:'The offender says voices or visions told them to act.',a:0,why:'Visionary: driven by delusions or hallucinations.'},
+  {q:'The offender believes they are "ridding the world" of a group of people they judge to be unworthy.',a:1,why:'Mission-oriented: a self-appointed "mission" against a group.'},
+  {q:'The offender is driven by thrill-seeking or personal gain.',a:2,why:'Hedonistic: pleasure, thrill, or profit. Remember: motives can overlap.'},
+  {q:'The offender\'s main goal is to dominate and control another person.',a:3,why:'Power/control: the need to have total control over a victim.'}]},
+ {sec:'C. Which personality type (from the class slides)?',opts:['Psychotic','Neurotic','Psychopathic (antisocial)'],items:[
+  {q:'Delusions and hallucinations; bizarre behavior, a disorganized lifestyle, social withdrawal, fragmented thoughts.',a:0,why:'Psychotic personality: loses touch with reality.'},
+  {q:'Anxiety and strong emotional reactions to stress, but still in contact with reality.',a:1,why:'Neurotic personality: a functional disorder; the person keeps contact with reality.'},
+  {q:'Manipulative, easily frustrated, poor relationships, fakes emotion, "wears a mask of sanity."',a:2,why:'Antisocial personality, listed under psychopathic personality types in the class slides.'}]}
+];
+const SORT_ALL=[];SORT.forEach((s,si)=>s.items.forEach((it,ii)=>SORT_ALL.push({k:si+'-'+ii,sec:si,...it})));
+WR.entrance={
+ intro:`<div class="advisory cn" style="margin-bottom:12px"><b>Content note.</b> This museum is about real people who were killed and the investigations that followed. It is written for a high-school forensics class and is <b>not graphic</b>: no images of victims, offenders, or crime scenes, and no descriptions of how anyone was hurt. If something is upsetting, it is okay to pause, skip ahead to Room 4 (the science), or talk to your teacher.</div>`+
+ pl([['The FBI definition (2008)','After a 2005 symposium of 135 experts, the FBI defined serial murder as <i>"the unlawful killing of two or more victims by the same offender(s), in separate events."</i>'],
+  ['Definitions vary','Many researchers use <b>three or more</b> murders as the baseline. When you write your Part 1 answers, say which definition you are using.'],
+  ['A recent term','"Serial killer" seems to have come into use in law enforcement in the 1970s, and more widely in the 1980s–1990s.'],
+  ['Serial vs. mass vs. spree','<b>Serial:</b> separate events over time.<br><b>Mass:</b> several victims in one event, usually one place.<br><b>Spree:</b> several places in one continuous event, with no break.'],
+  ['Four motive types','<b>Visionary</b> (delusions or "voices"), <b>mission-oriented</b> (targets a group), <b>hedonistic</b> (thrill or gain), <b>power/control</b>. Real cases often <b>overlap</b> more than one type.'],
+  ['Personality types (class slides)','<b>Psychotic:</b> delusions, hallucinations, disorganized life.<br><b>Neurotic:</b> anxiety, phobias, obsessions; still in touch with reality.<br><b>Psychopathic:</b> includes paranoid, narcissistic, and antisocial personality disorders.']]),
+ ix(){const p=P('entrance');p.a=p.a||{};const ok=SORT_ALL.filter(x=>p.a[x.k]===x.a).length;
+  return ixBox('Sort the Case',`${ok}/${SORT_ALL.length} correct`,
+   `<p class="muted small" style="margin:0">Each description is invented for practice; none describes a real case. Choose an answer. You can change wrong answers.</p>`+
+   SORT.map((s,si)=>`<h4 class="ixsec serif">${s.sec}</h4>`+s.items.map((it,ii)=>{const k=si+'-'+ii,pick=p.a[k];return `<div class="sortq ${pick===it.a?'ok':''}"><div class="q">${esc(it.q)}</div>${segBtns('sort',k,s.opts,pick,it.a)}<div class="fb ${pick==null?'':(pick===it.a?'ok':'no')}">${pick==null?'':(pick===it.a?'✓ '+esc(it.why):'Not quite. Look at the plaques above and try again.')}</div></div>`;}).join('')).join(''),ok===SORT_ALL.length);},
+ done(){const p=P('entrance');return SORT_ALL.every(x=>(p.a||{})[x.k]===x.a);}
+};
+
+/* ---------- 2 MYTH OR TRUTH ---------- */
+const MYTHS=[
+ {s:'Serial killers are all dysfunctional loners.',a:'myth',why:'Most serial killers can hide in plain sight because they look just like everyone else, with jobs, nice homes and families.'},
+ {s:'Serial killers are all white males.',a:'myth',why:'The racial make-up of known serial killers generally matches the racial make-up of the overall U.S. population. See the "Exceptions" panel below for examples from the class slides.'},
+ {s:'Serial killers have had bad childhood experiences.',a:'truth',why:'Per the answer key: some studies found that most serial killers had bad childhood experiences. Many were alone, had to fend for themselves, and took charge early; the key says they were typically abandoned by their fathers and raised by domineering mothers.',note:'Think like a scientist: a pattern found in studies is not a cause. Most people with hard childhoods never hurt anyone.'},
+ {s:'Serial killers are only motivated by getting attention.',a:'myth',why:'Some are motivated by attention, but many have other motives, including anger, thrill-seeking, financial gain and sex.'},
+ {s:'All serial murderers travel and operate interstate.',a:'myth',why:'Most operate within a "comfort zone," a definite geographic area. Very few travel between states. Those who do usually have a traveling lifestyle, which gives them many comfort zones.'},
+ {s:'Serial killers have high average IQs.',a:'truth',why:'Per the answer key: true, but they still do poorly in school and work. The key also notes that most test from borderline to above-average intelligence.',note:'The "evil genius" serial killer is mostly a Hollywood invention, according to the FBI report quoted in the key.'},
+ {s:'Serial killers cannot stop killing.',a:'myth',why:'Sometimes circumstances change in an offender\'s life and they stop before being caught. The FBI report lists changes such as more participation in family activities and other diversions.'},
+ {s:'All serial killers are insane.',a:'myth',why:'As a group they may have a variety of personality disorders, but very few are found legally insane when they go to trial.',note:'"Insane" is a legal term decided in court, not a diagnosis. That matters for Parts 2–3, Q4 and Q7.'},
+ {s:'There have been more serial killers in the western part of the United States.',a:'truth',why:'Per the answer key: more serial killers have been found in the western U.S., such as California and Washington. Based on reported cases, the United States is the leading country for serial killers.'},
+ {s:'Serial killers want to get caught.',a:'myth',why:'As offenders gain experience, they gain confidence and come to feel they will never be identified. Growing confidence leads to shortcuts and mistakes, and those mistakes help law enforcement identify them. It is not that they want to get caught; they feel they cannot get caught.'}
+];
+let mythAnim=null;
+WR.myths={
+ intro:pl([['How this gallery works','Ten claims from your teacher\'s "Myth or Truth" sheet. Decide <b>Myth</b> or <b>Truth</b>, and the card flips to show the answer key. Your first answer counts toward your score.'],
+  ['Where the answers come from','The verdicts come from the class answer key, which draws on an FBI report written by law-enforcement, academic and mental-health experts.'],
+  ['Stereotype vs. data','TV and movies shape what people "know" about serial killers. Forensic scientists check claims against data. That is your job in Part 1.']]),
+ ix(){const p=P('myths');p.g=p.g||{};const n=Object.keys(p.g).length,sc=MYTHS.filter((m,i)=>p.g[i]===m.a).length;const an=mythAnim;mythAnim=null;
+  const cards=MYTHS.map((m,i)=>{const g=p.g[i];
+   if(g==null)return `<div class="mcard"><div class="mface front"><span class="n">Claim ${i+1} of 10</span><div class="stmt" id="ms-${i}">"${esc(m.s)}"</div><div class="mbtns"><button class="btn" data-act="myth" data-arg="${i}:myth" aria-describedby="ms-${i}">Myth</button><button class="btn" data-act="myth" data-arg="${i}:truth" aria-describedby="ms-${i}">Truth</button></div></div></div>`;
+   const right=g===m.a;
+   return `<div class="mcard ${an===i?'anim':''}"><div class="mface back" id="mb-${i}" tabindex="-1" role="group" aria-label="Claim ${i+1} answer"><span class="n">Claim ${i+1} · answer key</span><div class="stmt">"${esc(m.s)}"</div><span class="verdict ${m.a}">${m.a==='myth'?'MYTH':'TRUTH'}</span><span class="you ${right?'ok':'no'}">${right?'✓ You said '+(g==='myth'?'Myth':'Truth')+'. Correct.':'✗ You said '+(g==='myth'?'Myth':'Truth')+'.'}</span><p>${esc(m.why)}</p>${m.note?`<p><i>${esc(m.note)}</i></p>`:''}</div></div>`;}).join('');
+  const exc=`<h3 style="margin-top:18px">The "Typical" Profile: Stereotype or Fact?</h3>
+   <p class="small muted" style="margin:2px 0">Commonly claimed traits, from the class slides:</p>
+   <ul class="claims"><li>Caucasian male</li><li>Between the ages of 18 and 32</li><li>Evidence of child abuse</li><li>Chronic bedwetting beyond age 10</li><li>Abusive toward animals</li><li>A history of arson</li></ul>
+   <p><b>No single profile fits every serial killer.</b> The class slides list these exceptions:</p>
+   <div class="except"><div><b>Not all are white</b>Wayne Williams (convicted in the Atlanta case; see Room 3) and Cleophus Prince Jr. are African American.</div><div><b>Not all are men</b>Women have been serial killers, for example Aileen Wuornos and Genene Jones.</div><div><b>Not all are 18–32</b>Joseph Ball was about forty at the time of his crimes, outside the "typical" age range.</div><div><b>Not all work alone</b>The "Hillside Stranglers" case involved two offenders working as a pair.</div></div>`;
+  return ixBox('Flip the Claims',`${n}/10 answered${n?` · score ${sc}/${n}`:''}`,
+   `<div class="scorebar"><span class="score" aria-live="polite">Score: ${sc} / ${n}</span><span class="muted small">${n===10?(sc>=8?'Sharp eye: you can tell a stereotype from the data.':'Read the backs of the cards you missed. These are good Part 1 notes.'):'Answer all 10 to earn the stamp.'}</span></div><div class="myths">${cards}</div>${exc}`,n===10);},
+ done(){return Object.keys(P('myths').g||{}).length===10;}
+};
+
+/* ---------- 3 CASE GALLERY ---------- */
+const CASES=[
+ {id:'bundy',tab:'Ted Bundy',h:'Theodore "Ted" Bundy',st:'EXECUTED 1989',ev:'car',
+  bg:'The class slides describe him as a bright person who was shy and teased as a child. Witnesses in 1974 remembered a young man who appeared to need help, on crutches or with an arm in a sling.',
+  span:'Crimes in this exhibit: 1974 to 1978. He eventually confessed to about 30 murders (the FBI says "more than two dozen"; the class slides say 28). <b>Sources differ, so cite yours.</b>',
+  caught:['1974, Washington State: young women disappeared. Witnesses described a Volkswagen Beetle and a young man on crutches or with an arm in a sling.',
+   'A composite sketch ran in newspapers and on TV. His girlfriend Elizabeth Kloepfer, writer Ann Rule, and others reported him as a possible suspect, but detectives were receiving up to 200 tips a day. (The class slides: "Police filed and forgot about the report.")',
+   'August 1975, Utah: arrested after a traffic stop. Officers found suspicious items in his VW, including handcuffs and a ski mask.',
+   'February 1976: convicted of kidnapping Carol DaRonch, who had escaped from him.',
+   '1977: escaped from custody twice in Colorado (June and December 31).',
+   'January 15, 1978 (night of January 14): attack at the Chi Omega sorority house at Florida State University. Two women were killed.',
+   'February 10, 1978: added to the FBI\'s Ten Most Wanted list.',
+   'February 15, 1978, Pensacola, Florida: an officer stopped a stolen VW. An FBI flyer helped identify the driver as Bundy.',
+   'June 1979, Miami (moved from Tallahassee): the Chi Omega trial. Forensic odontologists Richard Souviron and Lowell Levine compared bite-mark impressions with casts of Bundy\'s teeth. Convicted July 1979; executed January 24, 1989.'],
+  methods:['Witness descriptions','Composite sketch','Tips from the public','Traffic stop','Survivor escape','FBI wanted flyer','Bite-mark comparison (now discredited)'],
+  caution:'<b>Science has changed.</b> Bite-mark comparison helped convict Bundy in 1979, but it is no longer trusted. The 2009 National Academy of Sciences report questioned its scientific basis; the 2016 PCAST report found it lacks demonstrated validity; and NIST\'s 2022 draft review found bitemark analysis "not supported by sufficient data." It has contributed to wrongful convictions. In your slides, present it as <i>historical</i> evidence, not proof.',
+  proj:'Parts 2–3, Q8: <i>What were they charged with and sentenced to?</i> Notice the steps: a 1976 kidnapping conviction first, then the 1979 murder conviction.',
+  q:{q:'Why do forensic scientists today treat the 1979 bite-mark testimony with caution?',o:['National reviews (NAS 2009, PCAST 2016, NIST 2022) found bite-mark comparison lacks sufficient scientific support','Casts of teeth cannot be made','The bite-mark evidence was lost before the trial','Bite marks are as unique and reliable as DNA'],a:0,why:'Bite-mark comparison lacks demonstrated validity and has contributed to wrongful convictions.'}},
+ {id:'dahmer',tab:'Jeffrey Dahmer',h:'Jeffrey Dahmer',st:'DIED IN PRISON 1994',ev:'cuff',
+  bg:'The class slides describe him as an alcoholic who targeted men he met in bars in Milwaukee and Chicago.',
+  span:'1978 to 1991. He killed <b>17</b> men and boys (the class slides say "approximately 17").',
+  caught:['July 22, 1991, Milwaukee: a man escaped from Dahmer\'s apartment with a handcuff still dangling from his wrist and flagged down police officers.',
+   'The officers went to the apartment and arrested Dahmer.',
+   'The FBI Laboratory assisted with DNA profiles and with chemical, biological and tool-mark analyses. The remains of 11 victims were found in the apartment.',
+   'Sentenced to life in prison. He was killed by a fellow inmate in 1994.'],
+  methods:['Survivor escape','Police response','DNA profiles (FBI Lab)','Chemical & biological analysis','Tool-mark analysis'],
+  proj:'Parts 2–3, Q9: <i>Are they still alive? Or did they die differently than their sentence?</i> Dahmer was sentenced to life in prison but was killed by another inmate.',
+  q:{q:'What directly led police to Dahmer\'s apartment in July 1991?',o:['A DNA database match','A composite sketch on TV','A man escaped and flagged down police','An anonymous letter'],a:2,why:'A survivor\'s escape brought officers to the door. Many cases break because a victim survives or a witness speaks up.'}},
+ {id:'gacy',tab:'John Wayne Gacy',h:'John Wayne Gacy Jr.',st:'SENTENCED TO DEATH 1980',ev:'receipt',
+  bg:'The class slides describe him as a sharp businessman who volunteered his time, in a clown costume, visiting local hospitals. He is a clear example of Myth #1: many offenders "hide in plain sight."',
+  span:'1972 to 1978, near Chicago. He murdered at least <b>33</b> young men and boys (the class slides say "approximately 30 known victims").',
+  caught:['December 1978: Robert Piest, 15, disappeared after leaving the pharmacy where he worked.',
+   'Missing-person investigation: investigators learned Robert had gone to talk with a contractor about a job. That lead pointed them to Gacy.',
+   'A pharmacy photo receipt was found in Gacy\'s home. Investigators traced it to Robert\'s coworker, Kimberly Byers, who had put it in the pocket of Robert\'s jacket. One small slip of paper tied Robert to the house.',
+   'Arrested in December 1978 (his statements to investigators are dated the early hours of December 22, 1978). Convicted in 1980 and sentenced to death on March 13, 1980.'],
+  methods:['Missing-person investigation','Interviews and witness statements','Tracing a document (photo receipt)','Search of the home'],
+  proj:'Parts 2–3, Q5: <i>What was the time span for their crimes? How many victims?</i> Your sources may give different counts (33 vs. "about 30"). Give the number and cite where it came from.',
+  q:{q:'Which small piece of evidence tied Robert Piest to Gacy\'s home?',o:['A fingerprint on a car door','A carpet fiber','A genealogy website match','A pharmacy photo receipt traced to Robert\'s coworker'],a:3,why:'The receipt was traced to Kimberly Byers, who had put it in Robert\'s jacket pocket.'}},
+ {id:'chikatilo',tab:'Andrei Chikatilo',h:'Andrei Chikatilo',st:'EXECUTED 1994',ev:'tube',
+  bg:'The class slides list childhood traits that matched the "typical profile": quiet, few friends, often teased, chronic bed-wetting. As an adult he was married with two children and worked as a school teacher.',
+  span:'1978 to 1990 (about 12 years), in and around Rostov, in the Soviet Union. Convicted of <b>52</b> murders in 1992.',
+  caught:['September 13, 1984, Rostov: undercover detectives arrested him after watching him approach women.',
+   'A blood sample showed he was type A. But biological evidence from the crime scenes had been typed AB. That apparent mismatch helped him avoid being charged with the murders.',
+   'He was held on an unrelated theft charge and released on December 12, 1984.',
+   'November 1990: arrested after police surveillance. Later analysis again found his blood type A. Investigators concluded the earlier crime-scene typing had been misleading (a rare secretion anomaly or a lab error).',
+   'Trial in 1992. Convicted in October 1992 of 52 murders; executed February 14, 1994.'],
+  methods:['Undercover surveillance','Blood typing (and its error)','Police surveillance (1990)'],
+  caution:'<b>Lesson in evidence:</b> blood typing only sorts people into large groups (class evidence). One misleading lab result let investigators rule out the right person; he was not arrested again until 1990.',
+  proj:'Parts 2–3, Q2: <i>Were there any precursors? Did childhood behavior reflect problems?</i> Compare his childhood traits with the "typical profile" claims in Room 2.',
+  q:{q:'Why was Chikatilo released in December 1984?',o:['A witness gave him an alibi','Blood typing seemed not to match him (A vs. AB), so he was held only on a theft charge','DNA testing ruled him out','He was found legally insane'],a:1,why:'Misleading blood-type results (later blamed on a secretion anomaly or lab error) kept him from being charged.'}},
+ {id:'fish',tab:'Albert Fish',h:'Albert Fish',st:'EXECUTED 1936',ev:'envelope',
+  bg:'The class slides describe him as a psychotic older man (see the personality types in Room 1). He was tried for the murder of Grace Budd, age 10.',
+  span:'Convicted in the Grace Budd case. <b>The verified fact sheet for this museum does not give a total victim count or time span.</b> Sources vary; research carefully and cite.',
+  caught:['November 1934: an anonymous, cruel letter reached Grace Budd\'s parents.',
+   'The envelope carried a printed emblem: "N.Y.P.C.B.A." (New York Private Chauffeur\'s Benevolent Association).',
+   'Police traced the stationery to a rooming house where Fish had been staying.',
+   'Detective William King arrested him on December 13, 1934. Convicted; executed January 16, 1936.'],
+  methods:['Document examination','Tracing stationery (printed emblem)','Detective follow-up'],
+  src:'<b>Source check.</b> The class slides say the handwriting on the note was matched to Fish. The sources checked for this museum describe tracing the <i>envelope\'s printed emblem and stationery</i>, not a handwriting match. When your sources disagree, say so in your slides and cite both. That is what your "minimum three sources" rule is for.',
+  proj:'Parts 2–3, Q8 (<i>charged and sentenced</i>) and the project rule: <i>use a minimum of three sources</i>.',
+  q:{q:'According to the verified sources, what did police trace in the 1934 letter case?',o:['A fingerprint on the letter','A DNA sample from the stamp','The printed emblem on the envelope, which led to a rooming house','A phone call'],a:2,why:'The "N.Y.P.C.B.A." emblem was traced to stationery at a rooming house where Fish had stayed.'}},
+ {id:'williams',tab:'Wayne Williams',h:'Wayne Williams',st:'CONVICTED OF 2 MURDERS',ev:'fiber',
+  bg:'Atlanta, 1979 to 1981: about 30 children and young adults were killed (the "Atlanta Child Murders"). The class slides list Williams as an exception to the "typical profile" because he is African American.',
+  span:'About 30 deaths in Atlanta, 1979 to 1981. Williams was <b>convicted of 2</b> (both adults).',
+  caught:['May 22, 1981: a police surveillance team was watching the James Jackson Parkway Bridge over the Chattahoochee River. Officers heard a splash and stopped Williams\'s car on the bridge.',
+   'Two days later, the body of Nathaniel Cater was found downstream.',
+   'Fiber comparison: fibers found on victims were linked to fibers from Williams\'s home, car and dog, including an unusual trilobal (three-lobed) carpet fiber.',
+   'February 1982: convicted of the murders of Nathaniel Cater and Jimmy Ray Payne, two adults. He was <b>not</b> convicted of the children\'s murders. Sentenced to two consecutive life terms.'],
+  methods:['Police surveillance','Traffic stop on the bridge','Fiber comparison (trilobal carpet fiber)','Trace evidence from home, car and dog'],
+  caution:'<b>Handle with care.</b> Williams maintains his innocence. Some officials and family members have questioned whether he was responsible for all of the Atlanta murders, and some cases were later reopened for review. Accurate wording: <i>convicted of two murders; blamed by authorities for many others.</i>',
+  proj:'Parts 2–3, Q8: <i>What were they charged with and sentenced to?</i> Be precise: what a person was <b>convicted</b> of is different from what they were <b>suspected</b> of.',
+  q:{q:'What was Wayne Williams convicted of in February 1982?',o:['All of the Atlanta murders','Only the children\'s murders','Nothing; he was acquitted','The murders of two adults, Nathaniel Cater and Jimmy Ray Payne'],a:3,why:'Two murders, two consecutive life sentences. Fiber evidence was key.'}},
+ {id:'gsk',tab:'Cold case: J. J. DeAngelo',h:'Joseph James DeAngelo (the "Golden State Killer" case)',st:'SOLVED BY DNA 2018',ev:'tree',
+  bg:'A modern contrast. Not on the project list, but it shows how DNA changed cold-case work. His crimes took place across California, roughly 1974 to 1986, and went unsolved for decades.',
+  span:'About 1974 to 1986. He pleaded guilty to <b>13</b> murders on June 29, 2020.',
+  caught:['2018: investigators uploaded the crime-scene DNA profile to the genealogy website GEDmatch.',
+   'They found distant relatives, built family trees, and narrowed the possibilities to DeAngelo.',
+   'They confirmed the match with DNA from items he discarded: a car door handle and a tissue from his trash.',
+   'Arrested April 2018. Pleaded guilty June 29, 2020 to 13 murders.'],
+  methods:['Crime-scene DNA profile','Investigative genetic genealogy (GEDmatch)','Family-tree research','Discarded-item DNA confirmation'],
+  caution:'<b>Privacy question.</b> This method searches the DNA of a suspect\'s relatives, people who never committed a crime. Discuss: where should the line be?',
+  proj:'The "How were they caught?" research angle: compare 1970s–80s methods (witnesses, sketches, blood typing) with 2018 DNA genealogy.',
+  q:{q:'After the genealogy search narrowed the list, how did investigators confirm the match?',o:['A bite-mark comparison','DNA from items he discarded, such as a car door handle','A composite sketch','A confession on TV'],a:1,why:'Investigators confirmed with DNA from a car door handle and a tissue from his trash.'}}
+];
+WR.cases={
+ intro:pl([['How to read these files','Each case file covers <b>background in brief</b>, <b>time span and number of victims</b>, and <b>how they were caught</b>, focusing on the evidence and investigation. No crime details.'],
+  ['The pattern to look for','Most cases did not break because of a genius detective or a TV-style profile. They broke because of <b>a witness, a survivor, a traffic stop, a missing-person lead, or a small piece of trace evidence</b>.'],
+  ['Names, not nicknames','Offenders appear here under their legal names. Media nicknames can glamorize them. Use legal names in your project, too.']]),
+ ix(){const p=P('cases');p.open=p.open||[];p.q=p.q||{};const c=CASES.find(x=>x.id===p.cur);
+  const ok=CASES.filter(x=>p.q[x.id]===x.q.a).length;
+  const tabs=`<div class="files" role="tablist" aria-label="Case files">${CASES.map(x=>`<button class="ftab ${x.id===p.cur?'on':''} ${p.open.includes(x.id)?'seen':''}" role="tab" id="tab-${x.id}" aria-selected="${x.id===p.cur}" aria-controls="casePanel" data-act="case" data-arg="${x.id}">${p.q[x.id]===x.q.a?'<span class="ck" aria-label="checked">✓ </span>':''}${esc(x.tab)}</button>`).join('')}</div>`;
+  let folder;
+  if(!c)folder=`<div class="folder" id="casePanel"><h3>Choose a case file</h3><p>Open each folder tab above (7 in all). Read like an investigator: <b>What was the break in the case? What kind of evidence was it? Would it hold up today?</b></p><p>Each file ends with a self-check question. Answer all seven to earn the stamp.</p></div>`;
+  else{const pick=p.q[c.id];
+   folder=`<div class="folder" id="casePanel" role="tabpanel" aria-labelledby="tab-${c.id}" tabindex="-1"><span class="status">${c.st}</span>
+   <div class="fhead">${EVI[c.ev]}<h3>${esc(c.h)}</h3></div>
+   <div class="lab">Background in brief</div><p>${esc(c.bg)}</p>
+   <div class="lab">Time span &amp; number of victims</div><p>${c.span}</p>
+   <div class="lab">How they were caught</div><ol>${c.caught.map(s=>`<li>${s.indexOf('<b>')>=0?s:esc(s)}</li>`).join('')}</ol>
+   <div class="lab">Forensic evidence &amp; investigative methods</div><div class="chips2">${c.methods.map(m=>`<span>${esc(m)}</span>`).join('')}</div>
+   ${c.caution?`<div class="caution">${c.caution}</div>`:''}${c.src?`<div class="srccheck">${c.src}</div>`:''}
+   <div class="projline"><b>Project connection:</b> ${c.proj}</div>
+   <div class="selfcheck"><b>Self-check:</b> ${esc(c.q.q)}${c.q.o.map((o,j)=>`<button class="opt ${pick===j?(j===c.q.a?'right':'wrong'):''}" data-act="cq" data-arg="${c.id}:${j}" aria-pressed="${pick===j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join('')}<div class="fb ${pick==null?'':(pick===c.q.a?'ok':'no')}" aria-live="polite">${pick==null?'':(pick===c.q.a?'✓ '+esc(c.q.why):'Not quite. Reread "How they were caught" and try again.')}</div></div>
+   ${(()=>{const i=CASES.indexOf(c),nx=CASES[i+1];return nx?`<div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn small" data-act="case" data-arg="${nx.id}">Next file: ${esc(nx.tab)} →</button></div>`:'';})()}
+   </div>`;}
+  return ixBox('Open the Case Files',`${p.open.length}/7 opened · ${ok}/7 self-checks`,tabs+folder,this.done());},
+ done(){const p=P('cases');return CASES.every(x=>(p.q||{})[x.id]===x.q.a);}
+};
+
+/* ---------- 4 SCIENCE ---------- */
+const TOOLS=['Behavioral profile','ViCAP','Linkage analysis','CODIS search','Investigative genetic genealogy','Fingerprint comparison','Fiber comparison','Document / stationery tracing','Blood typing','Bite-mark comparison'];
+const TQ=[
+ {t:'Investigators have no suspect. They want a description of the likely offender\'s personality and behavior to help narrow the search.',a:0,why:'A behavioral profile is a personality composite of an unknown suspect. It aids the investigation; it does not run it.'},
+ {t:'A detective wants to know whether a violent crime in her county resembles cases reported by agencies in other states.',a:1,why:'ViCAP (FBI, 1985) collects and analyzes violent-crime data to link cases across jurisdictions.'},
+ {t:'Analysts compare two crime scenes, the offender\'s behavior, and the evidence to decide whether the same person committed both.',a:2,why:'That is linkage analysis.'},
+ {t:'A crime-scene DNA profile is searched against national offender, arrestee and forensic (crime-scene) indexes.',a:3,why:'CODIS, authorized by the DNA Identification Act of 1994; national level (NDIS) since 1998.'},
+ {t:'Crime-scene DNA matches no one in the database. Investigators upload it to a genealogy website and build family trees. (DeAngelo, 2018)',a:4,why:'Investigative genetic genealogy finds relatives, then family trees narrow the search.'},
+ {t:'A print found at a scene is compared with prints on file.',a:5,why:'Fingerprint comparison: friction-ridge patterns are compared with known prints.'},
+ {t:'Fibers found on victims are compared with carpet, car and pet fibers from a suspect\'s home. (Williams, 1982)',a:6,why:'Fiber comparison, including the unusual trilobal carpet fiber.'},
+ {t:'A printed emblem on an envelope is traced to a rooming house. (Fish, 1934)',a:7,why:'Document and stationery tracing.'},
+ {t:'A suspect\'s blood type is compared with typing done on crime-scene evidence, and the result is misleading. (Chikatilo, 1984)',a:8,why:'Blood typing is class evidence. In 1984, misleading typing helped Chikatilo avoid charges.'}
+];
+WR.science={
+ intro:pl([['Behavioral profiling','A description of a person\'s key psychological and behavioral traits, used to give investigators a <b>personality composite of an unknown suspect</b>. The FBI\'s behavioral science unit used offenders\' backgrounds and childhoods to build a standard profile. The class slides: the profile "is not set in stone and is used to <b>aid</b> an investigation, not run it."'],
+  ['Where it came from','FBI behavioral analysis grew in the 1970s, when Special Agent Howard Teten and others applied psychology and behavioral science to cases.'],
+  ['Limits & criticism','Profiling is controversial. Critics say it lacks strong scientific validation and relies on subjective interpretation. A profile is a lead, never a verdict.'],
+  ['Organized / disorganized (historical)','The FBI introduced "organized" (planned, controlled) and "disorganized" (unplanned, chaotic) offender categories in 1980 and added "mixed" in 1985 for offenders who show traits of both. Treat these as a <b>historical classification</b>, not a scientific law.'],
+  ['What profilers use (class slides)','<ul><li>Crime-scene photographs and documentation, studied by trained investigators</li><li>Neighborhood racial, ethnic and social data</li><li>Victimology: the victim\'s age, sex, race, lifestyle, personality, and where they lived relative to the crime scene</li><li>A map of the victim\'s movements beforehand</li></ul>'],
+  ['Linking cases','<b>ViCAP</b> (FBI Violent Criminal Apprehension Program, 1985; proposed by LAPD detective Pierce Brooks) is part of the National Center for the Analysis of Violent Crime and links violent crimes across jurisdictions. <b>Linkage analysis</b> compares scenes, behavior and evidence to decide if crimes share an offender.'],
+  ['DNA databases','<b>CODIS</b> (Combined DNA Index System): the DNA Identification Act of 1994 authorized a national FBI database; the national level (NDIS) began in October 1998. Indexes include <b>offender, arrestee and forensic</b> (crime-scene) profiles.'],
+  ['Genetic genealogy','In 2018, the DeAngelo case was solved by uploading crime-scene DNA to a genealogy site and building family trees. It works, but it raises <b>privacy questions</b> about relatives\' genetic data.']])+
+  `<div class="timeline-mini" aria-label="Timeline of investigative tools"><div><b>1970s</b>FBI behavioral analysis grows</div><div><b>1980</b>Organized / disorganized categories</div><div><b>1985</b>ViCAP created; "mixed" category added</div><div><b>1994</b>DNA Identification Act</div><div><b>1998</b>National DNA index (NDIS)</div><div><b>2018</b>Genetic genealogy breaks a cold case</div></div>`,
+ ix(){const p=P('science');p.a=p.a||{};const ok=TQ.filter((x,i)=>p.a[i]!=null&&p.a[i]!==''&&+p.a[i]===x.a).length;
+  return ixBox('Which Tool Fits?',`${ok}/${TQ.length} matched`,
+   `<p class="muted small" style="margin:0">Pick the best investigative tool for each situation. One tool in the list fits none of them; watch out for it.</p>
+   <div class="toolbox" aria-hidden="true">${TOOLS.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+   <div class="tools">${TQ.map((x,i)=>{const v=p.a[i];const has=v!=null&&v!=='';const r=has&&+v===x.a;return `<div class="tool ${has?(r?'ok':'bad'):''}"><div class="tag">Situation ${i+1}</div><p id="tq-${i}">${esc(x.t)}</p>
+    <label class="sr" for="ts-${i}">Tool for situation ${i+1}</label><select class="sel" id="ts-${i}" data-tool="${i}" aria-describedby="tq-${i} tf-${i}"><option value="">Choose a tool…</option>${TOOLS.map((t,j)=>`<option value="${j}" ${has&&+v===j?'selected':''}>${esc(t)}</option>`).join('')}</select>
+    <div class="fb ${has?(r?'ok':'no'):''}" id="tf-${i}">${!has?'':(r?'✓ '+esc(x.why):(+v===9?'✗ Bite-mark comparison is now considered unreliable (NAS 2009, PCAST 2016, NIST 2022). Try another.':'✗ Not the best fit. Try again.'))}</div></div>`;}).join('')}</div>`,ok===TQ.length);},
+ done(){const p=P('science');return TQ.every((x,i)=>+(p.a||{})[i]===x.a&&(p.a||{})[i]!=='');}
+};
+
+/* ---------- 5 MEMORIAL ---------- */
+const CANDLES=[
+ {nm:'Grace Budd',meta:'Age 10',mem:'A child whose parents received a cruel anonymous letter in 1934. Detectives traced it, and it led them to the person responsible.'},
+ {nm:'Robert Piest',meta:'Age 15',mem:'He worked at a neighborhood pharmacy and had gone to ask about a job. A coworker\'s photo receipt, left in his jacket pocket, helped investigators find the truth.'},
+ {nm:'Nathaniel Cater',meta:'Atlanta, 1981',mem:'One of the two adults whose murders led to a conviction in 1982. Remember him as a person, not a case number.'},
+ {nm:'Jimmy Ray Payne',meta:'Atlanta',mem:'The second adult named in the 1982 conviction. He is remembered alongside the many young people Atlanta lost.'},
+ {nm:'The children and young adults of Atlanta',meta:'1979–1981 · about 30 lives',mem:'Families have kept asking questions for decades, and some cases were later reopened for review. Their persistence is part of this history.'},
+ {nm:'The unnamed and the unidentified',meta:'Every case',mem:'Behind every number in this museum (17, 33, 52) are people with names, families and futures. Some victims stay unidentified for years. Forensic scientists keep working to give them back their names.'}
+];
+const RESPECT=[
+ {q:'Opening line of a slide:',o:['"The [nickname] struck again, claiming another victim."','"Robert Piest, a 15-year-old pharmacy worker, disappeared in December 1978."'],a:1,why:'Name the victim and describe them as a person. Avoid dramatic "struck again" language and nicknames.'},
+ {q:'Title of your presentation:',o:['Use the offender\'s legal name and a factual focus, for example "[Legal name]: Crimes, Capture and Trial"','"The Legend of the [nickname]"'],a:0,why:'"Legend" turns an offender into a celebrity. Use the legal name and a factual title.'},
+ {q:'Describing the crimes (Parts 2–3 Q5, Part 4):',o:['Add graphic details to make it more exciting','State the charges, number of victims, places and dates factually, and cite your source'],a:1,why:'Your "detailed description of crimes" should be factual and specific (who, when, where, charges), not graphic.'},
+ {q:'Choosing your 5+ photos:',o:['Use the offender\'s photo, plus investigators, evidence types, maps and places. No images of victims\' bodies or crime scenes.','Find the most shocking crime-scene photo you can'],a:0,why:'Families may see your work. Shocking images add nothing to the science.'}
+];
+function candleSVG(lit){
+  return `<svg width="56" height="78" viewBox="0 0 56 78" aria-hidden="true">
+   ${lit?'<circle cx="28" cy="20" r="18" fill="#f3c969" opacity=".16"/>':''}
+   <ellipse cx="28" cy="74" rx="18" ry="3" fill="#00000080"/>
+   <rect x="19" y="32" width="18" height="41" rx="3" fill="${lit?'#f4ecd8':'#9d978a'}"/>
+   <rect x="27.2" y="26" width="1.6" height="7" fill="#333"/>
+   ${lit?'<g class="flame"><path d="M28 6c6 8 7 13 0 20-7-7-6-12 0-20z" fill="#f3c969"/><path d="M28 13c3 4 3 7 0 11-3-4-3-7 0-11z" fill="#fff4d0"/></g>':''}
+  </svg>`;
+}
+WR.memorial={
+ intro:pl([['Why this room exists','Stories about serial killers usually center the killer. Forensic science exists to find the truth for <b>victims and their families</b>. This room remembers them as people. It contains no images and no details of anyone\'s death.'],
+  ['Families & communities','Murders leave families grieving for decades and whole communities afraid. In Atlanta, families have kept pressing for answers, and some cases were later reopened for review.'],
+  ['The unidentified','Some victims stay unidentified for years. DNA analysis, forensic anthropology and careful records help investigators give people back their names, and give their families answers.']])+
+  `<h3 style="margin-top:4px">They helped bring the truth to light</h3><div class="helpers"><div>Carol DaRonch escaped. Bundy was convicted of kidnapping her in 1976.</div><div>In 1991, a man escaped from Dahmer's apartment and flagged down police.</div><div>Kimberly Byers's photo receipt helped tie Robert Piest to Gacy's home.</div><div>In 1974, Bundy's girlfriend, writer Ann Rule and others reported him as a possible suspect.</div></div>`,
+ ix(){const p=P('memorial');p.lit=p.lit||[];p.r=p.r||{};const n=p.lit.length,rk=RESPECT.filter((x,i)=>p.r[i]===x.a).length;
+  return ixBox('The Memorial Wall',`${n}/${CANDLES.length} candles · ${rk}/4 choices`,
+   `<p class="muted small">Light each candle (click, or press Enter) to read a remembrance. Names come only from the museum's verified fact sheet.</p>
+   <div class="memorial">${CANDLES.map((v,i)=>{const on=p.lit.includes(i);return `<button class="candle ${on?'lit':''}" data-act="candle" data-arg="${i}" aria-pressed="${on}" aria-label="${esc(v.nm)}, ${esc(v.meta)}${on?'. '+esc(v.mem):'. Light a candle'}">
+     ${candleSVG(on)}<span class="nm">${esc(v.nm)}</span><span class="meta">${esc(v.meta)}</span>${on?`<span class="mem">${esc(v.mem)}</span>`:'<span class="meta">Light a candle</span>'}</button>`;}).join('')}</div>
+   <h3 style="margin-top:16px">Writing about victims respectfully: choose the better option</h3>
+   <div class="pairs">${RESPECT.map((x,i)=>{const v=p.r[i];return `<div class="sortq ${v===x.a?'ok':''}"><div class="q"><b>${esc(x.q)}</b></div>${x.o.map((o,j)=>`<button class="opt ${v===j?(j===x.a?'right':'wrong'):''}" data-act="resp" data-arg="${i}:${j}" aria-pressed="${v===j}">${esc(o)}</button>`).join('')}<div class="fb ${v==null?'':(v===x.a?'ok':'no')}">${v==null?'':(v===x.a?'✓ '+esc(x.why):'Think about how a victim\'s family would feel reading it. Try again.')}</div></div>`;}).join('')}</div>
+   <h3 style="margin-top:16px">Reflection</h3>
+   <label for="n-reflection">Choose a victim or a family from your project. In 2–3 sentences: how will your slides remember them as a person, not just a number? <span class="muted small">(Saved to your Field Notebook.)</span></label>
+   <textarea id="n-reflection" data-note="reflection" style="margin-top:6px" placeholder="In my project I will...">${esc(S.notes.reflection||'')}</textarea><div class="saved" id="sv-reflection"></div>`,this.done());},
+ done(){const p=P('memorial');return (p.lit||[]).length>=CANDLES.length&&RESPECT.every((x,i)=>(p.r||{})[i]===x.a);}
+};
+</script>
+<script>
+"use strict";
+/* ================= Worksheet definition (maps to the 2026 handout) ================= */
+const KILLERS=['David Berkowitz','Ian Brady','Myra Hindley','Ted Bundy','Albert Fish','John Wayne Gacy','Ed Kemper','Charles Manson','Richard Ramirez','Peter Kurten','Henry Lee Lucas','John Christie','Ed Gein','Jeffrey Dahmer','Albert Desalvo','Andrei Chikatilo','Ted Kaczynski','Mary Ann Cotton','Marybeth Tinning','Nannie Doss','Dorothea Puente','Jack the Ripper','Fritz Haarmann','Wayne Williams','Nicolas Claux','Arthur Shawcross','H.H. Holmes','Vlad Dracula','Joel Rifkin'];
+const WS=[
+ {id:'p1',title:'Part 1: Criminal Profiling (10 pts, lab grade)',note:'General questions about the criminal profile of a serial killer, <b>not</b> your specific killer. Answers must be typed. Done together in class.',rows:[
+  ['p1q1','What is the general profile for a serial killer?','Rooms 1–2'],
+  ['p1q2','What are the types of serial killers?','Room 1'],
+  ['p1q3','How does a profile change depending upon the type? Examples?','Rooms 1 & 4'],
+  ['p1q4','Describe the typical childhood of a serial killer.','Room 2, claim 3'],
+  ['p1q5','General behavioral progression from pre-crime to post-crime.','Class notes + your sources'],
+  ['p1q6','Briefly describe how fantasy plays into serial killer crimes.','Class notes + your sources'],
+  ['p1q7','Describe the biological and environmental factors connected to serial killer behavior.','Room 2 + your sources'],
+  ['p1q8','What types of things are often used by criminologists to build an accurate profile?','Room 4']]},
+ {id:'p23',title:'Parts 2 & 3: Google Slides (100 pts, final exam) + Short Presentation (100 pts)',note:'Answer every question about <b>your</b> serial killer in some form. Minimum 10 slides, 5 photos (one of the person), a reference list, and at least 3 sources.',rows:[
+  ['p2q1','What was their childhood like?',''],
+  ['p2q2','Were there any precursors? Did childhood behavior reflect problems?','Model: Chikatilo file'],
+  ['p2q3','What was their adult life like? Did they finish high school/college? Did they marry? Have children? Were they loners?','Myth #1: "hide in plain sight"'],
+  ['p2q4','Were they ever diagnosed with a mental disorder? Did they ever receive treatment?','Room 1 personality types; Myth #8'],
+  ['p2q5','What was the nature of their crimes? What was the time span for their crimes? How many victims?','Factual, not graphic. Model: Gacy file'],
+  ['p2q6','What was their behavior like when they were caught?',''],
+  ['p2q7','Were they found capable to stand trial?','Myth #8: "insane" is a legal finding'],
+  ['p2q8','What were they charged with and sentenced to?','Models: Bundy, Williams files'],
+  ['p2q9','Are they still alive? Or did they die differently than their sentence?','Model: Dahmer file'],
+  ['p2x','Recommended research angle: How were they caught? What forensic evidence or investigative work led to identification?','Rooms 3 & 4. From the older research assignment; strong material for your slides',true]]},
+ {id:'p4',title:'Part 4: Wanted Poster or Mock Instagram Post (100 pts, lab grade)',note:'Put it into your slides, and also turn in a photo of the poster.',rows:[
+  ['p4fmt','Which format: Wanted Poster or Mock Instagram Post?',''],
+  ['p4pic','Picture (of the person you are researching)',''],
+  ['p4desc','Detailed description of crimes','Specific and factual (charges, places, dates, number of victims), never graphic'],
+  ['p4rew','Reward for capture','']]},
+ {id:'src',title:'Reference list (minimum three sources)',note:'Write the title, author or organization, link, and the date you used each source. Note where sources disagree.',rows:[
+  ['s1','Source 1',''],['s2','Source 2',''],['s3','Source 3',''],['s4','Source 4 (optional)','']]}
+];
+const WS_ROWS=[];WS.forEach(s=>s.rows.forEach(r=>WS_ROWS.push({sec:s.id,k:r[0],q:r[1],hint:r[2],rec:!!r[3]})));
+const CHECK=[
+ ['grp','Partner chosen and serial killer picked (from the list, or approved by your teacher)'],
+ ['p1','Part 1 profiling answers typed'],
+ ['s10','Google Slides: minimum of 10 total slides'],
+ ['ph5','Minimum of 5 photos, one of which is the person you are researching'],
+ ['qs','Every Parts 2–3 question answered in some form'],
+ ['ref','A list of references in the slides'],
+ ['src3','Minimum of three sources used'],
+ ['p4','Wanted Poster / Instagram post in the slides, plus a photo of the poster'],
+ ['share','Google Slides shared with your teacher (see the handout)'],
+ ['pres','Ready for the short presentation']
+];
+function wsGet(k,f){const r=S.ws.rows[k];return r?(r[f]||''):'';}
+function wsFilled(){return WS_ROWS.filter(r=>wsGet(r.k,'n').trim()).length;}
+function subject(){return S.ws.subject==='__other'?(S.ws.other||'').trim():S.ws.subject;}
+function deskDone(){return !!subject()&&wsFilled()>=3;}
+
+/* ================= Pages ================= */
+const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+function stampCount(){return WINGS.filter(w=>S.stamps[w.id]).length;}
+function noteArea(key,label,rows){return `<label class="sr" for="n-${key}">${label}</label><textarea id="n-${key}" data-note="${key}" ${rows?`rows="${rows}"`:''} placeholder="Facts, questions, ideas for your Part 1 answers or slides...">${esc(S.notes[key]||'')}</textarea><div class="saved" id="sv-${key}"></div>`;}
+
+function pgWelcome(){
+ return `<section class="hero"><div>
+  <div class="tag">A self-guided virtual museum</div>
+  <h1>FOLLOW THE EVIDENCE<br><span style="color:var(--brass2)">Serial Killers &amp; Forensic Investigation</span></h1>
+  <p style="font-size:18px;max-width:640px">How do investigators find someone who has killed more than once? This museum looks at definitions and myths, at seven real case files focused on <b>how the offenders were caught</b>, at the science of profiling, databases and DNA, and at the victims who must never be forgotten.</p>
+  <p class="muted">Seven rooms, about 45 minutes. Finish each hands-on exhibit to earn a passport stamp. Take notes, star topics for your project, and finish at the Project Planning Desk to plan your Serial Killer Project (due <b>${esc(DUE)}</b>).</p>
+  <div class="advisory cn" style="margin:12px 0"><b>Visitor advisory:</b> this museum deals with real murders and real victims. It is written for school and is not graphic: no images of victims, offenders or crime scenes, and no descriptions of violence. If any part is upsetting, it's okay to take a break or tell your teacher.</div>
+  <div class="panel" style="max-width:540px"><label for="nameIn"><b>Your name for the certificate</b></label>
+   <div class="namebox" style="margin-top:6px"><input id="nameIn" class="text" maxlength="40" value="${esc(S.name)}" placeholder="First and last name" autocomplete="off"><button class="btn" data-act="start">Enter the museum →</button></div>
+   <p class="small muted" style="margin:6px 0 0">Progress saves automatically in this browser on this device.</p></div>
+ </div>
+ <div>${buildingSVG()}</div></section>`;
+}
+function buildingSVG(){
+ return `<svg viewBox="0 0 420 380" style="width:100%;max-width:460px;display:block;margin:auto" role="img" aria-label="Illustration: a museum building with columns and a magnifying glass">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1d26"/><stop offset="1" stop-color="#121318"/></linearGradient></defs>
+  <rect width="420" height="380" fill="url(#sky)" rx="14"/>
+  <path d="M30 130 L210 40 L390 130z" fill="#c9a54a"/><path d="M60 122 L210 54 L360 122z" fill="#2a2620"/>
+  <circle cx="200" cy="94" r="18" fill="none" stroke="#e6c872" stroke-width="4"/><path d="M213 107 228 122" stroke="#e6c872" stroke-width="6" stroke-linecap="round"/>
+  <rect x="34" y="130" width="352" height="18" fill="#c9a54a"/><text x="210" y="144" text-anchor="middle" font-family="Georgia" font-size="13" fill="#1b1608" letter-spacing="4">FOLLOW THE EVIDENCE</text>
+  ${[0,1,2,3,4,5].map(i=>`<rect x="${54+i*58}" y="152" width="22" height="160" fill="#e8dcc0"/><rect x="${50+i*58}" y="150" width="30" height="8" fill="#d8caa8"/><rect x="${50+i*58}" y="306" width="30" height="8" fill="#d8caa8"/>`).join('')}
+  <rect x="193" y="236" width="34" height="76" fill="#0d0e12" rx="17"/>
+  <rect x="20" y="314" width="380" height="14" fill="#c9a54a"/><rect x="10" y="328" width="400" height="14" fill="#a8893a"/>
+  <g transform="translate(300 330)"><rect x="0" y="-8" width="58" height="22" rx="3" fill="#efe6d2"/><text x="29" y="7" font-family="Arial" font-size="9" text-anchor="middle" fill="#2b2620" font-weight="bold">EVIDENCE</text></g>
+ </svg>`;
+}
+function pgLobby(){
+ const n=stampCount();
+ const room=w=>{const on=!!S.stamps[w.id];const vis=!!S.visited[w.id];const st=!!S.stars[w.id];
+  return `<button class="room" style="--rc:${w.wc}" data-go="${routeOf(w)}" aria-label="Room ${w.n}: ${esc(w.title)}, ${esc(w.sub)}. ${on?'Stamped.':vis?'Visited.':'Not visited.'}${st?' Starred.':''} Shortcut key ${w.n}.">
+   <span class="num">ROOM ${w.n}${st?' ★':''}</span><span class="ttl">${esc(w.title)}</span><span class="sub">${esc(w.sub)}</span>${ICON[w.icon](w.wc)}
+   <span class="st">${on?stampSVG(w,true,''):''}</span><span class="time">~${w.min} min${vis&&!on?' · in progress':''}</span><span class="door"></span></button>`;};
+ const L=WINGS;
+ return `<div class="lobby-head"><div><div class="kicker" style="--wc:var(--brass)">Museum map</div><h1>Welcome${S.name?', '+esc(S.name.split(' ')[0]):''}.</h1><p class="muted" style="margin:0">Suggested path: Room 1 → 7. Finish each hands-on exhibit to earn its stamp. Press <kbd>1</kbd>–<kbd>7</kbd> to jump to a room, <kbd>Esc</kbd> to come back here.</p></div>
+  <div class="panel" style="min-width:230px"><div class="small muted">Passport</div><div style="font-size:26px;font-family:Georgia">${n} / 7 stamps</div><div class="meter" style="height:12px;background:#14161b;border-radius:999px;border:1px solid var(--line);overflow:hidden;margin-top:4px" role="progressbar" aria-label="Passport stamps" aria-valuemin="0" aria-valuemax="7" aria-valuenow="${n}"><i style="display:block;height:100%;width:${n/7*100}%;background:linear-gradient(90deg,#c9a54a,#e6c872)"></i></div></div></div>
+ <div class="floor">
+  ${room(L[0])}${room(L[1])}
+  <div class="rotunda"><svg width="70" height="70" viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="32" fill="none" stroke="#c9a54a" stroke-width="2"/><circle cx="31" cy="31" r="13" fill="none" stroke="#e6c872" stroke-width="4"/><path d="M40 40 52 52" stroke="#e6c872" stroke-width="6" stroke-linecap="round"/></svg>
+   <h3>The Rotunda</h3><p class="small muted" style="margin:0">Your research desk</p>
+   <button class="btn small" data-go="notebook">📓 Field Notebook</button>
+   <button class="btn small" data-go="passport">🛂 Passport</button>
+   <button class="btn small" data-go="desk" style="background:#e6c872">★ Planning Desk</button>
+   <p class="small muted" style="margin:0">Due: <b>${esc(DUE)}</b></p></div>
+  ${room(L[2])}${room(L[3])}
+  ${room(L[4])}${room(L[5])}
+  ${room(L[6])}
+  <button class="room" style="--rc:#e6c872" data-go="cert" aria-label="Exit: your certificate"><span class="num">EXIT</span><span class="ttl">Certificate</span><span class="sub">Print or save as PDF</span>${ICON.ribbon('#c9a54a')}<span class="door"></span></button>
+ </div>
+ <div class="legend"><span>⏱ About 45 minutes total</span><span>✓ Stamp = hands-on exhibit finished</span><span>★ = rooms you starred for your project</span><span>Any order works</span></div>`;
+}
+function pgWing(id){
+ const w=W(id);if(!w||w.route)return pgLobby();
+ const i=WINGS.indexOf(w),prev=WINGS[i-1],next=WINGS[i+1];
+ const st=!!S.stars[id];
+ return `<div style="--wc:${w.wc}">
+ <div class="wing-head"><div><div class="kicker">Room ${w.n} of 7 · ${esc(w.sub)} · about ${w.min} min</div><h1>${esc(w.title)}</h1></div>
+  <div class="row"><span class="small muted" id="stampStatus">${S.stamps[id]?'✓ Stamped '+esc(S.stamps[id]):'Finish the hands-on exhibit to earn this stamp'}</span><span style="width:54px;height:54px;display:inline-block">${stampSVG(w,!!S.stamps[id],'')}</span></div></div>
+ <div class="wing-grid"><div>
+  ${WR[id].intro}
+  <div class="ix" id="ix-${id}">${WR[id].ix()}</div>
+ </div>
+ <aside class="side" aria-label="Research tools">
+  <div class="spark"><h3>${ICON.bulb} Research Spark</h3><p class="small" style="margin:0 0 4px;color:#e9dcb5">Helps with: ${esc(w.part1)}</p><ol>${w.sparks.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>
+   <div class="small muted" style="margin-bottom:4px">Search terms (click to add to your notes):</div><div class="terms">${w.terms.map(t=>`<button class="term" data-act="term" data-arg="${esc(id)}|${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
+  <div class="note-box"><h3><span>📓 My notes: ${esc(w.title)}</span></h3>${noteArea(id,'Notes for '+w.title)}
+   <button class="star ${st?'on':''}" data-act="star" data-arg="${id}" aria-pressed="${st}">${st?'★ Starred for my project':'☆ Star this room for my project'}</button></div>
+ </aside></div>
+ <div class="wing-nav">${prev?`<button class="btn ghost" data-go="${routeOf(prev)}">← Room ${prev.n}: ${esc(prev.title)}</button>`:'<span></span>'}<button class="btn ghost" data-go="lobby">Museum map</button><button class="btn" data-go="${routeOf(next)}">Room ${next.n}: ${esc(next.title)} →</button></div>
+ </div>`;
+}
+function pgPassport(){
+ return `<h1>My Museum Passport</h1><p class="muted">${stampCount()} of 7 stamps. Rooms 1–5: finish the hands-on exhibit. Room 6: finish the quiz. Room 7: choose your serial killer and fill in at least 3 worksheet notes. Click a page to visit that room.</p>
+ <div class="passport">${WINGS.map(w=>`<button class="pslot" data-go="${routeOf(w)}" aria-label="Room ${w.n} ${esc(w.title)}: ${S.stamps[w.id]?'stamped':'not stamped'}">${stampSVG(w,!!S.stamps[w.id],S.stamps[w.id])}<b>${esc(w.title)}</b><small>${S.stamps[w.id]?'Stamped '+esc(S.stamps[w.id]):S.visited[w.id]?'Visited · not finished':'Not visited yet'}</small></button>`).join('')}
+ <button class="pslot" data-go="cert" aria-label="Certificate">${stampSVG({n:8,wc:'#9a7b2f',icon:'ribbon'},stampCount()===7,'')}<b>Certificate</b><small>${stampCount()===7?'All rooms stamped!':'Available any time'}</small></button></div>
+ <div class="row" style="margin-top:14px"><button class="btn" data-go="desk">Project Planning Desk →</button><button class="btn ghost" data-go="lobby">Museum map</button></div>`;
+}
+function pgNotebook(){
+ return `<div class="row" style="justify-content:space-between"><div><h1>Field Notebook</h1><p class="muted" style="margin:0">Notes save automatically. The download and printout also include your Project-Planning Worksheet.</p></div>
+  <div class="row"><button class="btn" data-act="download">⬇ Download .txt</button><button class="btn ghost" data-act="printnb">🖨 Print notebook</button></div></div>
+ <div class="note-box" style="margin:12px 0"><h3>General notes &amp; big questions</h3>${noteArea('general','General notes')}</div>
+ <div class="nb">${ROOMS.map(w=>`<div class="note-box" style="border-top:3px solid ${w.wc}"><h3><span>${w.n}. ${esc(w.title)}${S.stamps[w.id]?' ✓':''}</span><button class="star ${S.stars[w.id]?'on':''}" data-act="star" data-arg="${w.id}" aria-pressed="${!!S.stars[w.id]}">${S.stars[w.id]?'★ Starred':'☆ Star'}</button></h3>${noteArea(w.id,'Notes for '+w.title,3)}<button class="btn ghost small" data-go="wing/${w.id}">Go to room</button></div>`).join('')}
+  <div class="note-box" style="border-top:3px solid #d9b55a"><h3><span>Reflection: remembering the victims</span></h3>${noteArea('reflection','Reflection',3)}</div></div>
+ <div class="panel" style="margin-top:14px"><b>Project-Planning Worksheet:</b> ${subject()?'Serial killer: <b>'+esc(subject())+'</b> · ':''}${wsFilled()}/${WS_ROWS.length} rows with notes · ${CHECK.filter(c=>S.check[c[0]]).length}/${CHECK.length} checklist items. <button class="btn small" data-go="desk" style="margin-left:6px">Open the Planning Desk</button></div>
+ <div class="panel" style="margin-top:16px"><b>Start over?</b> <span class="muted small">This erases all notes, worksheet answers, stamps, stars and quiz results in this browser.</span> <button class="btn ghost small" data-act="reset" style="margin-left:8px">Reset my progress</button></div>`;
+}
+/* ---------- Desk (finale) ---------- */
+function pgDesk(){
+ const w=W('desk');const subj=S.ws.subject;
+ const rowHTML=r=>`<div class="ws-row ${r.rec?'rec':''}"><div class="q" id="wq-${r.k}">${r.rec?'<span class="kicker" style="--wc:var(--brass2)">★ Recommended research angle</span><br>':''}${esc(r.q)}${r.hint?`<span class="hint">${esc(r.hint)}</span>`:''}</div>
+   <div><span class="lbl2">My notes</span><label class="sr" for="wn-${r.k}">Notes: ${esc(r.q)}</label><textarea id="wn-${r.k}" data-ws="${r.k}|n" placeholder="${r.sec==='src'?'Title, author or organization, link, date used':'Notes, facts, ideas for slides'}">${esc(wsGet(r.k,'n'))}</textarea></div>
+   <div><span class="lbl2">${r.sec==='src'?'Supports which questions?':'Sources'}</span><label class="sr" for="ws-${r.k}">${r.sec==='src'?'Which questions this source supports':'Sources'}: ${esc(r.q)}</label><input class="text" id="ws-${r.k}" data-ws="${r.k}|s" value="${esc(wsGet(r.k,'s'))}" placeholder="${r.sec==='src'?'e.g. Part 1 Q2, Parts 2–3 Q8':'Source #, page or link'}"></div></div>`;
+ return `<div style="--wc:${w.wc}">
+ <div class="wing-head"><div><div class="kicker">Room 7 of 7 · Finale · about ${w.min} min</div><h1>Project Planning Desk</h1></div>
+  <div class="row"><span class="small muted" id="stampStatus">${S.stamps.desk?'✓ Stamped '+esc(S.stamps.desk):'Choose your serial killer and fill in 3+ notes to earn this stamp'}</span><span style="width:54px;height:54px;display:inline-block">${stampSVG(w,!!S.stamps.desk,'')}</span></div></div>
+ <div class="row" style="justify-content:space-between;align-items:flex-start"><p style="max-width:760px;margin:0">This worksheet follows the <b>2026 Serial Killer Project</b> handout, part by part. Work with your partner. Everything here saves automatically, and it is included when you print or download your Field Notebook.</p>
+  <div style="text-align:right"><span class="due">Due ${esc(DUE)}</span><div class="small muted" style="margin-top:4px">10-point deduction per day late; after 5 days the maximum grade is 50.</div></div></div>
+ <div class="row" style="margin-top:10px"><button class="btn" data-act="printws">🖨 Print worksheet</button><button class="btn ghost" data-act="download">⬇ Download notebook + worksheet (.txt)</button></div>
+
+ <div class="ws-sec"><h2 class="serif">Your group</h2><div class="two">
+  <div><label for="wsSubj"><b>Serial killer</b> <span class="muted small">(from the handout list, or another with teacher approval)</span></label>
+   <select class="sel" id="wsSubj" data-wsf="subject" style="margin-top:4px"><option value="">Choose…</option>${KILLERS.map(k=>`<option ${subj===k?'selected':''}>${esc(k)}</option>`).join('')}<option value="__other" ${subj==='__other'?'selected':''}>Other (teacher-approved)</option></select>
+   ${subj==='__other'?`<label class="sr" for="wsOther">Other serial killer (teacher-approved)</label><input class="text" id="wsOther" data-wsf="other" style="margin-top:6px" value="${esc(S.ws.other)}" placeholder="Name (teacher-approved)">`:''}
+   ${['Ted Bundy','Jeffrey Dahmer','John Wayne Gacy','Andrei Chikatilo','Albert Fish','Wayne Williams'].includes(subj)?`<p class="small" style="margin-top:6px">Your killer has a case file in Room 3. <button class="btn ghost small" data-act="opencase" data-arg="${esc(subj)}">Open it</button></p>`:''}</div>
+  <div><label for="wsPartner"><b>Partner's name</b> <span class="muted small">(groups of 2)</span></label><input class="text" id="wsPartner" data-wsf="partner" style="margin-top:4px" value="${esc(S.ws.partner)}" placeholder="Partner's name"></div></div></div>
+
+ ${WS.map(s=>`<div class="ws-sec"><h2 class="serif">${esc(s.title)}</h2><p class="small muted" style="margin:2px 0 6px">${s.note}</p>
+  <div class="ws-head" aria-hidden="true"><span>Question</span><span>My notes</span><span>${s.id==='src'?'Supports which questions?':'Sources'}</span></div>
+  ${WS_ROWS.filter(r=>r.sec===s.id).map(rowHTML).join('')}</div>`).join('')}
+
+ <div class="ws-sec"><h2 class="serif">Final checklist</h2>
+  <ul class="checklist">${CHECK.map(([k,t])=>`<li><label><input type="checkbox" data-check="${k}" ${S.check[k]?'checked':''}><span>${esc(t)}</span></label></li>`).join('')}</ul>
+  <p class="small muted" style="margin:6px 0 0">Grading: Part 1 is 10 pts (lab); Part 2 Google Slides is 100 pts (final exam); Part 3 presentation is 100 pts; Part 4 Wanted Poster/Instagram post is 100 pts (lab). Due <b>${esc(DUE)}</b>. Don't wait until the last minute!</p></div>
+
+ <div class="ws-sec"><h2 class="serif">Tips for respectful, well-sourced work</h2><ul class="tips">
+  <li><b>Use legal names</b> for offenders. Skip media nicknames in titles; they turn offenders into celebrities.</li>
+  <li><b>Name victims when your sources do</b>, and describe them as people, not just numbers.</li>
+  <li><b>Factual, not graphic.</b> "Detailed description of crimes" means charges, dates, places and number of victims, not gore. No crime-scene or victim photos.</li>
+  <li><b>Don't center the killer.</b> Give real space to the investigation, the evidence and the victims.</li>
+  <li><b>Convicted ≠ suspected.</b> Say exactly what a person was convicted of (see the Wayne Williams file).</li>
+  <li><b>Check numbers in 3+ sources.</b> Victim counts and dates often differ. Say so and cite each source.</li>
+  <li><b>Flag outdated science.</b> Bite-mark comparison, for example, is no longer considered reliable.</li>
+  <li><b>No "genius" framing.</b> Most offenders were caught through ordinary mistakes and ordinary police work.</li></ul></div>
+
+ <div class="panel" style="margin-top:16px;border-color:var(--brass)"><div class="row" style="justify-content:space-between"><div><b>Finish up:</b> <span class="muted">take the Curator's Challenge (if you haven't), then print your certificate.</span></div>
+  <div class="row"><button class="btn ghost" data-go="quiz">Curator's Challenge</button><button class="btn" data-go="cert">🎓 My certificate</button></div></div></div>
+ </div>`;
+}
+/* ---------- Quiz ---------- */
+const QUIZ=[
+ {q:'The FBI (2008) defines serial murder as the unlawful killing of ____ by the same offender(s), in separate events.',o:['three or more victims','two or more victims','five or more victims','any number of victims in one event'],a:1,ex:'"Two or more victims ... in separate events." Many researchers use three or more, so definitions vary.',r:1},
+ {q:'What separates serial murder from mass murder?',o:['Serial murders happen in separate events; a mass murder is one event','Serial killers always cross state lines','Mass murder always has exactly one victim','There is no difference'],a:0,ex:'Separate events over time = serial. One event, usually one place = mass.',r:1},
+ {q:'An offender says voices told them to act. Which motive type is this?',o:['Mission-oriented','Hedonistic','Visionary','Power/control'],a:2,ex:'Visionary offenders act on delusions or hallucinations. Motive types can overlap.',r:1},
+ {q:'Myth or Truth: "Serial killers are all white males."',o:['Truth: the "typical profile" says so','Myth: the racial make-up of known serial killers generally matches the U.S. population','Truth, except for a few women','No one has studied it'],a:1,ex:'Myth. Exceptions from the class slides include Wayne Williams, Cleophus Prince Jr., Aileen Wuornos and Genene Jones.',r:2},
+ {q:'According to the FBI report in the answer key, why do many serial killers eventually get caught?',o:['They secretly want to be caught','They always confess','Growing confidence leads to shortcuts and mistakes','They all travel between states'],a:2,ex:'They feel they cannot get caught. That overconfidence leads to mistakes, which help investigators identify them.',r:2},
+ {q:'Bite-mark comparison was used at Bundy\'s 1979 trial. How is it viewed today?',o:['As unreliable: NAS (2009), PCAST (2016) and NIST (2022) found it lacks sufficient scientific support','As the most reliable kind of identification','As identical to DNA evidence','It was never used in a courtroom'],a:0,ex:'It lacks demonstrated validity and has contributed to wrongful convictions.',r:3},
+ {q:'What first led detectives to John Wayne Gacy in December 1978?',o:['A CODIS DNA match','A missing-person investigation: Robert Piest had gone to talk to a contractor about a job','A traffic stop on a bridge','A genealogy website'],a:1,ex:'The Piest investigation led to Gacy, and a pharmacy photo receipt in his home tied Robert to the house.',r:3},
+ {q:'Chikatilo was arrested in 1984 but released. What evidence problem helped him avoid murder charges?',o:['A DNA mix-up','Blood typing that seemed not to match (type A vs. crime-scene typing of AB)','Smudged fingerprints','A lost fiber sample'],a:1,ex:'The crime-scene typing was later judged misleading (a secretion anomaly or lab error). He was arrested again in 1990.',r:3},
+ {q:'Which evidence was key at Wayne Williams\'s 1982 trial?',o:['Bite marks','A genealogy match','Fiber comparison, including an unusual trilobal carpet fiber','A handwriting match'],a:2,ex:'Fibers linked victims to his home, car and dog. He was convicted of two adult murders, not the children\'s murders.',r:3},
+ {q:'According to the class slides, a criminal profile is...',o:['proof of guilt in court','used to aid an investigation, not run it','always accurate','only used on TV shows'],a:1,ex:'A profile is a lead, not a verdict. Critics say profiling lacks strong scientific validation.',r:4},
+ {q:'How was the DeAngelo ("Golden State Killer") cold case solved in 2018?',o:['An eyewitness came forward','A CODIS offender match','A bite-mark comparison','Crime-scene DNA was uploaded to a genealogy site, family trees were built, and DNA from discarded items confirmed the match'],a:3,ex:'Investigative genetic genealogy, which raises privacy questions about relatives\' DNA.',r:4},
+ {q:'Which is the most respectful way to include victims in your project?',o:['Use the offender\'s nickname as your title','Include graphic details so the audience feels the impact','Name victims when sources do, and describe them as people, without sensational detail','Leave victims out completely'],a:2,ex:'Center the people who were lost, and keep it factual and non-graphic.',r:5}
+];
+let qz={i:0,ans:[]};
+function pgQuiz(){
+ const w=W('challenge');
+ if(qz.i>=QUIZ.length){const sc=qz.ans.filter((a,i)=>a===QUIZ[i].a).length;
+  return `<div class="quiz" style="--wc:${w.wc}"><div class="kicker">Room 6 · Curator's Challenge</div><h1>Challenge complete</h1><div class="panel" style="text-align:center"><div style="font-size:48px;font-family:Georgia;color:var(--brass2)" role="status">${sc} / ${QUIZ.length}</div><p>${sc>=10?'Excellent. You followed the evidence.':sc>=7?'Good work. Revisit a room or two to fill the gaps.':'Revisit the rooms, then try again.'}</p>
+   <div class="row" style="justify-content:center"><button class="btn" data-go="desk">Project Planning Desk →</button><button class="btn ghost" data-go="cert">🎓 Certificate</button><button class="btn ghost" data-act="retake">Retake</button></div></div>
+   <div style="margin-top:12px">${QUIZ.map((q,i)=>`<div class="small" style="margin:5px 0">${qz.ans[i]===q.a?'✓':'✗'} <b>${i+1}.</b> ${esc(q.ex)} <span class="muted">(Room ${q.r})</span></div>`).join('')}</div></div>`;}
+ const q=QUIZ[qz.i],ans=qz.ans[qz.i],done=ans!=null;
+ return `<div class="quiz" style="--wc:${w.wc}"><div class="kicker">Room 6 · Curator's Challenge · Question ${qz.i+1} of ${QUIZ.length}</div>
+  <div class="qbar" aria-hidden="true">${QUIZ.map((x,i)=>`<i class="${qz.ans[i]==null?(i===qz.i?'c':''):(qz.ans[i]===x.a?'r':'w')}"></i>`).join('')}</div>
+  <h2 id="qq">${esc(q.q)}</h2><div role="group" aria-labelledby="qq">${q.o.map((o,j)=>`<button class="opt ${done?(j===q.a?'right':(j===ans?'wrong':'')):''}" data-act="qa" data-arg="${j}" ${done?'aria-disabled="true"':''}>${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join('')}</div>
+  <div class="fb ${done?(ans===q.a?'ok':'no'):''}" aria-live="polite">${done?(ans===q.a?'✓ Correct. ':'✗ Not quite. ')+esc(q.ex)+` <span class="muted">(Room ${q.r})</span>`:'<span class="muted">Tip: press A–D to answer.</span>'}</div>
+  ${done?`<div class="row" style="margin-top:10px"><button class="btn" data-act="qnext" id="qnext">${qz.i===QUIZ.length-1?'See my score':'Next question →'}</button></div>`:''}</div>`;
+}
+/* ---------- Certificate ---------- */
+function mythScore(){const g=P('myths').g||{};return {s:MYTHS.filter((m,i)=>g[i]===m.a).length,n:Object.keys(g).length};}
+function code(){const s=(S.name||'')+'|'+subject()+'|'+Object.keys(S.stamps).sort().join(',')+'|'+(S.quiz?S.quiz.score:'');let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ('SK-'+((h>>>0).toString(36).toUpperCase())).slice(0,10);}
+function certHTML(pid){
+ const st=WINGS.filter(w=>S.stamps[w.id]);const ms=mythScore();
+ return `<div class="cert" id="${pid||'certificate'}"><div class="lbl">Follow the Evidence · Self-Guided Forensic Science Exhibition</div>
+  <h1>Certificate of Completion</h1><div class="lbl" style="margin-top:8px">This certifies that</div>
+  <div class="nm">${esc(S.name||'(enter your name)')}</div>
+  <p style="margin:2px 0 8px">completed <b>${st.length} of 7</b> rooms of <i>Follow the Evidence: Serial Killers &amp; Forensic Investigation</i>${S.quiz?` and scored <b>${S.quiz.score}/${S.quiz.of}</b> on the Curator's Challenge`:''}${ms.n===10?` (Myth or Truth gallery: <b>${ms.s}/10</b>)`:''}.</p>
+  <div class="lbl">Project subject</div><div class="focus">${esc(subject()||'(not chosen yet: visit the Project Planning Desk)')}${S.ws.partner?` <span style="font-size:15px">· with ${esc(S.ws.partner)}</span>`:''}</div>
+  <div class="lbl">Rooms stamped</div><ul>${WINGS.map(w=>`<li>${S.stamps[w.id]?'✔':'☐'} ${w.n}. ${esc(w.title)}: ${esc(w.sub)}</li>`).join('')}</ul>
+  <div class="foot"><div>Date: <b>${today()}</b><br>Completion code: <b>${code()}</b><br>Worksheet: ${wsFilled()}/${WS_ROWS.length} rows · Project due ${esc(DUE)}</div><div style="max-width:420px;font-style:italic">Dedicated to the victims, and to the families, survivors and witnesses who helped bring the truth to light.</div></div>
+  <svg class="seal" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="50" fill="#b8913a"/><circle cx="55" cy="55" r="42" fill="none" stroke="#f3e3b0" stroke-width="2" stroke-dasharray="3 3"/><text x="55" y="46" text-anchor="middle" font-family="Georgia" font-size="12" fill="#fff8e0">FOLLOW</text><text x="55" y="61" text-anchor="middle" font-family="Georgia" font-size="12" fill="#fff8e0">THE</text><text x="55" y="76" text-anchor="middle" font-family="Georgia" font-size="12" fill="#fff8e0">EVIDENCE</text></svg>
+ </div>`;
+}
+function pgCert(){
+ return `<div class="row" style="justify-content:space-between"><h1>Your Certificate</h1><div class="row"><button class="btn" data-act="printcert">🖨 Print / Save as PDF</button><button class="btn ghost" data-act="download">⬇ Notebook .txt</button></div></div>
+ ${!S.name?'<div class="panel row" style="margin:8px 0"><label for="certName"><b>Add your name:</b></label><input id="certName" class="text" style="max-width:260px" placeholder="Your name"><button class="btn small" data-act="certname">Save name</button></div>':''}
+ ${certHTML()}
+ <p class="muted small" style="text-align:center">Turn in this certificate (print or "Save as PDF") and your Field Notebook .txt file, as your teacher directs.</p>`;
+}
+/* ---------- Teacher ---------- */
+function pgTeacher(){
+ const total=2+WINGS.reduce((a,w)=>a+w.min,0);
+ return `<div class="tn"><h1>Teacher Notes</h1><p class="muted">For the 11th–12th grade Forensic Science class and any substitute. Students work alone through the museum in one class period (about ${total} minutes) to prepare for the Serial Killer Project.</p>
+ <div class="two"><div class="panel"><h3 style="margin-top:0">Running it</h3><ul>
+  <li>Open <b>serial-killer-museum.html</b> in Chrome. It works offline, with no internet or logins needed.</li>
+  <li>Students enter their name, read the content note, then follow Rooms 1 → 7.</li>
+  <li>Rooms 1–5 each have plaques, a hands-on exhibit (finishing it earns a passport stamp), a Research Spark card tied to the handout, and a notes box with a ☆ star-for-project button.</li>
+  <li>Room 6 is a 12-question exit quiz with explanations. Room 7 is the Project-Planning Worksheet (Parts 1–4, notes + sources columns), the checklist, and the certificate.</li>
+  <li>Keys: <kbd>1</kbd>–<kbd>7</kbd> open a room (from the map, a room, or the passport), <kbd>Esc</kbd> returns to the map, <kbd>A</kbd>–<kbd>D</kbd> answer quiz questions. Everything works by Tab/Enter.</li></ul>
+  <h3>What to collect</h3><ul><li><b>Certificate</b> (Print → "Save as PDF"): name, rooms stamped, quiz score, Myth-or-Truth score, chosen killer, completion code.</li><li><b>Field Notebook .txt</b> (Notebook or Planning Desk → Download): room notes, reflection, starred rooms, and the full Project-Planning Worksheet with checklist.</li><li>Optional: the printed worksheet, used as a planning document during work days.</li></ul></div>
+ <div class="panel"><h3 style="margin-top:0">Suggested timing (about ${total} minutes)</h3><table><tr><th>Stop</th><th>Minutes</th></tr>
+  <tr><td>Welcome, content note, museum map</td><td>2</td></tr>${WINGS.map(w=>`<tr><td>${w.n}. ${esc(w.title)} (${esc(w.sub)})</td><td>${w.min}</td></tr>`).join('')}<tr><th>Total</th><th>${total}</th></tr></table>
+  <p class="small muted">Short on time? Do Rooms 1, 3 and 5, then the Planning Desk. The quiz can be homework.</p></div></div>
+ <div class="two" style="margin-top:14px"><div class="panel"><h3 style="margin-top:0">Sensitivity notes</h3><ul>
+  <li>A content note appears on the welcome page and at the entrance. The museum has no images of victims, offenders or crime scenes (illustrations are CSS/SVG only), and no descriptions of injuries, methods, sexual violence or body disposal.</li>
+  <li>Offenders are named by legal name. Media nicknames are avoided (the DeAngelo case label is used once for identification). There is no "genius" framing; the exhibits stress ordinary mistakes and ordinary police work.</li>
+  <li>The memorial names only victims who appear in the verified fact sheet, and describes them only with facts from it.</li>
+  <li>Wayne Williams is presented as convicted of two murders and blamed by authorities for others; the doubts and case reviews are noted.</li>
+  <li>Students may know people affected by violence. Allow breaks; Room 4 (science) is a lower-intensity alternative.</li>
+  <li>The project list includes figures who are not serial killers in the usual sense (e.g., Ted Kaczynski, Charles Manson, Vlad Dracula). The museum does not comment on this; you may wish to.</li></ul></div>
+ <div class="panel"><h3 style="margin-top:0">Accuracy notes</h3><ul>
+  <li>Facts come from a verified fact sheet (FBI.gov, court and news records, reference sources), the class slide deck, the 2026 project handout, and the Myth-or-Truth answer key.</li>
+  <li>Where the deck and the sources differ, the museum says so: Bundy's count (deck 28; FBI "more than two dozen"; about 30), Gacy's count (deck about 30; at least 33), and Fish (the deck says handwriting match; sources describe tracing the stationery emblem).</li>
+  <li>Myth #3 (childhoods), #6 (IQ) and #9 (western U.S.) are marked Truth "per the answer key," with a short think-like-a-scientist caveat on #3.</li>
+  <li>The museum does not cover Part 1, Q5 (behavioral progression) or Q6 (fantasy) in depth; the worksheet points students to class notes and sources.</li></ul>
+  <h3>Saving &amp; privacy</h3><ul>
+  <li>Progress is saved in the browser's localStorage (key <code>skMuseum.v1</code>) on <b>that device and sign-in</b>. Guest mode, clearing browsing data, or switching Chromebooks starts over, so collect the .txt and certificate before class ends.</li>
+  <li>Nothing is sent anywhere. On shared computers, students can use Notebook → "Reset my progress."</li>
+  <li>The due date is one line in the file (<code>const DUE=</code>) if it needs updating.</li></ul></div></div></div>`;
+}
+
+/* ================= Router ================= */
+let route='';
+function render(){
+ const h=(location.hash||'').replace(/^#/,'');
+ let r=h||(S.started?'lobby':'welcome');
+ const parts=r.split('/'),pg=parts[0],arg=parts[1];route=pg;
+ const m=$('#main');
+ let html,title='';
+ switch(pg){
+  case 'welcome':html=pgWelcome();title='Welcome';break;
+  case 'wing':html=pgWing(arg);if(W(arg)&&!W(arg).route){title=W(arg).title;if(!S.visited[arg]){S.visited[arg]=today();save();}}else{route='lobby';title='Museum map';}break;
+  case 'passport':html=pgPassport();title='Passport';break;
+  case 'notebook':html=pgNotebook();title='Field Notebook';break;
+  case 'desk':html=pgDesk();title='Project Planning Desk';if(!S.visited.desk){S.visited.desk=today();save();}break;
+  case 'quiz':html=pgQuiz();title="Curator's Challenge";if(!S.visited.challenge){S.visited.challenge=today();save();}break;
+  case 'cert':html=pgCert();title='Certificate';break;
+  case 'teacher':html=pgTeacher();title='Teacher Notes';break;
+  default:html=pgLobby();route='lobby';title='Museum map';
+ }
+ m.innerHTML=html;
+ document.title=title+' | Follow the Evidence: A Virtual Museum';
+ document.querySelectorAll('#top .nav').forEach(b=>{const on=b.dataset.go===route;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+ $('#stampCount').textContent=stampCount()+'/7';
+ window.scrollTo(0,0);
+ m.focus({preventScroll:true});
+}
+function go(r){if(location.hash==='#'+r)render();else location.hash=r;}
+window.addEventListener('hashchange',render);
+
+function refreshWing(id,focusSel){
+ const box=$('#ix-'+id);if(!box)return;
+ const y=window.scrollY;
+ box.innerHTML=WR[id].ix();
+ if(focusSel){const el=box.querySelector(focusSel);if(el)el.focus({preventScroll:true});}
+ window.scrollTo(0,y);
+ checkStamp(id);
+}
+function stampNow(id){
+ S.stamps[id]=today();save();const w=W(id);
+ toast(`🛂 Passport stamped: <b>${esc(w.title)}</b> (${stampCount()}/7)`);
+ $('#stampCount').textContent=stampCount()+'/7';
+ const ss=$('#stampStatus');if(ss){ss.textContent='✓ Stamped '+S.stamps[id];ss.nextElementSibling.innerHTML=stampSVG(w,true,'');}
+}
+function checkStamp(id){
+ if(!S.stamps[id]&&WR[id].done()){stampNow(id);const box=$('#ix-'+id);if(box){const a=document.activeElement,aid=a&&a.dataset?a.dataset.arg:null,act=a&&a.dataset?a.dataset.act:null;box.innerHTML=WR[id].ix();if(act){const el=box.querySelector(sel(act,aid));if(el)el.focus({preventScroll:true});}}}
+ else save();
+}
+function checkDesk(){if(!S.stamps.desk&&deskDone())stampNow('desk');}
+const sel=(act,arg)=>`[data-act="${act}"][data-arg="${CSS.escape(String(arg))}"]`;
+
+/* ================= Actions ================= */
+const ACT={
+ start(){const v=($('#nameIn')||{}).value||'';S.name=v.trim();S.started=true;save();go('lobby');},
+ sort(a){const [k,j]=a.split(':');const p=P('entrance');p.a[k]=+j;const it=SORT_ALL.find(x=>x.k===k);say(+j===it.a?'Correct. '+it.why:'Not quite. Try again.');refreshWing('entrance',sel('sort',a));},
+ myth(a){const [i,g]=a.split(':');const p=P('myths');if(p.g[i]!=null)return;p.g[i]=g;mythAnim=+i;const m=MYTHS[+i];say((g===m.a?'Correct. ':'Not quite. ')+'Answer key: '+m.a+'. '+m.why);refreshWing('myths','#mb-'+i);},
+ case(a){const p=P('cases');p.cur=a;if(!p.open.includes(a))p.open.push(a);refreshWing('cases','#casePanel');},
+ cq(a){const [id,j]=a.split(':');const c=CASES.find(x=>x.id===id);P('cases').q[id]=+j;refreshWing('cases',sel('cq',a));},
+ candle(a){const p=P('memorial');const i=+a;if(p.lit.includes(i))return;p.lit.push(i);refreshWing('memorial',sel('candle',a));},
+ resp(a){const [i,j]=a.split(':').map(Number);P('memorial').r[i]=j;refreshWing('memorial',sel('resp',a));},
+ opencase(a){const m={'Ted Bundy':'bundy','Jeffrey Dahmer':'dahmer','John Wayne Gacy':'gacy','Andrei Chikatilo':'chikatilo','Albert Fish':'fish','Wayne Williams':'williams'}[a];if(m){const p=P('cases');p.cur=m;p.open=p.open||[];if(!p.open.includes(m))p.open.push(m);save();go('wing/cases');}},
+ star(a){S.stars[a]=!S.stars[a];if(!S.stars[a])delete S.stars[a];save();
+  document.querySelectorAll(sel('star',a)).forEach(b=>{const on=!!S.stars[a];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=route==='wing'?(on?'★ Starred for my project':'☆ Star this room for my project'):(on?'★ Starred':'☆ Star');});
+  toast(S.stars[a]?'★ Starred: '+esc(W(a).title):'Star removed');},
+ term(a){const [id,t]=a.split('|');const ta=$('#n-'+id);const add='Search: '+t;S.notes[id]=((S.notes[id]||'').trim()?(S.notes[id]||'').replace(/\s+$/,'')+'\n':'')+add;if(ta){ta.value=S.notes[id];}save();
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(()=>{});}catch(e){}toast('Added to your notes: <b>'+esc(t)+'</b>');},
+ qa(a){if(qz.ans[qz.i]!=null)return;qz.ans[qz.i]=+a;render();const n=$('#qnext');if(n)n.focus();},
+ qnext(){qz.i++;if(qz.i>=QUIZ.length){S.quiz={score:qz.ans.filter((x,i)=>x===QUIZ[i].a).length,of:QUIZ.length,date:today()};save();if(!S.stamps.challenge){S.stamps.challenge=today();save();setTimeout(()=>toast(`🛂 Passport stamped: <b>Curator's Challenge</b> (${stampCount()}/7)`),50);}}render();},
+ retake(){qz={i:0,ans:[]};render();},
+ certname(){const v=($('#certName').value||'').trim();if(v){S.name=v;save();render();}},
+ printcert(){$('#printArea').innerHTML=certHTML('certPrint');window.print();},
+ printnb(){$('#printArea').innerHTML=notebookPrint(true);window.print();},
+ printws(){$('#printArea').innerHTML=worksheetPrint();window.print();},
+ download(){const blob=new Blob([notebookText()],{type:'text/plain'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='serial-killer-museum-notebook-'+((S.name||'student').replace(/[^a-z0-9]+/gi,'-').toLowerCase())+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Notebook downloaded ⬇');},
+ reset(){if(confirm('Erase ALL your notes, worksheet answers, stamps, stars and quiz results in this browser?')){S=defState();qz={i:0,ans:[]};try{localStorage.removeItem(KEY);}catch(e){}location.hash='welcome';render();}}
+};
+function worksheetPrint(){
+ return `<h1>Serial Killer Project: Planning Worksheet</h1>
+ <p>Name: <b>${esc(S.name||'________________')}</b> &nbsp; Partner: <b>${esc(S.ws.partner||'________________')}</b> &nbsp; Serial killer: <b>${esc(subject()||'________________')}</b> &nbsp; Due: <b>${esc(DUE)}</b></p>
+ ${WS.map(s=>`<h2>${esc(s.title)}</h2><table><tr><th style="width:34%">Question</th><th>Notes</th><th style="width:22%">${s.id==='src'?'Supports which questions?':'Sources'}</th></tr>${WS_ROWS.filter(r=>r.sec===s.id).map(r=>`<tr><td>${r.rec?'<b>★ Recommended:</b> ':''}${esc(r.q)}</td><td class="${wsGet(r.k,'n').trim()?'':'blank'}">${esc(wsGet(r.k,'n')).replace(/\n/g,'<br>')}</td><td>${esc(wsGet(r.k,'s'))}</td></tr>`).join('')}</table>`).join('')}
+ <h2>Checklist</h2><table>${CHECK.map(([k,t])=>`<tr><td style="width:30px;text-align:center">${S.check[k]?'☑':'☐'}</td><td>${esc(t)}</td></tr>`).join('')}</table>
+ <p style="font-size:11px">10-point deduction for each day late; after 5 days the maximum grade is 50. From "Follow the Evidence" virtual museum · printed ${today()}</p>`;
+}
+function notebookPrint(withWS){
+ return `<div class="pnb"><h1>Field Notebook: ${esc(S.name||'')}</h1><p>Follow the Evidence: Serial Killers &amp; Forensic Investigation · ${today()} · Stamps ${stampCount()}/7${S.quiz?' · Quiz '+S.quiz.score+'/'+S.quiz.of:''}</p>
+ <h2>General notes</h2><pre>${esc(S.notes.general||'')}</pre>${ROOMS.map(w=>`<h2>${w.n}. ${esc(w.title)}${S.stars[w.id]?' ★ (starred for project)':''}${S.stamps[w.id]?' (stamped)':''}</h2><pre>${esc(S.notes[w.id]||'')}</pre>`).join('')}
+ <h2>Reflection: remembering the victims</h2><pre>${esc(S.notes.reflection||'')}</pre></div>${withWS?'<div style="page-break-before:always"></div>'+worksheetPrint():''}`;
+}
+function notebookText(){
+ const L=[],ms=mythScore();L.push('FIELD NOTEBOOK: Follow the Evidence: Serial Killers & Forensic Investigation (virtual museum)');L.push('Name: '+(S.name||''));L.push('Date: '+today());
+ L.push('Stamps: '+stampCount()+'/7'+(S.quiz?'   Curator\'s Challenge: '+S.quiz.score+'/'+S.quiz.of:'')+(ms.n?'   Myth or Truth: '+ms.s+'/'+ms.n:''));
+ L.push('Starred rooms: '+(ROOMS.filter(w=>S.stars[w.id]).map(w=>w.title).join(', ')||'(none)'));L.push('');
+ L.push('== GENERAL NOTES ==');L.push((S.notes.general||'').trim()||'(none)');L.push('');
+ ROOMS.forEach(w=>{L.push(`== ${w.n}. ${w.title.toUpperCase()} (${w.sub})${S.stars[w.id]?' [STARRED]':''}${S.stamps[w.id]?' [stamped]':''} ==`);L.push((S.notes[w.id]||'').trim()||'(no notes)');L.push('Helps with: '+w.part1);L.push('Research Spark questions:');w.sparks.forEach((q,i)=>L.push('  '+(i+1)+'. '+q));L.push('Search terms: '+w.terms.join('; '));L.push('');});
+ L.push('== REFLECTION: REMEMBERING THE VICTIMS ==');L.push((S.notes.reflection||'').trim()||'(none)');L.push('');
+ L.push('==================================================');
+ L.push('SERIAL KILLER PROJECT: PLANNING WORKSHEET');L.push('Serial killer: '+(subject()||'(not chosen)')+'   Partner: '+(S.ws.partner||'(none)')+'   Due: '+DUE);
+ WS.forEach(s=>{L.push('');L.push('-- '+s.title.toUpperCase()+' --');WS_ROWS.filter(r=>r.sec===s.id).forEach(r=>{L.push((r.rec?'[RECOMMENDED] ':'')+r.q);L.push('   Notes: '+(wsGet(r.k,'n').trim().replace(/\n/g,'\n          ')||'(blank)'));L.push('   '+(s.id==='src'?'Supports: ':'Sources: ')+(wsGet(r.k,'s').trim()||'(blank)'));});});
+ L.push('');L.push('-- CHECKLIST --');CHECK.forEach(([k,t])=>L.push((S.check[k]?'[x] ':'[ ] ')+t));
+ L.push('Late policy: 10-point deduction for each day late; after 5 days the maximum grade is 50.');
+ return L.join('\r\n');
+}
+
+/* ================= Events ================= */
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return;}
+ const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]){e.preventDefault();if(a.getAttribute('aria-disabled')==='true')return;ACT[a.dataset.act](a.dataset.arg,a);}
+});
+document.addEventListener('input',e=>{
+ const t=e.target,d=t.dataset||{};
+ if(d.note){const k=d.note;S.notes[k]=t.value;saveSoon();const s=document.getElementById('sv-'+k);if(s){s.textContent='Saving...';clearTimeout(s._t);s._t=setTimeout(()=>{s.textContent='✓ Saved';},400);}return;}
+ if(d.ws){const [k,f]=d.ws.split('|');S.ws.rows[k]=S.ws.rows[k]||{};S.ws.rows[k][f]=t.value;saveSoon();checkDesk();return;}
+ if(d.wsf&&t.tagName==='INPUT'){S.ws[d.wsf]=t.value;saveSoon();checkDesk();return;}
+});
+document.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset||{};
+ if(d.tool!=null){const p=P('science');p.a=p.a||{};p.a[d.tool]=t.value;const i=+d.tool,x=TQ[i];
+  if(t.value!=='')say(+t.value===x.a?'Correct. '+x.why:'Not the best fit. Try again.');
+  refreshWing('science','#ts-'+i);return;}
+ if(d.wsf&&t.tagName==='SELECT'){S.ws[d.wsf]=t.value;save();checkDesk();const y=window.scrollY;$('#main').innerHTML=pgDesk();window.scrollTo(0,y);const s=$('#wsSubj');if(s)s.focus({preventScroll:true});return;}
+ if(d.check){S.check[d.check]=t.checked;save();return;}
+});
+document.addEventListener('keydown',e=>{
+ const t=e.target,typing=t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT'||t.tagName==='SELECT');
+ if(typing){if(e.key==='Enter'&&t.id==='nameIn'){ACT.start();}if(e.key==='Enter'&&t.id==='certName'){ACT.certname();}return;}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='Escape'&&route!=='lobby'&&route!=='welcome'){go('lobby');return;}
+ if(/^[1-7]$/.test(e.key)&&['lobby','wing','passport','quiz','desk'].includes(route)){go(routeOf(WINGS[+e.key-1]));return;}
+ if(route==='quiz'&&qz.i<QUIZ.length){const m='abcd'.indexOf(e.key.toLowerCase());if(m>=0&&qz.ans[qz.i]==null){ACT.qa(String(m));}}
+});
+window.addEventListener('beforeprint',()=>{if(!$('#printArea').innerHTML)$('#printArea').innerHTML=route==='desk'?worksheetPrint():route==='notebook'?notebookPrint(true):certHTML('certPrint');});
+window.addEventListener('afterprint',()=>{$('#printArea').innerHTML='';});
+window.addEventListener('beforeunload',save);
+
+/* test hook */
+window.SKM={state:()=>S,rooms:WINGS.map(w=>w.id),stampCount,notebookText,go,quiz:QUIZ,cases:CASES,myths:MYTHS};
+render();
+</script>
+</body>
+</html>
